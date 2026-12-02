@@ -128,15 +128,40 @@ body {
 
 /* Living logo (Option B): soft blue -> cyan neon glow on hover.
    Blur stays under 20px; the transition drops out entirely under
-   prefers-reduced-motion, like the scroll-shrink transition. */
+   prefers-reduced-motion, like the scroll-shrink transition.
+   Plain CSS on purpose — Tailwind's scanner has dropped generated
+   utilities (scale-[0.8], invert) on rebuild before, and a missing
+   rule here makes the logo shrink-proof or invisible. */
+.logo-mark {
+  filter: invert(100%);
+}
+
+.dark .logo-mark {
+  filter: invert(0%);
+}
+
+.logo-shrink {
+  scale: 1;
+  transition: scale 300ms ease-out;
+}
+
+.logo-shrink.is-shrunk {
+  scale: 0.8;
+}
+
 .logo-glow {
-  transition: filter 300ms ease-out;
+  transition: filter 300ms ease-out, scale 300ms ease-out;
 }
 
 .logo-glow:hover {
+  scale: 1.05;
   filter:
     drop-shadow(0 0 10px rgba(59, 130, 246, 0.65))
     drop-shadow(0 0 18px rgba(34, 211, 238, 0.45));
+}
+
+.logo-glow:active {
+  scale: 0.97;
 }
 
 @media (prefers-reduced-motion: reduce) {
