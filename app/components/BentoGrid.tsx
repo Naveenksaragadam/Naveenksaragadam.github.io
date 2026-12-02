@@ -111,36 +111,21 @@ export default function BentoGrid() {
                 ))}
             </div>
 
-            {/* Certifications Section */}
-            <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.6 }}
-                className="mb-6"
-            >
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    {certifications.map((cert, i) => (
-                        <motion.div
-                            key={i}
-                            initial={{ opacity: 0, x: i === 0 ? -20 : 20 }}
-                            whileInView={{ opacity: 1, x: 0 }}
-                            viewport={{ once: true }}
-                            transition={{ delay: i * 0.1 + 0.2 }}
-                            className="relative flex items-start gap-5 p-6 bg-gradient-to-br from-amber-500/5 to-orange-500/5 dark:from-amber-500/10 dark:to-orange-500/5 border border-amber-200 dark:border-amber-500/20 rounded-3xl group hover:border-amber-300 dark:hover:border-amber-500/40 transition-all duration-300 overflow-hidden"
-                        >
-                            <div className="absolute top-0 right-0 w-24 h-24 bg-amber-400/10 blur-[50px] rounded-full pointer-events-none" />
-                            <div className="w-10 h-10 rounded-xl bg-amber-500/10 border border-amber-400/20 flex items-center justify-center shrink-0">
-                                <Award size={18} className="text-amber-500" />
-                            </div>
+            {/* Certifications: plain rows, same navy / off-white / orange as the rest of the site */}
+            <div className="mb-16">
+                <h3 className="text-sm font-medium text-[#f3efe8] uppercase tracking-widest mb-6">Certifications</h3>
+                <ul className="border-t border-white/10">
+                    {certifications.map((cert) => (
+                        <li key={cert.title} className="flex items-start gap-4 py-5 border-b border-white/10">
+                            <Award size={18} className="text-[#e8722a] shrink-0 mt-0.5" aria-hidden="true" />
                             <div>
-                                <p className="text-xs font-bold text-amber-600 dark:text-amber-400 uppercase tracking-widest mb-1">{cert.org}</p>
-                                <h4 className="text-base font-bold text-zinc-900 dark:text-white mb-1">{cert.title}</h4>
+                                <p className="text-base font-semibold text-[#f3efe8]">{cert.title}</p>
+                                <p className="text-sm text-[#9aa7b8]">{cert.org}</p>
                             </div>
-                        </motion.div>
+                        </li>
                     ))}
-                </div>
-            </motion.div>
+                </ul>
+            </div>
 
             {/* Bento Tiles Row */}
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 auto-rows-[280px]">
