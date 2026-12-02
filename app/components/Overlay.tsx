@@ -82,12 +82,12 @@ export default function Overlay() {
             >
                 <div className="relative z-10 flex flex-col items-center gap-0">
                     <MaskedText delay={2} className="">
-                        <h1 className="text-[3.84rem] md:text-[6.06rem] lg:text-[8.04rem] font-medium tracking-tight leading-[0.95] mb-0 select-none">
-                            <span className="bg-clip-text text-transparent bg-gradient-to-br from-blue-300 via-white to-orange-200">
+                        <h1 className="editorial-display text-[clamp(4rem,12vw,10rem)] tracking-[-0.075em] leading-[0.82] mb-0 select-none">
+                            <span className="text-[var(--foreground)]">
                                 Naveen
                             </span>
                         </h1>
-                        <h1 className="text-[3.84rem] md:text-[6.06rem] lg:text-[8.04rem] font-medium tracking-tight leading-[1.2] -mt-3 select-none">
+                        <h1 className="editorial-display text-[clamp(4rem,12vw,10rem)] tracking-[-0.075em] leading-[1.05] -mt-1 select-none">
                             <span className="bg-clip-text text-transparent bg-gradient-to-br from-blue-300 via-white to-orange-200">
                                 Saragadam
                             </span>
@@ -99,10 +99,10 @@ export default function Overlay() {
                     initial={{ opacity: 0, y: 10 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 1.2, delay: 2.5, ease: [0.22, 1, 0.36, 1] }}
-                    className="relative z-10 px-5 py-2.5 rounded-full bg-black/30 backdrop-blur-md border border-white/10 mt-8"
+                    className="relative z-10 mt-8 border-y border-white/20 px-5 py-3"
                 >
-                    <div className="flex items-center justify-center text-sm md:text-base font-light tracking-[0.2em] uppercase text-white/90">
-                        <span className="mr-3 text-blue-400">—</span>
+                    <div className="editorial-kicker flex items-center justify-center gap-3 text-sm md:text-base !text-white/80">
+                        <span className="text-[var(--accent)]">/</span>
                         <Typewriter
                             words={['AI Forward Deployed Engineer', 'Generative AI Engineer', 'Agentic AI Engineer']}
                             className=""
@@ -118,11 +118,11 @@ export default function Overlay() {
                 className="fixed top-0 left-0 h-screen w-full flex items-center justify-end pr-6 md:pr-16 pointer-events-none"
             >
                 <div className="text-right max-w-3xl">
-                    <h2 className="text-2xl md:text-5xl lg:text-6xl font-light text-zinc-200 mb-6 leading-[1.1] tracking-tight">
+                    <h2 className="editorial-display max-w-4xl text-3xl leading-[1.02] text-white md:text-6xl lg:text-7xl">
                         Delivering Enterprise AI for <br />
-                        <span className="bg-gradient-to-r from-cyan-400 via-blue-500 to-indigo-500 bg-clip-text text-transparent font-normal">Palantir, JPMorganChase, GEICO, AT&amp;T &amp; NTT Data.</span>
+                        <span className="italic text-[var(--accent)]">Palantir, JPMorganChase, GEICO, AT&amp;T &amp; NTT Data.</span>
                     </h2>
-                    <p className="text-base md:text-lg text-zinc-400 leading-relaxed font-light max-w-lg ml-auto">
+                    <p className="mt-7 max-w-lg text-base leading-relaxed text-white/65 md:text-lg ml-auto">
                         <span className="text-zinc-100 font-normal">14+ years</span> designing, architecting and deploying enterprise-scale <span className="text-zinc-100 font-normal">AI, Generative AI and data platform</span> solutions.
                     </p>
                 </div>
@@ -134,10 +134,10 @@ export default function Overlay() {
                 className="fixed top-0 left-0 h-screen w-full flex items-center justify-start pl-6 md:pl-16 pointer-events-none"
             >
                 <div className="max-w-3xl">
-                    <h2 className="text-2xl md:text-5xl lg:text-6xl font-light text-zinc-200 mb-6 leading-[1.1] tracking-tight">
-                        Built production <span className="bg-gradient-to-r from-blue-300 via-cyan-200 to-blue-400 bg-clip-text text-transparent font-normal">RAG &amp; agentic AI workflows</span><br />connecting LLMs to <span className="bg-gradient-to-r from-blue-300 via-cyan-200 to-blue-400 bg-clip-text text-transparent font-normal">enterprise knowledge.</span>
+                    <h2 className="editorial-display max-w-4xl text-3xl leading-[1.02] text-white md:text-6xl lg:text-7xl">
+                        Built production <span className="italic text-[var(--accent)]">RAG &amp; agentic AI workflows</span><br />connecting LLMs to <span className="bg-gradient-to-r from-blue-300 via-cyan-200 to-blue-400 bg-clip-text text-transparent font-normal">enterprise knowledge.</span>
                     </h2>
-                    <p className="text-base md:text-lg text-zinc-400 leading-relaxed font-light max-w-2xl">
+                    <p className="mt-7 max-w-2xl text-base leading-relaxed text-white/65 md:text-lg">
                         Engineered with <span className="text-zinc-100 font-normal">Python, LangChain, LangGraph, MCP, FastAPI &amp; vector search</span> — plus <span className="text-zinc-100 font-normal">PySpark, Databricks, Kafka</span> and cloud data platforms.
                     </p>
                 </div>
