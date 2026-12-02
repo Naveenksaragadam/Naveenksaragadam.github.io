@@ -29,7 +29,7 @@ const experiences = [
         ]
     },
     {
-        company: "JPMorganChase",
+        company: "JPMC",
         location: "Jersey City, NJ",
         role: "AI/ML Engineer / Data Engineer",
         period: "Nov 2022 – Sep 2024",

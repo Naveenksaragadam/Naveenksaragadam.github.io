@@ -120,7 +120,7 @@ export default function Overlay() {
                 <div className="text-right max-w-3xl">
                     <h2 className="text-2xl md:text-5xl lg:text-6xl font-light text-zinc-200 mb-6 leading-[1.1] tracking-tight">
                         Delivering Enterprise AI for <br />
-                        <span className="bg-gradient-to-r from-cyan-400 via-blue-500 to-indigo-500 bg-clip-text text-transparent font-normal">Palantir &amp; JPMorganChase.</span>
+                        <span className="bg-gradient-to-r from-cyan-400 via-blue-500 to-indigo-500 bg-clip-text text-transparent font-normal">Palantir &amp; JPMC.</span>
                     </h2>
                     <p className="text-base md:text-lg text-zinc-400 leading-relaxed font-light max-w-lg ml-auto">
                         <span className="text-zinc-100 font-normal">14+ years</span> designing, architecting and deploying enterprise-scale <span className="text-zinc-100 font-normal">AI, Generative AI and data platform</span> solutions.
