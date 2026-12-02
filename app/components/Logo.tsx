@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { motion } from 'framer-motion'
-import Image from 'next/image'
 
 /**
  * Living mark (Option B).
@@ -22,8 +21,12 @@ import Image from 'next/image'
  * only, ~300ms ease-out, and drops out entirely under
  * prefers-reduced-motion.
  *
- * The mark's colour is explicit, not blended: the PNG is a white
- * mark, inverted to near-black on light mode by the plain-CSS
+ * The mark is a plain <img>, not next/image, on purpose: the
+ * optimizer route (/_next/image) depends on the native sharp
+ * binary, and a broken sharp install renders the logo as an
+ * empty box with nothing visible — exactly the failure seen on
+ * 2026-12-02. The file is 11KB; optimization buys nothing.
+ * Its colour is explicit, not blended: the PNG is a white mark, inverted to near-black on light mode by the plain-CSS
  * .logo-mark rule (not a Tailwind utility — the scanner has dropped
  * generated utilities on rebuild before, and a missing invert makes
  * the white mark invisible on white). Same reason the shrink uses
@@ -81,13 +84,13 @@ export default function Logo() {
             <div className={`logo-shrink relative w-full h-full ${shrunk ? 'is-shrunk' : ''}`}>
                 {/* Hover glow + press feedback. */}
                 <div className="logo-glow relative w-full h-full">
-                    <Image
+                    {/* Plain img, not next/image: no optimizer dependency. */}
+                    <img
                         src="/logo.png"
                         alt=""
-                        fill
-                        className="logo-mark object-contain"
-                        sizes="(max-width: 768px) 48px, 64px"
-                        priority
+                        width={195}
+                        height={195}
+                        className="logo-mark h-full w-full object-contain"
                     />
                 </div>
             </div>
