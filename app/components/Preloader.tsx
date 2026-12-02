@@ -38,7 +38,7 @@ export default function Preloader({ onComplete }: { onComplete: () => void }) {
                 <motion.div
                     className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-[#121212] overflow-hidden cursor-none"
                     exit={{ y: '-100%' }}
-                    transition={{ duration: 0.45, ease: [0.83, 0, 0.17, 1] }}
+                    transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
                 >
                     {/* Ambient Background Gradients */}
                     <div className="absolute top-[-10%] left-[-10%] w-[40vw] h-[40vw] bg-blue-600 rounded-full blur-[120px] opacity-20 animate-pulse"></div>

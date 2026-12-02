@@ -21,7 +21,7 @@ export default function UsesTile() {
         <motion.div
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5 }}
+            transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
             className="group relative flex flex-col justify-center h-full min-h-[200px] rounded-3xl bg-[#0a0a0a] border border-white/5 overflow-hidden"
         >
             {/* Inner Content Container */}

@@ -65,7 +65,7 @@ export default function Projects() {
                 <motion.h2
                     initial={{ opacity: 0, y: 20 }}
                     whileInView={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.6 }}
+                    transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
                     viewport={{ once: true }}
                     className="text-4xl md:text-6xl font-bold mb-6 text-gray-900 dark:text-white"
                 >
@@ -74,7 +74,7 @@ export default function Projects() {
                 <motion.p
                     initial={{ opacity: 0, y: 10 }}
                     whileInView={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.6, delay: 0.1 }}
+                    transition={{ duration: 0.6, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
                     viewport={{ once: true }}
                     className="text-zinc-500 dark:text-zinc-400 text-lg mb-20 max-w-2xl"
                 >
@@ -90,9 +90,9 @@ export default function Projects() {
                             key={index}
                             initial={{ opacity: 0, y: 30 }}
                             whileInView={{ opacity: 1, y: 0 }}
-                            transition={{ duration: 0.5, delay: index * 0.1 }}
+                            transition={{ duration: 0.5, delay: index * 0.1, ease: [0.22, 1, 0.36, 1] }}
                             viewport={{ once: true }}
-                            className="group relative h-[520px] w-full overflow-hidden rounded-3xl bg-gray-50 dark:bg-white/[0.03] border border-gray-200 dark:border-white/[0.08] backdrop-blur-md transition-all duration-500 hover:bg-gray-100 dark:hover:bg-white/[0.08] hover:scale-[1.02] hover:shadow-2xl hover:shadow-blue-500/20 block cursor-pointer"
+                            className="group relative h-[520px] w-full overflow-hidden rounded-3xl bg-gray-50 dark:bg-white/[0.03] border border-gray-200 dark:border-white/[0.08] backdrop-blur-md transition-[background-color,border-color,box-shadow,transform] duration-500 hover:bg-gray-100 dark:hover:bg-white/[0.08] hover:scale-[1.02] hover:shadow-2xl hover:shadow-blue-500/20 block cursor-pointer"
                             suppressHydrationWarning
                         >
                             {/* Color Gradient Mesh Background */}

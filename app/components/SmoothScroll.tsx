@@ -5,14 +5,18 @@ import Lenis from 'lenis'
 
 export default function SmoothScroll({ children }: { children: ReactNode }) {
   useEffect(() => {
+    // Lenis defaults are duration 1.2 / multipliers 1. The previous
+    // duration 0.5 with this exponential ease stopped the scroll abruptly
+    // (floaty, then a hard stop), and wheel 1.2 / touch 1.5 made content
+    // travel faster than the input — touch must track the finger 1:1.
     const lenis = new Lenis({
-      duration: 0.5,
+      duration: 1.15,
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
       orientation: 'vertical',
       gestureOrientation: 'vertical',
       smoothWheel: true,
-      wheelMultiplier: 1.2,
-      touchMultiplier: 1.5,
+      wheelMultiplier: 1,
+      touchMultiplier: 1,
     })
 
     // Respect user preference for reduced motion

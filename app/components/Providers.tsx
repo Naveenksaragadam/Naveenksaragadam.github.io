@@ -2,6 +2,7 @@
 
 import { createContext, useContext, useState, useEffect } from 'react'
 import { ThemeProvider } from 'next-themes'
+import { MotionConfig } from 'framer-motion'
 
 interface GitHubStats {
     publicRepos: number
@@ -294,7 +295,12 @@ export function Providers({ children }: { children: React.ReactNode }) {
                         enableColorScheme={true}
                         storageKey="theme-preference-v2"
                     >
-                        {children}
+                        {/* Reduced-motion users get content instantly, without
+                            the travel: previously only Lenis honoured the
+                            preference, framer-motion animations did not. */}
+                        <MotionConfig reducedMotion="user">
+                            {children}
+                        </MotionConfig>
                     </ThemeProvider>
                 </ModalContext.Provider>
             </GitHubContext.Provider>

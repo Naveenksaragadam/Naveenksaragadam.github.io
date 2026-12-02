@@ -9,8 +9,8 @@ export default function GuestbookTile() {
             <motion.div
                 initial={{ opacity: 0, y: 20 }}
                 whileInView={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5, delay: 0.1 }}
-                className="group relative flex flex-col items-center justify-between h-full min-h-[220px] rounded-3xl bg-[#0a0a0a] border border-white/5 hover:border-white/10 transition-all duration-300 overflow-hidden"
+                transition={{ duration: 0.5, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
+                className="group relative flex flex-col items-center justify-between h-full min-h-[220px] rounded-3xl bg-[#0a0a0a] border border-white/5 hover:border-white/10 transition-colors duration-300 overflow-hidden"
             >
                 {/* 3D Floating Cards Container */}
                 <div className="relative flex-1 w-full flex items-center justify-center min-h-[160px]">

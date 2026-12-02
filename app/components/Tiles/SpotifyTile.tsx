@@ -67,8 +67,8 @@ export default function SpotifyTile() {
             <motion.div
                 initial={{ opacity: 0, y: 20 }}
                 whileInView={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5, delay: 0.2 }}
-                className="group relative flex flex-col p-6 rounded-[2rem] bg-zinc-950 border border-white/5 hover:border-white/10 transition-all duration-300 overflow-hidden h-full min-h-[240px]"
+                transition={{ duration: 0.5, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                className="group relative flex flex-col p-6 rounded-[2rem] bg-zinc-950 border border-white/5 hover:border-white/10 transition-colors duration-300 overflow-hidden h-full min-h-[240px]"
             >
                 {/* Dynamic Background Layout */}
                 {data.albumImageUrl && (

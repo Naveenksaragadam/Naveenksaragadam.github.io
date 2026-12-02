@@ -45,6 +45,8 @@ export default function ContributionGraph() {
             <motion.div
                 initial={{ opacity: 0, y: 20 }}
                 whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
                 className="flex flex-col items-center mb-16"
             >
                 <div className="text-xs font-mono text-zinc-500 uppercase tracking-widest mb-2">Open Source</div>

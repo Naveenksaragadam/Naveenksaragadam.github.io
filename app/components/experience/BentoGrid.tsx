@@ -13,6 +13,7 @@ export default function BentoGrid() {
                     initial={{ opacity: 0, y: 20 }}
                     whileInView={{ opacity: 1, y: 0 }}
                     viewport={{ once: true }}
+                    transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
                     className="group bg-zinc-100 dark:bg-[#111] rounded-3xl p-8 border border-zinc-200 dark:border-white/5 hover:border-zinc-300 dark:hover:border-white/10 transition-colors relative overflow-hidden"
                 >
                     <div className="absolute top-0 right-0 p-32 bg-blue-500/10 blur-[80px] rounded-full pointer-events-none" />
@@ -20,19 +21,19 @@ export default function BentoGrid() {
 
                     <div className="grid grid-cols-2 gap-4">
                         <div className="flex flex-col items-center gap-2 p-4 bg-white/50 dark:bg-white/5 rounded-2xl group-hover:bg-white/80 dark:group-hover:bg-white/10 transition-colors group">
-                            <img src="https://cdn.simpleicons.org/visualstudiocode" alt="VS Code" className="w-8 h-8 dark:invert dark:opacity-40 grayscale group-hover:grayscale-0 group-hover:opacity-100 transition-all" />
+                            <img src="https://cdn.simpleicons.org/visualstudiocode" alt="VS Code" className="w-8 h-8 dark:invert dark:opacity-40 grayscale group-hover:grayscale-0 group-hover:opacity-100 transition-[filter,opacity]" />
                             <span className="text-xs text-zinc-600 dark:text-zinc-400">VS Code</span>
                         </div>
                         <div className="flex flex-col items-center gap-2 p-4 bg-white/50 dark:bg-white/5 rounded-2xl group-hover:bg-white/80 dark:group-hover:bg-white/10 transition-colors group">
-                            <img src="https://cdn.simpleicons.org/dbt" alt="dbt" className="w-8 h-8 dark:invert dark:opacity-40 grayscale group-hover:grayscale-0 group-hover:opacity-100 transition-all" />
+                            <img src="https://cdn.simpleicons.org/dbt" alt="dbt" className="w-8 h-8 dark:invert dark:opacity-40 grayscale group-hover:grayscale-0 group-hover:opacity-100 transition-[filter,opacity]" />
                             <span className="text-xs text-zinc-600 dark:text-zinc-400">dbt</span>
                         </div>
                         <div className="flex flex-col items-center gap-2 p-4 bg-white/50 dark:bg-white/5 rounded-2xl group-hover:bg-white/80 dark:group-hover:bg-white/10 transition-colors group">
-                            <img src="https://cdn.simpleicons.org/gnubash" alt="Shell" className="w-8 h-8 dark:invert dark:opacity-40 grayscale group-hover:grayscale-0 group-hover:opacity-100 transition-all" />
+                            <img src="https://cdn.simpleicons.org/gnubash" alt="Shell" className="w-8 h-8 dark:invert dark:opacity-40 grayscale group-hover:grayscale-0 group-hover:opacity-100 transition-[filter,opacity]" />
                             <span className="text-xs text-zinc-600 dark:text-zinc-400">Shell</span>
                         </div>
                         <div className="flex flex-col items-center gap-2 p-4 bg-white/50 dark:bg-white/5 rounded-2xl group-hover:bg-white/80 dark:group-hover:bg-white/10 transition-colors group">
-                            <img src="https://cdn.simpleicons.org/minio" alt="MinIO" className="w-8 h-8 dark:invert dark:opacity-40 grayscale group-hover:grayscale-0 group-hover:opacity-100 transition-all" />
+                            <img src="https://cdn.simpleicons.org/minio" alt="MinIO" className="w-8 h-8 dark:invert dark:opacity-40 grayscale group-hover:grayscale-0 group-hover:opacity-100 transition-[filter,opacity]" />
                             <span className="text-xs text-zinc-600 dark:text-zinc-400">MinIO</span>
                         </div>
                     </div>
@@ -42,7 +43,7 @@ export default function BentoGrid() {
                 <motion.div
                     initial={{ opacity: 0, y: 20 }}
                     whileInView={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.1 }}
+                    transition={{ duration: 0.7, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
                     viewport={{ once: true }}
                     className="group bg-zinc-100 dark:bg-[#111] rounded-3xl p-8 border border-zinc-200 dark:border-white/5 hover:border-zinc-300 dark:hover:border-white/10 transition-colors flex flex-col justify-between relative overflow-hidden"
                 >
@@ -68,7 +69,7 @@ export default function BentoGrid() {
                 <motion.div
                     initial={{ opacity: 0, y: 20 }}
                     whileInView={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.2 }}
+                    transition={{ duration: 0.7, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
                     viewport={{ once: true }}
                     className="group bg-zinc-100 dark:bg-[#111] rounded-3xl p-8 border border-zinc-200 dark:border-white/5 hover:border-zinc-300 dark:hover:border-white/10 transition-colors relative overflow-hidden"
                 >

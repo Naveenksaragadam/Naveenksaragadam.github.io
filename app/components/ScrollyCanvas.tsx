@@ -6,9 +6,16 @@ import { useLoading } from './Providers'
 
 export default function ScrollyCanvas() {
     const canvasRef = useRef<HTMLCanvasElement>(null)
+    const containerRef = useRef<HTMLDivElement>(null)
     const [images, setImages] = useState<HTMLImageElement[]>([])
     const [isLoaded, setIsLoaded] = useState(false)
-    const { scrollYProgress } = useScroll()
+    // Progress local to this 500vh intro, so all 120 frames play in sync
+    // with the Overlay text scenes. The previous global page progress only
+    // reached ~0.30 by the end of the intro, so frames 37-119 never showed.
+    const { scrollYProgress } = useScroll({
+        target: containerRef,
+        offset: ["start start", "end end"],
+    })
     const { setLoadingProgress } = useLoading()
 
     // Configuration
@@ -83,6 +90,10 @@ export default function ScrollyCanvas() {
         const ctx = canvas.getContext('2d')
         if (!ctx) return
 
+        // One pending frame at most: scroll fires many events per frame, and
+        // each full-screen drawImage is expensive enough to stack up.
+        let rafPending = false
+
         // Render function
         const renderFrame = (progress: number) => {
             // Map progress (0-1) to frame index
@@ -103,15 +114,18 @@ export default function ScrollyCanvas() {
             }
 
             if (img) {
-                // Object-fit: cover logic
-                const hRatio = canvas.width / img.width
-                const vRatio = canvas.height / img.height
+                // Object-fit: cover logic, in CSS pixels (the context is
+                // scaled by DPR below, so draw coordinates stay in CSS px).
+                const w = canvas.clientWidth
+                const h = canvas.clientHeight
+                const hRatio = w / img.width
+                const vRatio = h / img.height
                 const ratio = Math.max(hRatio, vRatio) * 1.2
 
-                const centerShift_x = (canvas.width - img.width * ratio) / 2
-                const centerShift_y = (canvas.height - img.height * ratio) / 2
+                const centerShift_x = (w - img.width * ratio) / 2
+                const centerShift_y = (h - img.height * ratio) / 2
 
-                ctx.clearRect(0, 0, canvas.width, canvas.height)
+                ctx.clearRect(0, 0, w, h)
                 ctx.drawImage(
                     img,
                     0,
@@ -126,10 +140,15 @@ export default function ScrollyCanvas() {
             }
         }
 
-        // Set canvas size to match window
+        // Size the backing store for the display, capped at 2x DPR so retina
+        // screens stay sharp without paying for a 3x backing store on every
+        // scroll frame. Setting width/height resets context state, so the
+        // transform is applied after sizing.
         const resizeCanvas = () => {
-            canvas.width = window.innerWidth
-            canvas.height = window.innerHeight
+            const dpr = Math.min(window.devicePixelRatio || 1, 2)
+            canvas.width = Math.floor(window.innerWidth * dpr)
+            canvas.height = Math.floor(window.innerHeight * dpr)
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
             renderFrame(scrollYProgress.get()) // Initial render
         }
 
@@ -145,7 +164,12 @@ export default function ScrollyCanvas() {
 
         // Subscribe to scroll changes
         const unsubscribe = scrollYProgress.on('change', (latest) => {
-            requestAnimationFrame(() => renderFrame(latest))
+            if (rafPending) return
+            rafPending = true
+            requestAnimationFrame(() => {
+                rafPending = false
+                renderFrame(latest)
+            })
         })
 
         return () => {
@@ -157,6 +181,7 @@ export default function ScrollyCanvas() {
 
     return (
         <div
+            ref={containerRef}
             className="h-[500vh] w-full relative"
             role="img"
             aria-label="3D scrolling animation sequence showing technical visualization"
