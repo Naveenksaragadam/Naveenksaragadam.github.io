@@ -51,98 +51,6 @@ const experiences = [
             { name: "Snowflake", slug: "snowflake", color: "29B5E8" }
         ]
     },
-    {
-        company: "GEICO",
-        location: "Dallas, TX",
-        role: "Senior AI/ML Engineer – Cloud Data Engineer",
-        period: "Oct 2021 – Oct 2022",
-        logo: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' width='100' height='100'><rect width='100' height='100' rx='20' fill='%230054a4'/><text x='50' y='62' font-family='serif' font-size='28' font-weight='bold' fill='white' text-anchor='middle'>G</text></svg>",
-        logoScale: "scale-100",
-        logoPadding: "py-2",
-        description: "Designed and developed scalable ETL/ELT pipelines using Python, SQL, PySpark and Apache Spark to process insurance data — policy, claims, customer and operational information.",
-        achievements: [
-            "Built cloud-based ingestion and transformation workflows using AWS S3, AWS Glue, Amazon EMR and AWS Lambda.",
-            "Prepared structured datasets and performed feature engineering to support ML, fraud detection, risk assessment, claims analysis and predictive analytics.",
-            "Improved pipeline performance through Spark optimization, partitioning, incremental processing and SQL tuning, with data quality checks and production monitoring."
-        ],
-        tech: [
-            { name: "Python", slug: "python", color: "3776AB" },
-            { name: "PySpark", slug: "apachespark", color: "E25A1C" },
-            { name: "AWS", slug: "amazonwebservices", color: "FF9900" },
-            { name: "Scikit-learn", slug: "scikitlearn", color: "F7931E" },
-            { name: "Redshift", slug: "amazonredshift", color: "8C4F93" },
-            { name: "Lambda", slug: "awslambda", color: "FF9900" }
-        ]
-    },
-    {
-        company: "AT&T",
-        location: "New York, NY",
-        role: "Senior Cloud Data Engineer",
-        period: "May 2018 – Sep 2021",
-        logo: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' width='100' height='100'><rect width='100' height='100' rx='20' fill='%2300a8e0'/><text x='50' y='62' font-family='sans-serif' font-size='22' font-weight='bold' fill='white' text-anchor='middle'>AT&amp;T</text></svg>",
-        logoScale: "scale-100",
-        logoPadding: "py-2",
-        description: "Designed and developed scalable data engineering solutions to process large volumes of telecommunications data — subscriber, network usage, billing and operational records.",
-        achievements: [
-            "Built and maintained ETL/ELT pipelines using Python, SQL, PySpark and Apache Spark, with batch and real-time ingestion via Kafka, NiFi, Sqoop and Flume.",
-            "Developed distributed data-processing workflows using Hadoop, HDFS, Hive, MapReduce and Spark SQL for large-scale structured and semi-structured datasets.",
-            "Supported cloud migration and data platform modernization, moving legacy workloads to AWS, Azure and Google Cloud."
-        ],
-        tech: [
-            { name: "Python", slug: "python", color: "3776AB" },
-            { name: "Apache Spark", slug: "apachespark", color: "E25A1C" },
-            { name: "Kafka", slug: "apachekafka", color: "231F20" },
-            { name: "Hadoop", slug: "apachehadoop", color: "66CCFF" },
-            { name: "Azure", slug: "microsoftazure", color: "0078D4" },
-            { name: "Airflow", slug: "apacheairflow", color: "017CEE" }
-        ]
-    },
-    {
-        company: "NTT Data",
-        location: "Plano, TX (Healthcare)",
-        role: "Data Engineer – ML & Risk Analytics",
-        period: "Oct 2015 – May 2018",
-        logo: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' width='100' height='100'><rect width='100' height='100' rx='20' fill='%230070c0'/><text x='50' y='62' font-family='sans-serif' font-size='20' font-weight='bold' fill='white' text-anchor='middle'>NTT</text></svg>",
-        logoScale: "scale-100",
-        logoPadding: "py-2",
-        description: "Developed enterprise data integration and ETL pipelines to process healthcare information from claims, member, provider, eligibility and operational systems.",
-        achievements: [
-            "Built data transformation workflows using Python, SQL, PySpark and Apache Spark to cleanse, standardize, validate and integrate healthcare datasets.",
-            "Designed data models, staging tables, fact tables and dimension tables to support healthcare reporting, BI and analytical applications.",
-            "Implemented data quality, validation and reconciliation processes to catch missing records, duplicate claims and source-to-target discrepancies."
-        ],
-        tech: [
-            { name: "Python", slug: "python", color: "3776AB" },
-            { name: "PySpark", slug: "apachespark", color: "E25A1C" },
-            { name: "SQL", slug: "postgresql", color: "4169E1" },
-            { name: "Hadoop", slug: "apachehadoop", color: "66CCFF" },
-            { name: "Tableau", slug: "tableau", color: "E97627" },
-            { name: "SQL Server", slug: "microsoftsqlserver", color: "CC2927" }
-        ]
-    },
-    {
-        company: "NTT Data",
-        location: "Bengaluru, India",
-        role: "Big Data Engineer",
-        period: "Jun 2012 – Oct 2015",
-        logo: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' width='100' height='100'><rect width='100' height='100' rx='20' fill='%230070c0'/><text x='50' y='62' font-family='sans-serif' font-size='20' font-weight='bold' fill='white' text-anchor='middle'>NTT</text></svg>",
-        logoScale: "scale-100",
-        logoPadding: "py-2",
-        description: "Developed backend application components using Python, Django and Flask, and built reusable Python modules for data processing, automation and application support.",
-        achievements: [
-            "Designed SQL queries and database integration components to manage application data using MySQL and relational databases.",
-            "Developed backend services and REST API integrations, processing structured data using JSON and XML with validation, transformation and error handling.",
-            "Performed application debugging, unit testing, SQL troubleshooting and performance improvements across the SDLC in Linux environments."
-        ],
-        tech: [
-            { name: "Python", slug: "python", color: "3776AB" },
-            { name: "Django", slug: "django", color: "092E20" },
-            { name: "Flask", slug: "flask", color: "000000" },
-            { name: "MySQL", slug: "mysql", color: "4479A1" },
-            { name: "Linux", slug: "linux", color: "FCC624" },
-            { name: "Git", slug: "git", color: "F05032" }
-        ]
-    }
 ]
 
 export default function Timeline() {
@@ -163,7 +71,7 @@ export default function Timeline() {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
-                className="flex flex-col items-center mb-40"
+                className="flex flex-col items-center mb-28"
             >
                 <div className="text-xs font-mono text-zinc-500 uppercase tracking-widest mb-2">Professional Journey</div>
                 <h2 className="text-4xl md:text-7xl font-serif font-bold text-zinc-900 dark:text-white text-center tracking-tight">
@@ -195,7 +103,7 @@ export default function Timeline() {
                     </div>
                 </div>
 
-                <div className="space-y-40 relative z-10">
+                <div className="space-y-28 relative z-10">
                     {experiences.map((exp, i) => (
                         <motion.div
                             key={i}
