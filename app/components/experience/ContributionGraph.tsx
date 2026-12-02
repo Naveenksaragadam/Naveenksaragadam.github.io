@@ -48,8 +48,8 @@ export default function ContributionGraph() {
                 className="flex flex-col items-center mb-16"
             >
                 <div className="text-xs font-mono text-zinc-500 uppercase tracking-widest mb-2">Open Source</div>
-                <h2 className="text-4xl md:text-6xl font-serif font-bold text-zinc-900 dark:text-white text-center">
-                    Code & <span className="bg-gradient-to-r from-pink-500 to-rose-500 bg-clip-text text-transparent">Contributions</span>
+                <h2 className="text-4xl md:text-6xl font-serif font-bold text-zinc-900 dark:text-[#f3efe8] text-center">
+                    Code &amp; Contributions
                 </h2>
             </motion.div>
 
@@ -61,27 +61,29 @@ export default function ContributionGraph() {
                     whileHover={{
                         scale: 1.05,
                         y: -5,
-                        boxShadow: "0 20px 25px -5px rgb(16 185 129 / 0.15), 0 8px 10px -6px rgb(16 185 129 / 0.15)"
+                        boxShadow: "0 20px 25px -5px rgb(0 0 0 / 0.25), 0 8px 10px -6px rgb(0 0 0 / 0.25)"
                     }}
                     transition={{ type: "spring", stiffness: 400, damping: 17 }}
                     className="lg:col-span-2 bg-white dark:bg-[#0d1117] rounded-3xl border border-zinc-200 dark:border-white/10 p-8 shadow-2xl overflow-hidden relative transition-colors duration-300"
                 >
                     {loading ? (
                         <div className="absolute inset-0 flex items-center justify-center bg-white/50 dark:bg-[#0d1117]/50 backdrop-blur-sm z-10 rounded-3xl">
-                            <Loader2 className="w-8 h-8 text-emerald-500 animate-spin" />
+                            <Loader2 className="w-8 h-8 text-[#e8722a] animate-spin" />
                         </div>
                     ) : null}
 
                     <div className="absolute top-0 right-0 p-8 flex flex-col items-end gap-1">
-                        <div className="flex items-baseline gap-2">
-                            <span className="text-4xl font-bold text-zinc-900 dark:text-white tracking-tight">
-                                <CountUp end={stats.totalContributions} duration={2} separator="," />
-                            </span>
-                            <span className="text-sm text-zinc-500 font-medium uppercase tracking-wider">Lifetime</span>
-                        </div>
+                        {stats.totalContributions !== null && (
+                            <div className="flex items-baseline gap-2">
+                                <span className="text-4xl font-bold text-zinc-900 dark:text-[#f3efe8] tracking-tight">
+                                    <CountUp end={stats.totalContributions} duration={2} separator="," />
+                                </span>
+                                <span className="text-sm text-zinc-500 font-medium uppercase tracking-wider">Lifetime</span>
+                            </div>
+                        )}
 
                         <div className="flex items-center gap-2">
-                            <span className="text-lg font-bold text-emerald-500">
+                            <span className="text-lg font-bold text-zinc-900 dark:text-[#f3efe8]">
                                 <CountUp end={stats.lastYearContributions} separator="," />
                             </span>
                             <span className="text-xs text-zinc-400 font-medium uppercase tracking-wider">Last Year</span>
@@ -142,7 +144,7 @@ export default function ContributionGraph() {
                                                             animate={{ opacity: loading ? 0.2 : 1, scale: 1 }}
                                                             whileHover={{ scale: 1.4, zIndex: 20 }}
                                                             transition={{ delay: loading ? (qIndex * 0.1) + (w * 0.01) + (d * 0.005) : 0, type: "spring", stiffness: 400, damping: 10 }}
-                                                            className={`w-3 h-3 rounded-sm cursor-pointer ${loading ? 'bg-zinc-200 dark:bg-zinc-800' : contributionLevels[day.level]} hover:ring-2 hover:ring-emerald-400 dark:hover:ring-emerald-500 transition-all duration-200`}
+                                                            className={`w-3 h-3 rounded-sm cursor-pointer ${loading ? 'bg-zinc-200 dark:bg-zinc-800' : contributionLevels[day.level]} hover:ring-2 hover:ring-[#e8722a] transition-all duration-200`}
                                                             title={loading ? undefined : `${day.count} contributions on ${day.date}`}
                                                         />
                                                     ))}
@@ -173,49 +175,49 @@ export default function ContributionGraph() {
                 <div className="space-y-4">
                     {/* Repositories */}
                     <motion.div
-                        whileHover={{ scale: 1.05, y: -5, boxShadow: "0 20px 25px -5px rgb(168 85 247 / 0.1), 0 8px 10px -6px rgb(168 85 247 / 0.1)" }}
+                        whileHover={{ scale: 1.05, y: -5, boxShadow: "0 20px 25px -5px rgb(0 0 0 / 0.25), 0 8px 10px -6px rgb(0 0 0 / 0.25)" }}
                         transition={{ type: "spring", stiffness: 400, damping: 17 }}
                         className="bg-white dark:bg-[#0d1117] rounded-3xl border border-zinc-200 dark:border-white/10 p-6 flex items-center justify-between transition-colors duration-300"
                     >
                         <div>
                             <div className="text-zinc-500 dark:text-zinc-400 text-sm mb-1">Repositories</div>
-                            <div className="text-4xl font-bold text-purple-500">
+                            <div className="text-4xl font-bold text-zinc-900 dark:text-[#f3efe8]">
                                 <CountUp end={stats.publicRepos} duration={2} />
                             </div>
                         </div>
-                        <Library className="w-8 h-8 text-purple-500/50" />
+                        <Library className="w-8 h-8 text-[#e8722a]/50" />
                     </motion.div>
 
                     {/* Current Streak */}
                     <motion.div
-                        whileHover={{ scale: 1.05, y: -5, boxShadow: "0 20px 25px -5px rgb(249 115 22 / 0.1), 0 8px 10px -6px rgb(249 115 22 / 0.1)" }}
+                        whileHover={{ scale: 1.05, y: -5, boxShadow: "0 20px 25px -5px rgb(0 0 0 / 0.25), 0 8px 10px -6px rgb(0 0 0 / 0.25)" }}
                         transition={{ type: "spring", stiffness: 400, damping: 17 }}
                         className="bg-white dark:bg-[#0d1117] rounded-3xl border border-zinc-200 dark:border-white/10 p-6 flex items-center justify-between transition-colors duration-300"
                     >
                         <div>
                             <div className="text-zinc-500 dark:text-zinc-400 text-sm mb-1">Current Streak</div>
-                            <div className="text-4xl font-bold text-orange-500">
+                            <div className="text-4xl font-bold text-zinc-900 dark:text-[#f3efe8]">
                                 <CountUp end={stats.currentStreak} duration={2} />
                                 <span className="text-lg text-zinc-400 ml-1">days</span>
                             </div>
                         </div>
-                        <Zap className="w-8 h-8 text-orange-500/50 fill-orange-500/30" />
+                        <Zap className="w-8 h-8 text-[#e8722a]/50 fill-[#e8722a]/30" />
                     </motion.div>
 
                     {/* Longest Streak */}
                     <motion.div
-                        whileHover={{ scale: 1.05, y: -5, boxShadow: "0 20px 25px -5px rgb(59 130 246 / 0.1), 0 8px 10px -6px rgb(59 130 246 / 0.1)" }}
+                        whileHover={{ scale: 1.05, y: -5, boxShadow: "0 20px 25px -5px rgb(0 0 0 / 0.25), 0 8px 10px -6px rgb(0 0 0 / 0.25)" }}
                         transition={{ type: "spring", stiffness: 400, damping: 17 }}
                         className="bg-white dark:bg-[#0d1117] rounded-3xl border border-zinc-200 dark:border-white/10 p-6 flex items-center justify-between transition-colors duration-300"
                     >
                         <div>
                             <div className="text-zinc-500 dark:text-zinc-400 text-sm mb-1">Longest Streak</div>
-                            <div className="text-4xl font-bold text-blue-500">
+                            <div className="text-4xl font-bold text-zinc-900 dark:text-[#f3efe8]">
                                 <CountUp end={stats.longestStreak} duration={2} />
                                 <span className="text-lg text-zinc-400 ml-1">days</span>
                             </div>
                         </div>
-                        <Trophy className="w-8 h-8 text-blue-500/50 fill-blue-500/30" />
+                        <Trophy className="w-8 h-8 text-[#e8722a]/50 fill-[#e8722a]/30" />
                     </motion.div>
                 </div>
             </div>

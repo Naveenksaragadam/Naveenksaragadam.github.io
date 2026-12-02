@@ -5,7 +5,9 @@ import { ThemeProvider, useTheme } from 'next-themes'
 
 interface GitHubStats {
     publicRepos: number
-    totalContributions: number
+    // null when the lifetime total is unknown (no token): the UI must
+    // omit it rather than render a fake 0.
+    totalContributions: number | null
     lastYearContributions: number
     currentStreak: number
     longestStreak: number
@@ -25,7 +27,7 @@ interface GitHubContextType {
 }
 
 const GitHubContext = createContext<GitHubContextType>({
-    stats: { publicRepos: 0, totalContributions: 0, lastYearContributions: 0, currentStreak: 0, longestStreak: 0 },
+    stats: { publicRepos: 0, totalContributions: null, lastYearContributions: 0, currentStreak: 0, longestStreak: 0 },
     contributions: [],
     loading: true,
     error: false,
@@ -123,7 +125,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
     const [isLoading, setIsLoading] = useState(true)
     const [stats, setStats] = useState<GitHubStats>({
         publicRepos: 0,
-        totalContributions: 0,
+        totalContributions: null,
         lastYearContributions: 0,
         currentStreak: 0,
         longestStreak: 0
@@ -251,8 +253,9 @@ export function Providers({ children }: { children: React.ReactNode }) {
                 setStats({
                     publicRepos,
                     // GitHub's GraphQL total spans the account's full history.
-                    // Do not substitute the last-year total when it is unavailable.
-                    totalContributions: lifetimeTotal ?? 0,
+                    // Do not substitute the last-year total, and do not render
+                    // 0 when the lifetime total is unknown (null).
+                    totalContributions: lifetimeTotal,
                     lastYearContributions: lastYearTotal,
                     currentStreak,
                     longestStreak

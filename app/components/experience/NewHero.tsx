@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react'
 import { motion } from 'framer-motion'
 import { Github, Linkedin, Mail, MapPin } from 'lucide-react'
+import Image from 'next/image'
 import Link from 'next/link'
 import { useModal } from '../Providers'
 
@@ -22,19 +23,19 @@ export default function NewHero() {
         {
             id: 'build-ai',
             title: 'I Build AI',
-            gradient: 'from-[#0f2027] via-[#203a43] to-[#2c5364]',
+            image: '/images/tile-build-ai.jpg',
             description: 'RAG · Agentic AI · MCP'
         },
         {
             id: 'engineer',
             title: 'I Engineer',
-            gradient: 'from-[#1a1a2e] via-[#16213e] to-[#0f3460]',
+            image: '/images/tile-engineer.jpg',
             description: 'Python · PySpark · ETL/ELT Pipelines'
         },
         {
             id: 'optimize',
             title: 'I Deploy',
-            gradient: 'from-[#0f0c29] via-[#302b63] to-[#24243e]',
+            image: '/images/tile-deploy.jpg',
             description: '14+ Years · AI & Data Platforms'
         }
     ]
@@ -138,9 +139,8 @@ export default function NewHero() {
                             className="absolute top-0 w-[240px] h-[320px] md:w-[260px] md:h-[360px] bg-white dark:bg-zinc-900 rounded-[24px] overflow-hidden border border-zinc-200 dark:border-white/10 shadow-2xl origin-center transform-style-3d cursor-pointer"
                             onClick={() => setActiveIndex(index)}
                         >
-                            <div className={`relative w-full h-full bg-gradient-to-br ${card.gradient}`}>
-                                <div className="absolute inset-0 opacity-20 bg-[url('https://grainy-gradients.vercel.app/noise.svg')] mix-blend-overlay"></div>
-
+                            <div className="relative w-full h-full">
+                                <Image src={card.image} alt="" fill className="object-cover" sizes="260px" />
                                 <div className="absolute inset-0 flex flex-col items-center justify-end pb-8 p-6 bg-gradient-to-t from-black/90 via-black/20 to-transparent">
                                     <span className="text-white/90 font-serif text-3xl italic tracking-wide mb-2">{card.title}</span>
                                     <span className="text-white/50 font-mono text-xs tracking-widest uppercase text-center">{card.description}</span>

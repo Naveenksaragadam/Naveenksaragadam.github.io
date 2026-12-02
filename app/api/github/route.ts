@@ -46,9 +46,12 @@ export async function GET(request: NextRequest) {
 }
 
 async function fetchGraphQLContributions(from?: string | null, to?: string | null) {
-    // Use REST API if no token (lower rate limit but works)
+    // Without a token there is no REST contributions calendar endpoint:
+    // the events API only covers ~90 days, so it renders an empty heatmap.
+    // GitHub's public contributions page needs no auth and carries the
+    // real per-day calendar, so use it as the no-token path.
     if (!GITHUB_TOKEN) {
-        return await fetchRESTContributions(from, to)
+        return await fetchContributionsPage(from, to)
     }
 
     const query = `
@@ -87,14 +90,14 @@ async function fetchGraphQLContributions(from?: string | null, to?: string | nul
     })
 
     if (!response.ok) {
-        // Fallback to REST API
-        return await fetchRESTContributions(from, to)
+        // Fallback to the public contributions page, then REST events
+        return await fetchContributionsPage(from, to).catch(() => fetchRESTContributions(from, to))
     }
 
     const result = await response.json()
     if (result.errors) {
-        // Fallback to REST API
-        return await fetchRESTContributions(from, to)
+        // Fallback to the public contributions page, then REST events
+        return await fetchContributionsPage(from, to).catch(() => fetchRESTContributions(from, to))
     }
 
     const levelMap: Record<string, number> = {
@@ -170,6 +173,77 @@ async function fetchLifetimeContributionTotal(startYear: number) {
         (total, year) => total + (result.data.user[`year${year}`]?.contributionCalendar?.totalContributions ?? 0),
         0
     )
+}
+
+const CONTRIBUTION_LEVELS = ['NONE', 'FIRST_QUARTILE', 'SECOND_QUARTILE', 'THIRD_QUARTILE', 'FOURTH_QUARTILE'] as const
+
+async function fetchContributionsPage(from?: string | null, to?: string | null) {
+    // GitHub's public contributions page (no auth needed) renders one
+    // <td> per day with data-date + GitHub's own data-level (0-4), and a
+    // sibling <tool-tip> carrying the exact count ("12 contributions on
+    // December 14th." / "No contributions on ..."). Parse both; a day
+    // with no count tooltip has 0 contributions. Use GitHub's level
+    // directly — no invented count-to-level mapping.
+    const response = await fetch(`https://github.com/users/${USERNAME}/contributions`, {
+        headers: {
+            'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36',
+            'Accept': 'text/html',
+        },
+        next: { revalidate: 3600 },
+    })
+
+    if (!response.ok) {
+        throw new Error(`Failed to fetch contributions page: ${response.status}`)
+    }
+
+    const html = await response.text()
+
+    const days: { date: string; count: number; level: number }[] = []
+    const dayRegex = /<td[^>]*data-date="([^"]+)" id="(contribution-day-component-[^"]+)" data-level="(\d+)"/g
+    const tipRegex = /<tool-tip[^>]*for="(contribution-day-component-[^"]+)"[^>]*>(\d+) contributions? on/g
+    const counts = new Map<string, number>()
+    for (const match of html.matchAll(tipRegex)) {
+        counts.set(match[1], parseInt(match[2], 10))
+    }
+    for (const match of html.matchAll(dayRegex)) {
+        const [, date, id, levelStr] = match
+        if (from && date < from) continue
+        if (to && date > to) continue
+        const level = Math.min(4, Math.max(0, parseInt(levelStr, 10) || 0))
+        const count = counts.get(id) ?? 0
+        days.push({ date, count, level })
+    }
+
+    if (days.length === 0) {
+        throw new Error('No contribution days parsed from contributions page')
+    }
+
+    // The page's table is row-major (all Sundays, then all Mondays, ...),
+    // so sort chronologically before grouping into weeks.
+    days.sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0))
+
+    // Group into Sunday-start weeks, same shape as the other fetchers.
+    const weeks: any[][] = []
+    let currentWeek: any[] = []
+    for (const day of days) {
+        const entry = {
+            date: day.date,
+            contributionCount: day.count,
+            contributionLevel: CONTRIBUTION_LEVELS[day.level],
+            count: day.count,
+            level: day.level,
+        }
+        if (currentWeek.length === 0 || new Date(day.date).getDay() !== 0) {
+            currentWeek.push(entry)
+        } else {
+            weeks.push(currentWeek)
+            currentWeek = [entry]
+        }
+    }
+    if (currentWeek.length > 0) weeks.push(currentWeek)
+
+    // No token, no lifetime total: return null, never a fabricated number.
+    return NextResponse.json({ contributions: weeks, lifetimeTotal: null })
 }
 
 async function fetchRESTContributions(from?: string | null, to?: string | null) {
