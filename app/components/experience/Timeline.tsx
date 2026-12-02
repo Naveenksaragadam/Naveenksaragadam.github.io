@@ -242,7 +242,7 @@ export default function Timeline() {
                                     transition={{ type: "spring", stiffness: 400, damping: 17 }}
                                     className="group relative overflow-hidden space-y-8 bg-white/80 dark:bg-[#0d1117]/80 border border-zinc-200/50 dark:border-white/10 rounded-3xl p-8 md:p-10 max-w-5xl shadow-xl dark:shadow-2xl backdrop-blur-md transition-colors duration-300"
                                 >
-                                    <div className="absolute -top-20 -right-20 w-64 h-64 rounded-full blur-[100px] bg-blue-500/10 opacity-0 group-hover:opacity-100 transition-opacity duration-700 pointer-events-none" />
+                                    <div className="absolute -bottom-20 -right-20 w-72 h-72 rounded-full blur-[100px] bg-blue-600 opacity-0 group-hover:opacity-25 transition-opacity duration-700 pointer-events-none" />
                                     <p className="text-zinc-600 dark:text-zinc-400 text-base md:text-lg leading-relaxed max-w-4xl text-justify">
                                         {exp.description}
                                     </p>

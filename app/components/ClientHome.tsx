@@ -11,7 +11,6 @@ import Noise from "./Noise";
 import Preloader from "./Preloader";
 import { useLoading } from "./Providers";
 import SectionSeparator from "./SectionSeparator";
-import AmbientBackground from "./AmbientBackground";
 
 // Journey Components
 import NewHero from "./experience/NewHero";
@@ -62,10 +61,8 @@ export default function ClientHome() {
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 transition={{ duration: 1, delay: 0.5 }}
-                className="relative z-20 bg-transparent overflow-hidden"
+                className="relative z-20 bg-transparent"
             >
-                <AmbientBackground />
-
                 {/* Journey Sections - Moved to Second Place */}
                 <div id="journey-section">
                     <NewHero />

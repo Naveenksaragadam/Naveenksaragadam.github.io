@@ -12,6 +12,7 @@ const skillCategories = [
         label: 'Generative AI & LLM',
         color: 'text-blue-500',
         bg: 'bg-blue-500/10',
+        glow: 'bg-blue-600',
         skills: ['Python', 'OpenAI GPT / GPT-4 APIs', 'Azure OpenAI', 'Amazon Bedrock', 'LangChain', 'LangGraph', 'LlamaIndex', 'Prompt Engineering', 'Fine-Tuning', 'Function & Tool Calling']
     },
     {
@@ -19,6 +20,7 @@ const skillCategories = [
         label: 'RAG & Agentic AI',
         color: 'text-purple-500',
         bg: 'bg-purple-500/10',
+        glow: 'bg-purple-600',
         skills: ['Retrieval-Augmented Generation (RAG)', 'Agentic AI', 'Multi-Agent Systems', 'MCP (Model Context Protocol)', 'Embeddings & Vector Search', 'Semantic & Hybrid Search', 'Reranking', 'Grounded Generation', 'Hallucination Mitigation', 'Human-in-the-Loop']
     },
     {
@@ -26,6 +28,7 @@ const skillCategories = [
         label: 'Data Engineering & Cloud',
         color: 'text-orange-500',
         bg: 'bg-orange-500/10',
+        glow: 'bg-orange-500',
         skills: ['PySpark', 'Apache Spark', 'SQL', 'ETL/ELT Pipelines', 'Medallion Architecture', 'Data Lakehouse', 'Azure Databricks', 'Snowflake', 'Kafka', 'Delta Lake']
     },
     {
@@ -33,6 +36,7 @@ const skillCategories = [
         label: 'AI/ML, MLOps & DevOps',
         color: 'text-emerald-500',
         bg: 'bg-emerald-500/10',
+        glow: 'bg-emerald-500',
         skills: ['Scikit-learn', 'TensorFlow', 'PyTorch', 'MLflow', 'RAGAS', 'LangSmith', 'Docker', 'Kubernetes', 'Terraform', 'CI/CD', 'AWS', 'Azure', 'GCP']
     }
 ]
@@ -91,6 +95,7 @@ export default function BentoGrid() {
                         className="group bg-zinc-50 dark:bg-[#111] rounded-3xl p-8 border border-zinc-200 dark:border-white/5 hover:border-zinc-300 dark:hover:border-white/10 transition-colors relative overflow-hidden"
                     >
                         <div className={`absolute top-0 right-0 w-32 h-32 ${cat.bg} blur-[60px] rounded-full pointer-events-none group-hover:scale-[2.5] transition-transform duration-700`} />
+                        <div className={`absolute -bottom-16 -right-8 w-72 h-72 ${cat.glow} rounded-full blur-[100px] opacity-0 group-hover:opacity-25 transition-opacity duration-700 pointer-events-none`} />
 
                         <div className="flex items-center gap-3 mb-6">
                             <div className={`w-9 h-9 rounded-xl ${cat.bg} flex items-center justify-center`}>
@@ -138,7 +143,7 @@ export default function BentoGrid() {
                             whileHover={{ scale: 1.02, y: -5, boxShadow: "0 20px 25px -5px rgb(0 0 0 / 0.15), 0 8px 10px -6px rgb(0 0 0 / 0.1)" }}
                             className="group relative overflow-hidden flex items-start gap-5 p-6 bg-zinc-50 dark:bg-[#111] rounded-3xl border border-zinc-200 dark:border-white/5 hover:border-zinc-300 dark:hover:border-white/10 transition-colors"
                         >
-                            <div className="absolute -top-16 -right-16 w-48 h-48 rounded-full blur-[80px] bg-blue-500/10 opacity-0 group-hover:opacity-100 transition-opacity duration-700 pointer-events-none" />
+                            <div className="absolute -bottom-16 -right-16 w-56 h-56 rounded-full blur-[80px] bg-blue-600 opacity-0 group-hover:opacity-25 transition-opacity duration-700 pointer-events-none" />
                             <div className="w-10 h-10 rounded-xl bg-zinc-100 dark:bg-white/5 border border-zinc-200 dark:border-white/10 flex items-center justify-center shrink-0">
                                 <Award size={18} className="text-zinc-500 dark:text-zinc-400" aria-hidden="true" />
                             </div>
