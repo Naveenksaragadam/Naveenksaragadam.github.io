@@ -49,7 +49,7 @@ export default function ContributionGraph() {
             >
                 <div className="text-xs font-mono text-zinc-500 uppercase tracking-widest mb-2">Open Source</div>
                 <h2 className="text-4xl md:text-6xl font-serif font-bold text-zinc-900 dark:text-[#f3efe8] text-center">
-                    Code &amp; Contributions
+                    Code &amp; <span className="bg-gradient-to-r from-pink-500 to-rose-500 bg-clip-text text-transparent">Contributions</span>
                 </h2>
             </motion.div>
 
@@ -68,7 +68,7 @@ export default function ContributionGraph() {
                 >
                     {loading ? (
                         <div className="absolute inset-0 flex items-center justify-center bg-white/50 dark:bg-[#0d1117]/50 backdrop-blur-sm z-10 rounded-3xl">
-                            <Loader2 className="w-8 h-8 text-[#e8722a] animate-spin" />
+                            <Loader2 className="w-8 h-8 text-emerald-500 animate-spin" />
                         </div>
                     ) : null}
 
@@ -83,7 +83,7 @@ export default function ContributionGraph() {
                         )}
 
                         <div className="flex items-center gap-2">
-                            <span className="text-lg font-bold text-zinc-900 dark:text-[#f3efe8]">
+                            <span className="text-lg font-bold text-emerald-500">
                                 <CountUp end={stats.lastYearContributions} separator="," />
                             </span>
                             <span className="text-xs text-zinc-400 font-medium uppercase tracking-wider">Last Year</span>
@@ -181,11 +181,11 @@ export default function ContributionGraph() {
                     >
                         <div>
                             <div className="text-zinc-500 dark:text-zinc-400 text-sm mb-1">Repositories</div>
-                            <div className="text-4xl font-bold text-zinc-900 dark:text-[#f3efe8]">
+                            <div className="text-4xl font-bold text-purple-500">
                                 <CountUp end={stats.publicRepos} duration={2} />
                             </div>
                         </div>
-                        <Library className="w-8 h-8 text-[#e8722a]/50" />
+                        <Library className="w-8 h-8 text-purple-500/50" />
                     </motion.div>
 
                     {/* Current Streak */}
@@ -196,12 +196,12 @@ export default function ContributionGraph() {
                     >
                         <div>
                             <div className="text-zinc-500 dark:text-zinc-400 text-sm mb-1">Current Streak</div>
-                            <div className="text-4xl font-bold text-zinc-900 dark:text-[#f3efe8]">
+                            <div className="text-4xl font-bold text-orange-500">
                                 <CountUp end={stats.currentStreak} duration={2} />
                                 <span className="text-lg text-zinc-400 ml-1">days</span>
                             </div>
                         </div>
-                        <Zap className="w-8 h-8 text-[#e8722a]/50 fill-[#e8722a]/30" />
+                        <Zap className="w-8 h-8 text-orange-500/50 fill-orange-500/30" />
                     </motion.div>
 
                     {/* Longest Streak */}
@@ -212,12 +212,12 @@ export default function ContributionGraph() {
                     >
                         <div>
                             <div className="text-zinc-500 dark:text-zinc-400 text-sm mb-1">Longest Streak</div>
-                            <div className="text-4xl font-bold text-zinc-900 dark:text-[#f3efe8]">
+                            <div className="text-4xl font-bold text-blue-500">
                                 <CountUp end={stats.longestStreak} duration={2} />
                                 <span className="text-lg text-zinc-400 ml-1">days</span>
                             </div>
                         </div>
-                        <Trophy className="w-8 h-8 text-[#e8722a]/50 fill-[#e8722a]/30" />
+                        <Trophy className="w-8 h-8 text-blue-500/50 fill-blue-500/30" />
                     </motion.div>
                 </div>
             </div>
