@@ -11,13 +11,15 @@ export default function NewHero() {
     const [activeIndex, setActiveIndex] = useState(0)
     const { setIsContactModalOpen } = useModal()
 
-    // Auto-rotate
+    const ROTATE_MS = 3500
+
+    // Auto-rotate — resets on every change, so a manual click restarts the timer
     useEffect(() => {
-        const interval = setInterval(() => {
+        const timer = setTimeout(() => {
             setActiveIndex((prev) => (prev + 1) % 3)
-        }, 5000)
-        return () => clearInterval(interval)
-    }, [])
+        }, ROTATE_MS)
+        return () => clearTimeout(timer)
+    }, [activeIndex])
 
     const cards = [
         {
@@ -135,7 +137,7 @@ export default function NewHero() {
                         <motion.div
                             key={card.id}
                             animate={getCardVariant(index)}
-                            transition={{ duration: 0.8, ease: [0.32, 0.72, 0, 1] }}
+                            transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
                             className="absolute top-0 w-[240px] h-[320px] md:w-[260px] md:h-[360px] bg-white dark:bg-zinc-900 rounded-[24px] overflow-hidden border border-zinc-200 dark:border-white/10 shadow-2xl origin-center transform-style-3d cursor-pointer"
                             onClick={() => setActiveIndex(index)}
                         >
@@ -154,6 +156,28 @@ export default function NewHero() {
                         transition={{ duration: 10, repeat: Infinity, ease: "easeInOut" }}
                         className="absolute -z-10 top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-blue-500/5 rounded-full blur-[120px]"
                     />
+
+                    {/* Glass rotation indicators — one bar per tile, active bar fills over the rotation time */}
+                    <div className="absolute -bottom-10 left-1/2 -translate-x-1/2 flex items-center gap-2">
+                        {cards.map((card, index) => (
+                            <button
+                                key={card.id}
+                                onClick={() => setActiveIndex(index)}
+                                aria-label={`Show ${card.title}`}
+                                className="h-1.5 w-14 md:w-20 rounded-full bg-zinc-900/10 dark:bg-white/10 border border-zinc-900/10 dark:border-white/15 backdrop-blur-md overflow-hidden cursor-pointer"
+                            >
+                                {index === activeIndex && (
+                                    <motion.div
+                                        key={activeIndex}
+                                        initial={{ width: "0%" }}
+                                        animate={{ width: "100%" }}
+                                        transition={{ duration: ROTATE_MS / 1000, ease: "linear" }}
+                                        className="h-full rounded-full bg-zinc-900/60 dark:bg-white/80"
+                                    />
+                                )}
+                            </button>
+                        ))}
+                    </div>
                 </div>
             </div>
         </section>
