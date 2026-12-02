@@ -77,9 +77,11 @@ export default function NewHero() {
                         </motion.span>
                         <h1 className="text-5xl md:text-7xl lg:text-8xl font-serif font-medium text-zinc-900 dark:text-white leading-[1.05] tracking-tight">
                             I'm Naveen,<br />
-                            an AI Forward<br />
-                            <span className="relative inline-block mt-2">
-                                <span className="neon-sign relative italic">Deployed Engineer</span>
+                            an AI<br />
+                            <span className="neon-sign relative mt-2 inline-block whitespace-nowrap align-top text-[1.75rem] leading-[1.2] sm:text-5xl lg:text-[3.4rem]">
+                                <span aria-hidden="true" className="neon-halo">Forward Deployed Engineer</span>
+                                <span aria-hidden="true" className="neon-halo-wide">Forward Deployed Engineer</span>
+                                <span className="neon-tube relative italic">Forward Deployed Engineer</span>
                             </span>
                         </h1>
                     </div>

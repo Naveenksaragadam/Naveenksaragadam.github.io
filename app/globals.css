@@ -24,35 +24,98 @@ body {
   overflow-x: hidden;
 }
 
-/* Neon-sign treatment for the "Deployed Engineer" hero line: a bright
-   tube colour with layered glow, plus a rare soft flicker like a real
-   sign buzzing. Light mode keeps the same idea but softer, so the
-   text stays readable on white. */
+/* Neon store-sign treatment for the "Forward Deployed Engineer" hero
+   line. Three stacked copies of the same text:
+   - .neon-tube: the lit tube itself, gradient in the site's own
+     blue -> indigo -> cyan, with a tight inner glow.
+   - .neon-halo: same text, blurred ~14px, so the light reaches about
+     0.5 cm from the letters.
+   - .neon-halo-wide: same text, blurred ~32px, so the light reaches
+     up to ~2 cm out.
+   Both halos breathe (their reach grows and shrinks) and the tight
+   halo flickers with the irregular dips of a real sign. Light mode
+   keeps the same idea but softer, so the text stays readable. */
 .neon-sign {
-  color: #1d4ed8;
-  text-shadow:
-    0 0 6px rgba(37, 99, 235, 0.45),
-    0 0 18px rgba(37, 99, 235, 0.3);
+  position: relative;
+  display: inline-block;
 }
 
-.dark .neon-sign {
-  color: #a5f3fc;
+.neon-sign .neon-tube {
+  position: relative;
+  background-image: linear-gradient(to right, #2563eb, #4f46e5, #0891b2);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
   text-shadow:
-    0 0 6px rgba(103, 232, 249, 0.9),
-    0 0 18px rgba(34, 211, 238, 0.75),
-    0 0 42px rgba(34, 211, 238, 0.5),
-    0 0 80px rgba(34, 211, 238, 0.35);
-  animation: neon-flicker 4s infinite;
+    0 0 10px rgba(37, 99, 235, 0.5),
+    0 0 28px rgba(79, 70, 229, 0.35);
 }
 
-@keyframes neon-flicker {
-  0%, 91%, 94%, 96%, 100% { opacity: 1; }
-  92% { opacity: 0.7; }
-  95% { opacity: 0.85; }
+.dark .neon-sign .neon-tube {
+  background-image: linear-gradient(to right, #60a5fa, #818cf8, #67e8f9);
+  text-shadow:
+    0 0 10px rgba(103, 232, 249, 0.85),
+    0 0 28px rgba(129, 140, 248, 0.55);
+}
+
+.neon-sign .neon-halo,
+.neon-sign .neon-halo-wide {
+  position: absolute;
+  inset: 0;
+  background-image: linear-gradient(to right, #3b82f6, #6366f1, #22d3ee);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+.neon-sign .neon-halo {
+  filter: blur(14px);
+  opacity: 0.8;
+  animation: neon-halo-flicker 4.5s infinite;
+}
+
+.neon-sign .neon-halo-wide {
+  filter: blur(32px);
+  opacity: 0.45;
+  animation: neon-halo-wide 5s ease-in-out infinite;
+}
+
+.dark .neon-sign .neon-halo {
+  filter: blur(16px);
+  opacity: 0.9;
+}
+
+.dark .neon-sign .neon-halo-wide {
+  filter: blur(36px);
+  opacity: 0.55;
+}
+
+@keyframes neon-halo-flicker {
+  0%, 100% { opacity: 0.85; transform: scale(1); }
+  6% { opacity: 0.7; }
+  7% { opacity: 0.9; }
+  42% { opacity: 0.85; }
+  43% { opacity: 0.5; }
+  44% { opacity: 0.92; }
+  45% { opacity: 0.72; }
+  46% { opacity: 0.9; }
+  50% { opacity: 0.95; transform: scale(1.015); }
+  70% { opacity: 0.8; }
+  78% { opacity: 0.95; }
+}
+
+@keyframes neon-halo-wide {
+  0%, 100% { opacity: 0.4; transform: scale(1); }
+  43% { opacity: 0.28; }
+  44% { opacity: 0.55; }
+  50% { opacity: 0.62; transform: scale(1.03); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .dark .neon-sign { animation: none; }
+  .neon-sign .neon-halo,
+  .neon-sign .neon-halo-wide { animation: none; }
 }
 
 /* Custom Scrollbar */
