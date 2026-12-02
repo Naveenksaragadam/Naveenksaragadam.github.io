@@ -6,10 +6,13 @@ import Education from "../components/experience/Education"
 import ContributionGraph from "../components/experience/ContributionGraph"
 import BentoGrid from "../components/BentoGrid"
 import SectionSeparator from "../components/SectionSeparator"
+import AmbientBackground from "../components/AmbientBackground"
 
 export default function ExperiencePage() {
     return (
-        <main className="min-h-screen text-zinc-900 dark:text-white selection:bg-purple-500/30">
+        <main className="relative min-h-screen text-zinc-900 dark:text-white selection:bg-purple-500/30 overflow-hidden">
+
+            <AmbientBackground />
 
             {/* Main Content */}
             <NewHero />
