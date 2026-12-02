@@ -87,9 +87,10 @@ export default function BentoGrid() {
                         whileInView={{ opacity: 1, y: 0 }}
                         viewport={{ once: true }}
                         transition={{ duration: 0.7, delay: i * 0.1, ease: [0.22, 1, 0.36, 1] }}
+                        whileHover={{ scale: 1.02, y: -5, boxShadow: "0 20px 25px -5px rgb(0 0 0 / 0.15), 0 8px 10px -6px rgb(0 0 0 / 0.1)" }}
                         className="group bg-zinc-50 dark:bg-[#111] rounded-3xl p-8 border border-zinc-200 dark:border-white/5 hover:border-zinc-300 dark:hover:border-white/10 transition-colors relative overflow-hidden"
                     >
-                        <div className={`absolute top-0 right-0 w-32 h-32 ${cat.bg} blur-[60px] rounded-full pointer-events-none`} />
+                        <div className={`absolute top-0 right-0 w-32 h-32 ${cat.bg} blur-[60px] rounded-full pointer-events-none group-hover:scale-[2.5] transition-transform duration-700`} />
 
                         <div className="flex items-center gap-3 mb-6">
                             <div className={`w-9 h-9 rounded-xl ${cat.bg} flex items-center justify-center`}>
@@ -134,8 +135,10 @@ export default function BentoGrid() {
                             whileInView={{ opacity: 1, y: 0 }}
                             viewport={{ once: true }}
                             transition={{ duration: 0.6, delay: i * 0.08, ease: [0.22, 1, 0.36, 1] }}
-                            className="flex items-start gap-5 p-6 bg-zinc-50 dark:bg-[#111] rounded-3xl border border-zinc-200 dark:border-white/5 hover:border-zinc-300 dark:hover:border-white/10 transition-colors"
+                            whileHover={{ scale: 1.02, y: -5, boxShadow: "0 20px 25px -5px rgb(0 0 0 / 0.15), 0 8px 10px -6px rgb(0 0 0 / 0.1)" }}
+                            className="group relative overflow-hidden flex items-start gap-5 p-6 bg-zinc-50 dark:bg-[#111] rounded-3xl border border-zinc-200 dark:border-white/5 hover:border-zinc-300 dark:hover:border-white/10 transition-colors"
                         >
+                            <div className="absolute -top-16 -right-16 w-48 h-48 rounded-full blur-[80px] bg-blue-500/10 opacity-0 group-hover:opacity-100 transition-opacity duration-700 pointer-events-none" />
                             <div className="w-10 h-10 rounded-xl bg-zinc-100 dark:bg-white/5 border border-zinc-200 dark:border-white/10 flex items-center justify-center shrink-0">
                                 <Award size={18} className="text-zinc-500 dark:text-zinc-400" aria-hidden="true" />
                             </div>

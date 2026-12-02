@@ -124,9 +124,11 @@ export default function Education() {
                                 </div>
 
                                 <motion.div
-                                    whileHover={{ scale: 1.002 }}
-                                    className="space-y-8 bg-white/80 dark:bg-[#0d1117]/80 border border-zinc-200/50 dark:border-white/10 rounded-3xl p-8 md:p-10 max-w-3xl shadow-xl dark:shadow-2xl backdrop-blur-md transition-colors duration-300"
+                                    whileHover={{ scale: 1.02, y: -5, boxShadow: "0 20px 25px -5px rgb(0 0 0 / 0.25), 0 8px 10px -6px rgb(0 0 0 / 0.25)" }}
+                                    transition={{ type: "spring", stiffness: 400, damping: 17 }}
+                                    className="group relative overflow-hidden space-y-8 bg-white/80 dark:bg-[#0d1117]/80 border border-zinc-200/50 dark:border-white/10 rounded-3xl p-8 md:p-10 max-w-3xl shadow-xl dark:shadow-2xl backdrop-blur-md transition-colors duration-300"
                                 >
+                                    <div className="absolute -top-20 -right-20 w-64 h-64 rounded-full blur-[100px] bg-purple-500/10 opacity-0 group-hover:opacity-100 transition-opacity duration-700 pointer-events-none" />
                                     {edu.projects && (
                                         <div>
                                             <p className="text-sm font-bold text-zinc-500 uppercase tracking-widest mb-2 leading-none">Focus</p>
