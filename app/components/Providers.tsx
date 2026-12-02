@@ -1,7 +1,7 @@
 'use client'
 
 import { createContext, useContext, useState, useEffect } from 'react'
-import { ThemeProvider, useTheme } from 'next-themes'
+import { ThemeProvider } from 'next-themes'
 
 interface GitHubStats {
     publicRepos: number
@@ -294,36 +294,10 @@ export function Providers({ children }: { children: React.ReactNode }) {
                         enableColorScheme={true}
                         storageKey="theme-preference-v2"
                     >
-                        <SystemThemeSync />
                         {children}
                     </ThemeProvider>
                 </ModalContext.Provider>
             </GitHubContext.Provider>
         </LoadingContext.Provider>
     )
-}
-
-function SystemThemeSync() {
-    const { setTheme } = useTheme()
-
-    useEffect(() => {
-        // Always begin in system mode, even if a previous visit used the manual
-        // toggle. next-themes then tracks later OS/browser theme changes itself.
-        setTheme('system')
-
-        const media = window.matchMedia('(prefers-color-scheme: dark)')
-
-        const handleChange = (e: MediaQueryListEvent) => {
-            try {
-                localStorage.removeItem('theme-preference-v1')
-                localStorage.removeItem('theme-preference-v2')
-            } catch (err) { }
-            setTheme('system')
-        }
-
-        media.addEventListener('change', handleChange)
-        return () => media.removeEventListener('change', handleChange)
-    }, [setTheme])
-
-    return null
 }
