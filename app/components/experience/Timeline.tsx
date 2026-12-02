@@ -6,71 +6,141 @@ import Image from 'next/image'
 
 const experiences = [
     {
-        company: "Conjecture Technology Inc",
-        location: "Remote, Tucson AZ",
-        role: "Data Analyst",
-        period: "Jul 2025 – Present",
-        logo: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' width='100' height='100'><rect width='100' height='100' rx='20' fill='%231a1a2e'/><text x='50' y='58' font-family='monospace' font-size='22' font-weight='bold' fill='%2300d4ff' text-anchor='middle'>CTI</text></svg>",
+        company: "Palantir",
+        location: "Phoenix, AZ (Hybrid)",
+        role: "Senior AI Forward Deployed Engineer / Generative AI Engineer",
+        period: "Oct 2024 – Present",
+        logo: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' width='100' height='100'><rect width='100' height='100' rx='20' fill='%23111d2e'/><text x='50' y='62' font-family='serif' font-size='36' font-weight='bold' fill='white' text-anchor='middle'>P</text></svg>",
         logoScale: "scale-100",
         logoPadding: "py-2",
-        description: "Analyzing 750K+ monthly customer, transaction, and operational records with SQL and Python to surface performance trends, metric anomalies, and key business drivers.",
+        description: "Designed and developed enterprise Generative AI applications using Python, LLMs, LangChain and LlamaIndex, and architected RAG solutions connecting LLMs with enterprise documents, databases and knowledge repositories.",
         achievements: [
-            "Analyzed 750K+ monthly customer, transaction, and operational records using SQL and Python to identify performance trends, metric anomalies, and key business drivers, delivering actionable insights to 5+ stakeholders for weekly performance reviews and decision-making.",
-            "Owned 10+ recurring KPI reports and self-service dashboards across revenue, conversion, retention, and operational metrics; consolidated data from 4+ sources and reduced manual reporting effort by approximately 8 hours per week.",
-            "Automated 8+ recurring data-preparation and reporting workflows using Python and SQL, reducing reporting turnaround time by 35% while applying source-to-report reconciliation and root-cause analysis to improve consistency and reliability."
+            "Architected Retrieval-Augmented Generation (RAG) solutions and end-to-end document ingestion workflows — PDF parsing, chunking, embeddings and vector indexing — with semantic and hybrid search and retrieval reranking.",
+            "Designed agentic AI workflows using LangGraph, LangChain, tool calling, function calling, MCP (Model Context Protocol) and multi-agent orchestration to execute multi-step business processes.",
+            "Applied prompt engineering and LLM fine-tuning, and implemented AI evaluation covering groundedness, faithfulness, citation accuracy and hallucination detection with RAGAS, TruLens and LangSmith."
         ],
         tech: [
-            { name: "SQL", slug: "postgresql", color: "4169E1" },
             { name: "Python", slug: "python", color: "3776AB" },
-            { name: "Tableau", slug: "tableau", color: "E97627" },
-            { name: "Pandas", slug: "pandas", color: "150458" }
+            { name: "LangChain", slug: "langchain", color: "000000" },
+            { name: "Azure OpenAI", slug: "microsoftazure", color: "0078D4" },
+            { name: "Amazon Bedrock", slug: "amazonwebservices", color: "FF9900" },
+            { name: "FastAPI", slug: "fastapi", color: "009688" },
+            { name: "Docker", slug: "docker", color: "2496ED" }
         ]
     },
     {
-        company: "Target",
-        location: "USA",
-        role: "Data Analyst",
-        period: "Apr 2023 – Jun 2024",
-        logo: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' width='100' height='100'><rect width='100' height='100' rx='20' fill='%23CC0000'/><circle cx='50' cy='50' r='30' fill='none' stroke='white' stroke-width='8'/><circle cx='50' cy='50' r='14' fill='white'/><circle cx='50' cy='50' r='5' fill='%23CC0000'/></svg>",
+        company: "JPMorganChase",
+        location: "Jersey City, NJ",
+        role: "AI/ML Engineer / Data Engineer",
+        period: "Nov 2022 – Sep 2024",
+        logo: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' width='100' height='100'><rect width='100' height='100' rx='20' fill='%230a2a4a'/><text x='50' y='62' font-family='serif' font-size='24' font-weight='bold' fill='white' text-anchor='middle'>JPM</text></svg>",
         logoScale: "scale-100",
         logoPadding: "py-2",
-        description: "Owned analytics for Target's $7.5B North America clearance business, delivering 300+ certified reports and dashboards used by 230+ merchandising and strategy stakeholders for recurring business and pricing decisions.",
+        description: "Designed and developed enterprise AI/ML solutions supporting financial services, risk analytics, customer intelligence and data-driven business operations.",
         achievements: [
-            "Owned analytics for Target's $7.5B North America clearance business, delivering 300+ certified reports and dashboards used by 230+ merchandising and strategy stakeholders.",
-            "Designed star schema dimensional models and delivered 9 production ETL/ELT pipelines (3 net-new, 6 migrations), enabling 230+ business users to self-serve reporting.",
-            "Built a reusable Python/Pydantic data quality validation framework across 300+ certified reports, reducing data quality incidents from ~24/year to near-zero.",
-            "Optimized SQL for 5+ high-traffic Apache Druid dashboards, reducing data retrieval latency 40% through query restructuring and indexing improvements.",
-            "Migrated legacy Hadoop/Hive pricing pipelines to PySpark, reducing runtime 30% (8h → 5.5h) on terabyte-scale weekly snapshots while maintaining 99.9% SLA."
+            "Built data-processing applications using Python, SQL, PySpark, Scala and Apache Spark for high-volume financial and transactional datasets.",
+            "Designed scalable ETL/ELT pipelines and feature engineering workflows to prepare structured financial datasets for ML model development and inference.",
+            "Implemented model experimentation and lifecycle management with MLflow, and supported model deployment, batch scoring and REST API-based inference."
         ],
         tech: [
+            { name: "Python", slug: "python", color: "3776AB" },
             { name: "PySpark", slug: "apachespark", color: "E25A1C" },
-            { name: "dbt", slug: "dbt", color: "FF694B" },
-            { name: "Apache Druid", slug: "apache", color: "D22128" },
-            { name: "Pydantic", slug: "pydantic", color: "E92063" },
-            { name: "SQL", slug: "postgresql", color: "4169E1" },
-            { name: "Hive", slug: "apachehive", color: "FDEE21" }
+            { name: "Scala", slug: "scala", color: "DC322F" },
+            { name: "Azure Databricks", slug: "databricks", color: "FF3621" },
+            { name: "MLflow", slug: "mlflow", color: "0194E2" },
+            { name: "Snowflake", slug: "snowflake", color: "29B5E8" }
         ]
     },
     {
-        company: "EXL Service",
-        location: "India (General Motors / ACDelco)",
-        role: "Business Analyst (Analytics)",
-        period: "Nov 2021 – Apr 2023",
-        logo: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' width='100' height='100'><rect width='100' height='100' rx='20' fill='%230054a4'/><text x='50' y='62' font-family='serif' font-size='28' font-weight='bold' fill='white' text-anchor='middle'>EXL</text></svg>",
+        company: "GEICO",
+        location: "Dallas, TX",
+        role: "Senior AI/ML Engineer – Cloud Data Engineer",
+        period: "Oct 2021 – Oct 2022",
+        logo: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' width='100' height='100'><rect width='100' height='100' rx='20' fill='%230054a4'/><text x='50' y='62' font-family='serif' font-size='28' font-weight='bold' fill='white' text-anchor='middle'>G</text></svg>",
         logoScale: "scale-100",
         logoPadding: "py-2",
-        description: "Analyzed 80GB of weekly supply chain data across 5 fragmented sources and consolidated it into a unified data warehouse supporting parts availability forecasting and inventory decisions across the ACDelco dealer network.",
+        description: "Designed and developed scalable ETL/ELT pipelines using Python, SQL, PySpark and Apache Spark to process insurance data — policy, claims, customer and operational information.",
         achievements: [
-            "Analyzed 80GB of weekly supply chain data across 5 fragmented sources, consolidated into a unified data warehouse supporting ACDelco dealer network inventory decisions.",
-            "Built a daily competitor pricing intelligence tracker in Python using Selenium and BeautifulSoup across 4 rival product lines, replacing manual tracking.",
-            "Automated parts recovery triage with Python decision-tree logic, reducing manual handling time 65% and saving the operations team 15+ hours per week.",
-            "Built a self-service Excel interface that auto-generated HQL scripts for recurring reports, eliminating 10+ hours of weekly manual data preparation for business stakeholders."
+            "Built cloud-based ingestion and transformation workflows using AWS S3, AWS Glue, Amazon EMR and AWS Lambda.",
+            "Prepared structured datasets and performed feature engineering to support ML, fraud detection, risk assessment, claims analysis and predictive analytics.",
+            "Improved pipeline performance through Spark optimization, partitioning, incremental processing and SQL tuning, with data quality checks and production monitoring."
         ],
         tech: [
             { name: "Python", slug: "python", color: "3776AB" },
-            { name: "SQL", slug: "mysql", color: "4479A1" },
-            { name: "Selenium", slug: "selenium", color: "43B02A" },
-            { name: "Excel", slug: "microsoftexcel", color: "217346" }
+            { name: "PySpark", slug: "apachespark", color: "E25A1C" },
+            { name: "AWS", slug: "amazonwebservices", color: "FF9900" },
+            { name: "Scikit-learn", slug: "scikitlearn", color: "F7931E" },
+            { name: "Redshift", slug: "amazonredshift", color: "8C4F93" },
+            { name: "Lambda", slug: "awslambda", color: "FF9900" }
+        ]
+    },
+    {
+        company: "AT&T",
+        location: "New York, NY",
+        role: "Senior Cloud Data Engineer",
+        period: "May 2018 – Sep 2021",
+        logo: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' width='100' height='100'><rect width='100' height='100' rx='20' fill='%2300a8e0'/><text x='50' y='62' font-family='sans-serif' font-size='22' font-weight='bold' fill='white' text-anchor='middle'>AT&amp;T</text></svg>",
+        logoScale: "scale-100",
+        logoPadding: "py-2",
+        description: "Designed and developed scalable data engineering solutions to process large volumes of telecommunications data — subscriber, network usage, billing and operational records.",
+        achievements: [
+            "Built and maintained ETL/ELT pipelines using Python, SQL, PySpark and Apache Spark, with batch and real-time ingestion via Kafka, NiFi, Sqoop and Flume.",
+            "Developed distributed data-processing workflows using Hadoop, HDFS, Hive, MapReduce and Spark SQL for large-scale structured and semi-structured datasets.",
+            "Supported cloud migration and data platform modernization, moving legacy workloads to AWS, Azure and Google Cloud."
+        ],
+        tech: [
+            { name: "Python", slug: "python", color: "3776AB" },
+            { name: "Apache Spark", slug: "apachespark", color: "E25A1C" },
+            { name: "Kafka", slug: "apachekafka", color: "231F20" },
+            { name: "Hadoop", slug: "apachehadoop", color: "66CCFF" },
+            { name: "Azure", slug: "microsoftazure", color: "0078D4" },
+            { name: "Airflow", slug: "apacheairflow", color: "017CEE" }
+        ]
+    },
+    {
+        company: "NTT Data",
+        location: "Plano, TX (Healthcare)",
+        role: "Data Engineer – ML & Risk Analytics",
+        period: "Oct 2015 – May 2018",
+        logo: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' width='100' height='100'><rect width='100' height='100' rx='20' fill='%230070c0'/><text x='50' y='62' font-family='sans-serif' font-size='20' font-weight='bold' fill='white' text-anchor='middle'>NTT</text></svg>",
+        logoScale: "scale-100",
+        logoPadding: "py-2",
+        description: "Developed enterprise data integration and ETL pipelines to process healthcare information from claims, member, provider, eligibility and operational systems.",
+        achievements: [
+            "Built data transformation workflows using Python, SQL, PySpark and Apache Spark to cleanse, standardize, validate and integrate healthcare datasets.",
+            "Designed data models, staging tables, fact tables and dimension tables to support healthcare reporting, BI and analytical applications.",
+            "Implemented data quality, validation and reconciliation processes to catch missing records, duplicate claims and source-to-target discrepancies."
+        ],
+        tech: [
+            { name: "Python", slug: "python", color: "3776AB" },
+            { name: "PySpark", slug: "apachespark", color: "E25A1C" },
+            { name: "SQL", slug: "postgresql", color: "4169E1" },
+            { name: "Hadoop", slug: "apachehadoop", color: "66CCFF" },
+            { name: "Tableau", slug: "tableau", color: "E97627" },
+            { name: "SQL Server", slug: "microsoftsqlserver", color: "CC2927" }
+        ]
+    },
+    {
+        company: "NTT Data",
+        location: "Bengaluru, India",
+        role: "Big Data Engineer",
+        period: "Jun 2012 – Oct 2015",
+        logo: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' width='100' height='100'><rect width='100' height='100' rx='20' fill='%230070c0'/><text x='50' y='62' font-family='sans-serif' font-size='20' font-weight='bold' fill='white' text-anchor='middle'>NTT</text></svg>",
+        logoScale: "scale-100",
+        logoPadding: "py-2",
+        description: "Developed backend application components using Python, Django and Flask, and built reusable Python modules for data processing, automation and application support.",
+        achievements: [
+            "Designed SQL queries and database integration components to manage application data using MySQL and relational databases.",
+            "Developed backend services and REST API integrations, processing structured data using JSON and XML with validation, transformation and error handling.",
+            "Performed application debugging, unit testing, SQL troubleshooting and performance improvements across the SDLC in Linux environments."
+        ],
+        tech: [
+            { name: "Python", slug: "python", color: "3776AB" },
+            { name: "Django", slug: "django", color: "092E20" },
+            { name: "Flask", slug: "flask", color: "000000" },
+            { name: "MySQL", slug: "mysql", color: "4479A1" },
+            { name: "Linux", slug: "linux", color: "FCC624" },
+            { name: "Git", slug: "git", color: "F05032" }
         ]
     }
 ]

@@ -104,7 +104,7 @@ export default function Overlay() {
                     <div className="flex items-center justify-center text-sm md:text-base font-light tracking-[0.2em] uppercase text-white/90">
                         <span className="mr-3 text-blue-400">—</span>
                         <Typewriter
-                            words={['Data Analyst', 'Data Engineer', 'Analytics Engineer']}
+                            words={['AI Forward Deployed Engineer', 'Generative AI Engineer', 'Agentic AI Engineer']}
                             className=""
                         />
                     </div>
@@ -119,11 +119,11 @@ export default function Overlay() {
             >
                 <div className="text-right max-w-3xl">
                     <h2 className="text-2xl md:text-5xl lg:text-6xl font-light text-zinc-200 mb-6 leading-[1.1] tracking-tight">
-                        Powering Analytics for <br />
-                        <span className="bg-gradient-to-r from-cyan-400 via-blue-500 to-indigo-500 bg-clip-text text-transparent font-normal">Fortune 100 Leaders</span> like Target &amp; GM.
+                        Delivering Enterprise AI for <br />
+                        <span className="bg-gradient-to-r from-cyan-400 via-blue-500 to-indigo-500 bg-clip-text text-transparent font-normal">Palantir, JPMorganChase, GEICO, AT&amp;T &amp; NTT Data.</span>
                     </h2>
                     <p className="text-base md:text-lg text-zinc-400 leading-relaxed font-light max-w-lg ml-auto">
-                        Delivered <span className="text-zinc-100 font-normal">300+ certified dashboards</span> for Target's <span className="text-zinc-100 font-normal">$7.5B business</span>, empowering <span className="text-zinc-100 font-normal">230+ strategy stakeholders</span>.
+                        <span className="text-zinc-100 font-normal">14+ years</span> designing, architecting and deploying enterprise-scale <span className="text-zinc-100 font-normal">AI, Generative AI and data platform</span> solutions.
                     </p>
                 </div>
             </motion.div>
@@ -135,10 +135,10 @@ export default function Overlay() {
             >
                 <div className="max-w-3xl">
                     <h2 className="text-2xl md:text-5xl lg:text-6xl font-light text-zinc-200 mb-6 leading-[1.1] tracking-tight">
-                        Built production <span className="bg-gradient-to-r from-blue-300 via-cyan-200 to-blue-400 bg-clip-text text-transparent font-normal">ETL/ELT pipelines</span><br />reducing incidents to <span className="bg-gradient-to-r from-blue-300 via-cyan-200 to-blue-400 bg-clip-text text-transparent font-normal">near-zero.</span>
+                        Built production <span className="bg-gradient-to-r from-blue-300 via-cyan-200 to-blue-400 bg-clip-text text-transparent font-normal">RAG &amp; agentic AI workflows</span><br />connecting LLMs to <span className="bg-gradient-to-r from-blue-300 via-cyan-200 to-blue-400 bg-clip-text text-transparent font-normal">enterprise knowledge.</span>
                     </h2>
                     <p className="text-base md:text-lg text-zinc-400 leading-relaxed font-light max-w-2xl">
-                        Engineered dimensional models with <span className="text-zinc-100 font-normal">SQL, PySpark, dbt, &amp; Pydantic</span> — cutting query latency by <span className="text-zinc-100 font-normal">40%</span> and pipeline runtime by <span className="text-zinc-100 font-normal">30%</span>.
+                        Engineered with <span className="text-zinc-100 font-normal">Python, LangChain, LangGraph, MCP, FastAPI &amp; vector search</span> — plus <span className="text-zinc-100 font-normal">PySpark, Databricks, Kafka</span> and cloud data platforms.
                     </p>
                 </div>
             </motion.div>

@@ -129,9 +129,9 @@ export default function Footer() {
                         transition={{ duration: 0.6, delay: 0.4 }}
                         className="text-zinc-600 dark:text-zinc-500 text-lg md:text-xl max-w-lg mx-auto mt-16 font-medium"
                     >
-                        I'm available for full-time Data Analyst & Analytics Engineering roles.
+                        I'm available for Senior AI, Generative AI & Data Engineering roles.
                         <br />
-                        <span className="text-sm text-zinc-500 dark:text-zinc-600 block mt-3 font-normal">Tucson, AZ · +1 (520) 535-5599</span>
+                        <span className="text-sm text-zinc-500 dark:text-zinc-600 block mt-3 font-normal">Phoenix, AZ · +1 (480) 869-6966</span>
                     </motion.p>
                 </div>
 
@@ -147,7 +147,7 @@ export default function Footer() {
                             <span className="text-4xl font-black tracking-tighter text-zinc-900 dark:text-white">NS</span>
                         </Link>
                         <p className="text-zinc-600 dark:text-zinc-500 max-w-xs leading-relaxed">
-                            Data Analyst with 4 years of experience across data analytics, analytics engineering, and BI in Fortune 100 environments.
+                            Senior AI Forward Deployed Engineer with 14+ years across AI, Generative AI, Agentic AI and data platform engineering.
                         </p>
                         <div className="flex items-center gap-3 px-4 py-2 bg-emerald-500/10 border border-emerald-500/20 rounded-full w-fit">
                             <span className="relative flex h-2 w-2">
@@ -185,7 +185,7 @@ export default function Footer() {
                         <div className="space-y-8">
                             <h3 className="text-xs font-bold text-zinc-400 dark:text-white/40 uppercase tracking-[0.2em]">More</h3>
                             <ul className="space-y-5">
-                                <li><a href="mailto:naveens@arizona.edu" className="text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition-colors duration-300" suppressHydrationWarning>Book a call</a></li>
+                                <li><a href="mailto:naveens0519@gmail.com" className="text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition-colors duration-300" suppressHydrationWarning>Book a call</a></li>
                                 <li><a href="#" className="text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition-colors duration-300" suppressHydrationWarning>Links</a></li>
                                 <li><Link href="#" className="text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition-colors duration-300" suppressHydrationWarning>RSS</Link></li>
                                 <li><Link href="#" className="text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition-colors duration-300" suppressHydrationWarning>Privacy</Link></li>
@@ -203,10 +203,10 @@ export default function Footer() {
                         <Link href="https://github.com/Naveenksaragadam" target="_blank" className="text-zinc-400 dark:text-zinc-500 hover:text-zinc-900 dark:hover:text-white transition-colors duration-300 transform hover:scale-110" aria-label="GitHub Profile">
                             <Github size={20} />
                         </Link>
-                        <Link href="https://linkedin.com/in/naveen2k" target="_blank" className="text-zinc-400 dark:text-zinc-500 hover:text-zinc-900 dark:hover:text-white transition-colors duration-300 transform hover:scale-110" aria-label="LinkedIn Profile">
+                        <Link href="https://linkedin.com/in/naveens0519" target="_blank" className="text-zinc-400 dark:text-zinc-500 hover:text-zinc-900 dark:hover:text-white transition-colors duration-300 transform hover:scale-110" aria-label="LinkedIn Profile">
                             <Linkedin size={20} />
                         </Link>
-                        <Link href="mailto:naveen.s.connect@gmail.com" className="text-zinc-400 dark:text-zinc-500 hover:text-zinc-900 dark:hover:text-white transition-colors duration-300 transform hover:scale-110" aria-label="Email Me">
+                        <Link href="mailto:naveens0519@gmail.com" className="text-zinc-400 dark:text-zinc-500 hover:text-zinc-900 dark:hover:text-white transition-colors duration-300 transform hover:scale-110" aria-label="Email Me">
                             <Mail size={20} />
                         </Link>
                     </div>

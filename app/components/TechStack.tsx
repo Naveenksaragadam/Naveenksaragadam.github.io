@@ -3,9 +3,9 @@
 import { motion } from 'framer-motion'
 
 const techStack = [
-    "Next.js", "React", "TypeScript", "Tailwind CSS", "Unreal Engine",
-    "Python", "PostgreSQL", "Docker", "AWS", "Framer Motion", "Three.js",
-    "Node.js", "GraphQL", "Supabase", "Git"
+    "Python", "LangChain", "LangGraph", "Azure OpenAI", "Amazon Bedrock",
+    "PySpark", "Apache Spark", "Databricks", "Snowflake", "Kafka",
+    "FastAPI", "Docker", "Kubernetes", "SQL", "MCP"
 ]
 
 export default function TechStack() {

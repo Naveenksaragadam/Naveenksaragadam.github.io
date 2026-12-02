@@ -4,49 +4,59 @@ import { motion } from 'framer-motion'
 import UsesTile from './Tiles/UsesTile'
 import GuestbookTile from './Tiles/GuestbookTile'
 import SpotifyTile from './Tiles/SpotifyTile'
-import { BarChart2, Database, Cloud, Award } from 'lucide-react'
+import { BrainCircuit, Bot, Database, Cloud, Award } from 'lucide-react'
 
 const skillCategories = [
     {
-        icon: BarChart2,
-        label: 'Analytics & BI',
+        icon: BrainCircuit,
+        label: 'Generative AI & LLM',
         color: 'text-blue-500',
         bg: 'bg-blue-500/10',
-        skills: ['SQL (Advanced)', 'Tableau', 'Apache Superset', 'Apache Druid', 'KPI Reporting', 'Self-Service Analytics', 'Data Visualization', 'Excel (Advanced)']
+        skills: ['Python', 'OpenAI GPT / GPT-4 APIs', 'Azure OpenAI', 'Amazon Bedrock', 'LangChain', 'LangGraph', 'LlamaIndex', 'Prompt Engineering', 'Fine-Tuning', 'Function & Tool Calling']
+    },
+    {
+        icon: Bot,
+        label: 'RAG & Agentic AI',
+        color: 'text-purple-500',
+        bg: 'bg-purple-500/10',
+        skills: ['Retrieval-Augmented Generation (RAG)', 'Agentic AI', 'Multi-Agent Systems', 'MCP (Model Context Protocol)', 'Embeddings & Vector Search', 'Semantic & Hybrid Search', 'Reranking', 'Grounded Generation', 'Hallucination Mitigation', 'Human-in-the-Loop']
     },
     {
         icon: Database,
-        label: 'Data Engineering',
-        color: 'text-purple-500',
-        bg: 'bg-purple-500/10',
-        skills: ['Python (Pandas, NumPy, PySpark)', 'dbt', 'ETL/ELT', 'Dimensional Modeling', 'Star/Snowflake Schema', 'Data Warehousing', 'Apache Airflow', 'Batch Processing']
+        label: 'Data Engineering & Cloud',
+        color: 'text-orange-500',
+        bg: 'bg-orange-500/10',
+        skills: ['PySpark', 'Apache Spark', 'SQL', 'ETL/ELT Pipelines', 'Medallion Architecture', 'Data Lakehouse', 'Azure Databricks', 'Snowflake', 'Kafka', 'Delta Lake']
     },
     {
         icon: Cloud,
-        label: 'Cloud & Platforms',
-        color: 'text-orange-500',
-        bg: 'bg-orange-500/10',
-        skills: ['Azure (Data Factory, Databricks, Synapse)', 'Snowflake', 'ClickHouse', 'PostgreSQL', 'MinIO (AWS S3)', 'Docker', 'Hadoop / Hive', 'NoSQL']
-    },
-    {
-        icon: Award,
-        label: 'Data Quality & Governance',
+        label: 'AI/ML, MLOps & DevOps',
         color: 'text-emerald-500',
         bg: 'bg-emerald-500/10',
-        skills: ['Pydantic', 'Schema Validation', 'Data Profiling', 'Data Quality Frameworks', 'Data Lineage', 'OLAP', 'CI/CD', 'REST APIs']
+        skills: ['Scikit-learn', 'TensorFlow', 'PyTorch', 'MLflow', 'RAGAS', 'LangSmith', 'Docker', 'Kubernetes', 'Terraform', 'CI/CD', 'AWS', 'Azure', 'GCP']
     }
 ]
 
-const awards = [
+const certifications = [
     {
-        title: 'Outstanding Contributions Award',
-        org: 'Target (2024)',
-        desc: 'Recognized for data analysis, reporting reliability, and data quality impact'
+        title: 'AWS Certified Generative AI Developer – Professional',
+        org: 'Amazon Web Services'
     },
     {
-        title: 'Ideathon Winner',
-        org: 'Target (2024)',
-        desc: 'Won internal innovation competition for proposing a scalable analytics solution'
+        title: 'Microsoft Certified: Azure AI Engineer Associate (AI-102)',
+        org: 'Microsoft'
+    },
+    {
+        title: 'Databricks Certified Generative AI Engineer Associate',
+        org: 'Databricks'
+    },
+    {
+        title: 'NVIDIA-Certified Associate: Generative AI LLMs (NCA-GENL)',
+        org: 'NVIDIA'
+    },
+    {
+        title: 'Palantir Certified Specialist – AI Engineer',
+        org: 'Palantir'
     }
 ]
 
@@ -101,7 +111,7 @@ export default function BentoGrid() {
                 ))}
             </div>
 
-            {/* Awards Section */}
+            {/* Certifications Section */}
             <motion.div
                 initial={{ opacity: 0, y: 20 }}
                 whileInView={{ opacity: 1, y: 0 }}
@@ -110,7 +120,7 @@ export default function BentoGrid() {
                 className="mb-6"
             >
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    {awards.map((award, i) => (
+                    {certifications.map((cert, i) => (
                         <motion.div
                             key={i}
                             initial={{ opacity: 0, x: i === 0 ? -20 : 20 }}
@@ -124,9 +134,8 @@ export default function BentoGrid() {
                                 <Award size={18} className="text-amber-500" />
                             </div>
                             <div>
-                                <p className="text-xs font-bold text-amber-600 dark:text-amber-400 uppercase tracking-widest mb-1">{award.org}</p>
-                                <h4 className="text-base font-bold text-zinc-900 dark:text-white mb-1">{award.title}</h4>
-                                <p className="text-sm text-zinc-500 dark:text-zinc-400">{award.desc}</p>
+                                <p className="text-xs font-bold text-amber-600 dark:text-amber-400 uppercase tracking-widest mb-1">{cert.org}</p>
+                                <h4 className="text-base font-bold text-zinc-900 dark:text-white mb-1">{cert.title}</h4>
                             </div>
                         </motion.div>
                     ))}

@@ -38,9 +38,9 @@ const menuItems: { category: string; items: MenuItem[] }[] = [
     {
         category: "Connect",
         items: [
-            { name: 'LinkedIn', href: 'https://www.linkedin.com/in/naveen-saragadam/', icon: Linkedin, description: 'Professional network', external: true },
-            { name: 'GitHub', href: 'https://github.com', icon: Github, description: 'Code repositories', external: true },
-            { name: 'Email', href: 'mailto:naveens@arizona.edu', icon: Mail, description: 'Direct contact', external: true },
+            { name: 'LinkedIn', href: 'https://www.linkedin.com/in/naveens0519', icon: Linkedin, description: 'Professional network', external: true },
+            { name: 'GitHub', href: 'https://github.com/Naveenksaragadam', icon: Github, description: 'Code repositories', external: true },
+            { name: 'Email', href: 'mailto:naveens0519@gmail.com', icon: Mail, description: 'Direct contact', external: true },
         ]
     }
 ]

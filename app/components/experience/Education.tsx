@@ -6,38 +6,15 @@ import Image from 'next/image'
 
 const education = [
     {
-        degree: "Master of Science in Information Science",
-        specialization: "Specialization in Machine Learning",
-        university: "University of Arizona",
-        location: "Tucson, AZ",
-        period: "Aug 2024 – May 2025",
-        logo: "/images/arizona-logo.png",
-        gpa: "3.8 / 4.00",
-        courses: [
-            { name: "Machine Learning", slug: "scikitlearn", color: "F7931E" },
-            { name: "Data Mining and Discovery", slug: "databricks", color: "FF3621" },
-            { name: "Data Analysis & Visualization", slug: "tableau", color: "E97627" },
-            { name: "Predictive Analytics", slug: "python", color: "3776AB" },
-            { name: "Database Systems", slug: "postgresql", color: "4169E1" }
-        ],
-        projects: "F1 Racing Analytics Platform (Bronze -> Silver -> Gold dbt + Superset)"
-    },
-    {
-        degree: "Bachelor of Technology in Computer Science & Engineering",
+        degree: "Bachelor of Technology in Computer Science",
         specialization: "",
-        university: "Bharath University",
-        location: "India",
-        period: "2017 – 2021",
-        logo: "/images/bharath-logo.jpg",
-        gpa: "CGPA: 8.47/10.0",
-        courses: [
-            { name: "Database Management Systems", slug: "mysql", color: "4479A1" },
-            { name: "Data Structures & Algorithms", slug: "java", color: "007396" },
-            { name: "Software Engineering", slug: "git", color: "F05032" },
-            { name: "Fundamentals of Computing", slug: "cplusplus", color: "00599C" },
-            { name: "AI and Expert Systems", slug: "openai", color: "412991" }
-        ],
-        projects: "Competitor Pricing & Supply Chain Intelligence Pipeline"
+        university: "KMITE College",
+        location: "Hyderabad, India",
+        period: "May 2012",
+        logo: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' width='100' height='100'><rect width='100' height='100' rx='20' fill='%231a1a2e'/><text x='50' y='58' font-family='monospace' font-size='16' font-weight='bold' fill='white' text-anchor='middle'>KMITE</text></svg>",
+        gpa: "",
+        courses: [],
+        projects: "Bachelor of Technology in Computer Science — KMITE College, Hyderabad, India, awarded May 2012."
     }
 ]
 
@@ -158,7 +135,7 @@ export default function Education() {
                                         </div>
                                     )}
 
-                                    <div className="flex flex-wrap gap-2 pt-6 border-t border-zinc-100 dark:border-white/5">
+                                    {edu.courses.length > 0 && (<div className="flex flex-wrap gap-2 pt-6 border-t border-zinc-100 dark:border-white/5">
                                         <p className="w-full text-sm font-bold text-zinc-500 uppercase tracking-widest mb-1 leading-none">Coursework</p>
                                         {edu.courses.map((course) => (
                                             <span key={course.name} className="flex items-center gap-2.5 px-4 py-2 bg-white dark:bg-white/5 border border-zinc-200 dark:border-white/10 rounded-xl text-[11px] font-bold uppercase tracking-wider text-zinc-600 dark:text-zinc-300 hover:border-purple-500/30 hover:bg-zinc-50 dark:hover:bg-purple-500/5 transition-all duration-300 cursor-default">
@@ -170,7 +147,7 @@ export default function Education() {
                                                 <span className="truncate">{course.name}</span>
                                             </span>
                                         ))}
-                                    </div>
+                                    </div>)}
                                 </motion.div>
                             </div>
                         </motion.div>

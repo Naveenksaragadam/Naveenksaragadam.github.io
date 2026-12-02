@@ -46,7 +46,7 @@ export default function Preloader({ onComplete }: { onComplete: () => void }) {
 
                     {/* Background Marquee */}
                     <div className="absolute inset-0 flex flex-col justify-between opacity-10 pointer-events-none select-none mix-blend-overlay" aria-hidden="true">
-                        <Marquee items={["DATA ENGINEER", "ANALYTICS", "PIPELINES", "CLOUD", "SCALABLE"]} speed={40} className="opacity-50" />
+                        <Marquee items={["GENERATIVE AI", "AGENTIC AI", "RAG", "LLMS", "MCP"]} speed={40} className="opacity-50" />
                         <Marquee items={["PYTHON", "SQL", "SPARK", "KAFKA", "AIRFLOW"]} direction="right" speed={35} className="opacity-30" />
                         <Marquee items={["REACT", "NEXT.JS", "TYPESCRIPT", "TAILWIND", "FRAMER"]} speed={30} className="opacity-50" />
                         <Marquee items={["CLICKHOUSE", "POSTGRES", "REDIS", "DOCKER", "KUBERNETES"]} direction="right" speed={45} className="opacity-30" />
@@ -65,7 +65,7 @@ export default function Preloader({ onComplete }: { onComplete: () => void }) {
                                 <ScrambleText text="SARAGADAM" duration={1.0} className="inline-flex" targetChars="A" />
                             </h1>
                         </div>
-                        <div className="sr-only">Loading Naveen's data portfolio</div>
+                        <div className="sr-only">Loading Naveen's AI portfolio</div>
 
                         {/* Odometer */}
                         <div className="mt-4 flex items-center justify-center p-4">

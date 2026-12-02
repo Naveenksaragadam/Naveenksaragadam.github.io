@@ -2,17 +2,17 @@
 
 import { motion } from 'framer-motion'
 
-// Data Analyst & Analytics Engineering tools from Naveen's Data Analyst resume
+// AI & data platform tools from Naveen's AI FDE resume
 const tools = [
-    { name: 'SQL', icon: 'https://cdn.simpleicons.org/postgresql/4169E1' },
+    { name: 'Azure OpenAI', icon: 'https://cdn.simpleicons.org/microsoftazure/0078D4' },
     { name: 'Python', icon: 'https://cdn.simpleicons.org/python/3776AB' },
     { name: 'PySpark', icon: 'https://cdn.simpleicons.org/apachespark/E25A1C' },
-    { name: 'dbt', icon: 'https://cdn.simpleicons.org/dbt/FF694B' },
-    { name: 'Tableau', icon: 'https://cdn.simpleicons.org/tableau/E97627' },
+    { name: 'LangChain', icon: 'https://cdn.simpleicons.org/langchain/000000' },
+    { name: 'Kafka', icon: 'https://cdn.simpleicons.org/apachekafka/231F20' },
     { name: 'Snowflake', icon: 'https://cdn.simpleicons.org/snowflake/29B5E8' },
     { name: 'Databricks', icon: 'https://cdn.simpleicons.org/databricks/FF3621' },
-    { name: 'Apache Airflow', icon: 'https://cdn.simpleicons.org/apacheairflow/017CEE' },
-    { name: 'ClickHouse', icon: 'https://cdn.simpleicons.org/clickhouse/F8D000' },
+    { name: 'FastAPI', icon: 'https://cdn.simpleicons.org/fastapi/009688' },
+    { name: 'Kubernetes', icon: 'https://cdn.simpleicons.org/kubernetes/326CE5' },
     { name: 'Docker', icon: 'https://cdn.simpleicons.org/docker/2496ED' },
 ]
 
@@ -64,8 +64,8 @@ export default function UsesTile() {
 
                 {/* Text Bottom - Centered */}
                 <div className="text-center space-y-1 relative z-10">
-                    <span className="text-[10px] uppercase tracking-[0.2em] text-zinc-500 font-bold">Data &amp; Analytics Toolkit</span>
-                    <h3 className="text-base font-medium text-zinc-300">Technologies I use to build data pipelines &amp; BI</h3>
+                    <span className="text-[10px] uppercase tracking-[0.2em] text-zinc-500 font-bold">AI &amp; Data Toolkit</span>
+                    <h3 className="text-base font-medium text-zinc-300">Technologies I use to build AI applications &amp; data platforms</h3>
                 </div>
             </div>
 

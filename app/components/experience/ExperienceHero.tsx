@@ -25,7 +25,7 @@ export default function ExperienceHero() {
                     <h1 className="text-5xl md:text-7xl font-serif font-bold text-zinc-900 dark:text-white leading-tight">
                         I'm Naveen, a <br />
                         <span className="bg-gradient-to-r from-purple-500 via-pink-500 to-orange-400 bg-clip-text text-transparent">
-                            Data Engineer
+                            Senior AI Forward Deployed Engineer
                         </span>.
                     </h1>
                 </motion.div>

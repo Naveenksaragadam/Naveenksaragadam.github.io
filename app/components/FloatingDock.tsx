@@ -57,7 +57,7 @@ export default function FloatingDock() {
         { icon: Home, href: '/', label: 'Home' },
         { icon: Map, href: '/journey', label: 'Journey' }, // Map icon for Journey
         { icon: Briefcase, href: '/#work', label: 'Projects' },
-        { icon: Mail, href: 'mailto:naveen.saragadam@example.com', label: 'Contact' },
+        { icon: Mail, href: 'mailto:naveens0519@gmail.com', label: 'Contact' },
     ]
 
     return (

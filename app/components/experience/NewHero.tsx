@@ -20,22 +20,22 @@ export default function NewHero() {
 
     const cards = [
         {
-            id: 'analyze',
-            title: 'I Analyze',
+            id: 'build-ai',
+            title: 'I Build AI',
             gradient: 'from-[#0f2027] via-[#203a43] to-[#2c5364]',
-            description: '300+ Dashboards · 230+ Stakeholders'
+            description: 'RAG · Agentic AI · MCP'
         },
         {
             id: 'engineer',
             title: 'I Engineer',
             gradient: 'from-[#1a1a2e] via-[#16213e] to-[#0f3460]',
-            description: 'PySpark · dbt · ETL/ELT Pipelines'
+            description: 'Python · PySpark · ETL/ELT Pipelines'
         },
         {
             id: 'optimize',
-            title: 'I Optimize',
+            title: 'I Deploy',
             gradient: 'from-[#0f0c29] via-[#302b63] to-[#24243e]',
-            description: 'Zero Data Quality Incidents'
+            description: '14+ Years · AI & Data Platforms'
         }
     ]
 
@@ -74,14 +74,14 @@ export default function NewHero() {
                         </motion.span>
                         <h1 className="text-5xl md:text-7xl lg:text-8xl font-serif font-medium text-zinc-900 dark:text-white leading-[1.05] tracking-tight">
                             I'm Naveen,<br />
-                            a Data<br />
+                            an AI Forward<br />
                             <span className="relative inline-block mt-2">
                                 <motion.span
                                     animate={{ opacity: [0.2, 0.5, 0.2], scale: [0.95, 1.15, 0.95] }}
                                     transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
                                     className="absolute inset-0 bg-gradient-to-r from-blue-500 via-indigo-500 to-cyan-400 blur-2xl opacity-20 dark:opacity-30"
                                 />
-                                <span className="relative text-transparent bg-clip-text bg-gradient-to-r from-blue-600 via-indigo-500 to-cyan-500 dark:from-blue-400 dark:via-indigo-400 dark:to-cyan-300 italic">Analyst</span>
+                                <span className="relative text-transparent bg-clip-text bg-gradient-to-r from-blue-600 via-indigo-500 to-cyan-500 dark:from-blue-400 dark:via-indigo-400 dark:to-cyan-300 italic">Deployed Engineer</span>
                             </span>
                         </h1>
                     </div>
@@ -93,17 +93,17 @@ export default function NewHero() {
                         className="space-y-6"
                     >
                         <p className="text-lg md:text-xl text-zinc-600 dark:text-zinc-400 font-light leading-relaxed max-w-xl">
-                            I'm <span className="text-zinc-900 dark:text-zinc-200 font-normal">Naveen Saragadam</span>, a Data Analyst with <span className="text-zinc-900 dark:text-zinc-200 font-normal">4 years of experience</span> across data analytics, analytics engineering, and data platform development in Fortune 100 environments (<span className="text-zinc-900 dark:text-zinc-200 font-normal">Target, General Motors</span>).
+                            I'm <span className="text-zinc-900 dark:text-zinc-200 font-normal">Naveen Saragadam</span>, a Senior AI Forward Deployed Engineer with <span className="text-zinc-900 dark:text-zinc-200 font-normal">14+ years of experience</span> designing, architecting, developing and deploying enterprise-scale AI, Generative AI and data platform solutions — currently at <span className="text-zinc-900 dark:text-zinc-200 font-normal">Palantir in Phoenix, AZ</span>.
                         </p>
 
                         <p className="text-lg md:text-xl text-zinc-600 dark:text-zinc-400 font-light leading-relaxed max-w-xl">
-                            Delivered <span className="text-zinc-900 dark:text-zinc-200 font-normal">300+ certified reports &amp; dashboards</span> used by 230+ stakeholders, built production ETL/ELT pipelines with <span className="text-zinc-900 dark:text-zinc-200 font-normal">SQL, Python, PySpark, dbt,</span> and reduced data quality incidents from ~24/year to near-zero.
+                            I build enterprise Generative AI applications, RAG architectures and agentic AI workflows with <span className="text-zinc-900 dark:text-zinc-200 font-normal">Python, LangChain, LangGraph, MCP, FastAPI and vector search</span>, and enterprise data platforms with <span className="text-zinc-900 dark:text-zinc-200 font-normal">PySpark, Spark, Databricks and Kafka</span>.
                         </p>
 
                         {/* Location badge */}
                         <div className="flex items-center gap-2 text-sm text-zinc-500 dark:text-zinc-500 font-medium">
                             <MapPin size={14} />
-                            <span>Tucson, AZ</span>
+                            <span>Phoenix, AZ</span>
                         </div>
                     </motion.div>
 
@@ -116,7 +116,7 @@ export default function NewHero() {
                         <Link href="https://github.com/Naveenksaragadam" target="_blank" className="p-3 rounded-full bg-zinc-100 dark:bg-white/5 hover:bg-zinc-200 dark:hover:bg-white/10 border border-zinc-200 dark:border-white/5 hover:border-zinc-300 dark:hover:border-white/20 transition-all duration-300 group">
                             <Github size={22} className="text-zinc-600 dark:text-zinc-400 group-hover:text-zinc-900 dark:group-hover:text-white transition-colors" strokeWidth={1.5} />
                         </Link>
-                        <Link href="https://linkedin.com/in/naveen2k" target="_blank" className="p-3 rounded-full bg-zinc-100 dark:bg-white/5 hover:bg-zinc-200 dark:hover:bg-white/10 border border-zinc-200 dark:border-white/5 hover:border-zinc-300 dark:hover:border-white/20 transition-all duration-300 group">
+                        <Link href="https://linkedin.com/in/naveens0519" target="_blank" className="p-3 rounded-full bg-zinc-100 dark:bg-white/5 hover:bg-zinc-200 dark:hover:bg-white/10 border border-zinc-200 dark:border-white/5 hover:border-zinc-300 dark:hover:border-white/20 transition-all duration-300 group">
                             <Linkedin size={22} className="text-zinc-600 dark:text-zinc-400 group-hover:text-zinc-900 dark:group-hover:text-white transition-colors" strokeWidth={1.5} />
                         </Link>
                         <button

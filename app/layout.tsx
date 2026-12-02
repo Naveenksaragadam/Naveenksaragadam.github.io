@@ -16,8 +16,8 @@ const playfair = Playfair_Display({ subsets: ["latin"], variable: "--font-playfa
 const jetbrains = JetBrains_Mono({ subsets: ["latin"], variable: "--font-jetbrains" });
 
 export const metadata: Metadata = {
-  title: "Naveen's Portfolio",
-  description: "Data Analyst with 4 years of experience across data analytics, analytics engineering, and data platform development in Fortune 100 environments (Target, General Motors). Strong in SQL, Python, PySpark, dbt, and Tableau.",
+  title: "Naveen Saragadam | Senior AI Forward Deployed Engineer",
+  description: "Senior AI Forward Deployed Engineer with 14+ years across AI, Generative AI, Agentic AI and data platform engineering. Palantir (Phoenix, AZ), JPMorganChase, GEICO, AT&T, NTT Data. Python, LangChain, LangGraph, RAG, MCP, PySpark, Databricks.",
 };
 
 export default function RootLayout({

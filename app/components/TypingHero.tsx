@@ -18,11 +18,11 @@ export default function TypingHero() {
                         sequence={[
                             'Naveen Saragadam',
                             1000,
-                            'a Full Stack Developer',
+                            'a Generative AI Engineer',
                             1000,
-                            'a Data Engineer',
+                            'an Agentic AI Engineer',
                             1000,
-                            'a Problem Solver',
+                            'a Senior AI Forward Deployed Engineer',
                             1000,
                         ]}
                         wrapper="span"
@@ -32,7 +32,7 @@ export default function TypingHero() {
                 </span>
             </h1>
             <p className="text-xl md:text-2xl text-zinc-600 dark:text-gray-400 mt-6 max-w-2xl leading-relaxed">
-                A passionate developer pursuing a degree in Computer Science. I believe in the power of authenticity and strive to maintain a true reflection of myself in all my professional endeavors.
+                Senior AI Forward Deployed Engineer with 14+ years designing, architecting and deploying enterprise-scale AI, Generative AI and data platform solutions.
             </p>
         </motion.div>
     )

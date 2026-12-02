@@ -74,14 +74,14 @@ export default function ContactModal({ isOpen, onClose }: ContactModalProps) {
 
                                 {/* Email */}
                                     <Link
-                                        href="mailto:naveen.s.connect@gmail.com"
+                                        href="mailto:naveens0519@gmail.com"
                                         className="group p-6 bg-zinc-50 dark:bg-white/5 border border-zinc-200 dark:border-white/10 rounded-3xl hover:bg-zinc-100 dark:hover:bg-white/[0.08] hover:border-zinc-300 dark:hover:border-white/20 transition-all duration-300"
                                     >
                                         <div className="w-10 h-10 rounded-xl bg-white dark:bg-white/5 border border-zinc-100 dark:border-transparent flex items-center justify-center mb-4 group-hover:scale-110 transition-transform shadow-sm dark:shadow-none">
                                             <Mail size={20} className="text-zinc-600 dark:text-white/60" />
                                         </div>
                                         <h3 className="text-zinc-900 dark:text-white font-medium mb-1">Email Me</h3>
-                                        <p className="text-zinc-500 dark:text-white/40 text-sm">naveen.s.connect@gmail.com</p>
+                                        <p className="text-zinc-500 dark:text-white/40 text-sm">naveens0519@gmail.com</p>
                                     </Link>
                                 </div>
 
@@ -102,13 +102,13 @@ export default function ContactModal({ isOpen, onClose }: ContactModalProps) {
                                 <div className="pt-4 text-center">
                                     <span className="text-[10px] font-bold text-zinc-400 dark:text-white/20 uppercase tracking-[0.3em] block mb-6">Connect on socials</span>
                                     <div className="flex justify-center gap-8 pb-4">
-                                        <Link href="https://linkedin.com/in/naveen2k" target="_blank" className="text-zinc-400 hover:text-zinc-900 dark:text-white/40 dark:hover:text-white transition-all transform hover:scale-110">
+                                        <Link href="https://linkedin.com/in/naveens0519" target="_blank" className="text-zinc-400 hover:text-zinc-900 dark:text-white/40 dark:hover:text-white transition-all transform hover:scale-110">
                                             <Linkedin size={22} strokeWidth={1.5} />
                                         </Link>
                                         <Link href="https://github.com/Naveenksaragadam" target="_blank" className="text-zinc-400 hover:text-zinc-900 dark:text-white/40 dark:hover:text-white transition-all transform hover:scale-110">
                                             <Github size={22} strokeWidth={1.5} />
                                         </Link>
-                                        <Link href="mailto:naveen.s.connect@gmail.com" className="text-zinc-400 hover:text-zinc-900 dark:text-white/40 dark:hover:text-white transition-all transform hover:scale-110">
+                                        <Link href="mailto:naveens0519@gmail.com" className="text-zinc-400 hover:text-zinc-900 dark:text-white/40 dark:hover:text-white transition-all transform hover:scale-110">
                                             <Mail size={22} strokeWidth={1.5} />
                                         </Link>
                                     </div>

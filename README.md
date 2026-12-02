@@ -1,13 +1,13 @@
-# Naveen Saragadam | Data Engineer Portfolio
+# Naveen Saragadam | Senior AI Forward Deployed Engineer Portfolio
 
-A premium, immersive portfolio website designed to showcase Data Engineering expertise through modern web technologies. Built with a focus on performance, aesthetics, and user experience using the "Scrollytelling" narrative approach.
+A premium, immersive portfolio website designed to showcase AI, Generative AI, Agentic AI and Data Engineering expertise through modern web technologies. Built with a focus on performance, aesthetics, and user experience using the "Scrollytelling" narrative approach.
 
 ---
 
 ## 📬 Connect & Links
 
-- **Email:** [naveens@arizona.edu](mailto:naveens@arizona.edu)
-- **LinkedIn:** [linkedin.com/in/naveen-saragadam](https://www.linkedin.com/in/naveen-saragadam/)
+- **Email:** [naveens0519@gmail.com](mailto:naveens0519@gmail.com)
+- **LinkedIn:** [linkedin.com/in/naveens0519](https://www.linkedin.com/in/naveens0519)
 - **F1 Pipeline Project:** [github.com/Naveenksaragadam/f1_pipeline](https://github.com/Naveenksaragadam/f1_pipeline)
 
 ---
