@@ -79,12 +79,7 @@ export default function NewHero() {
                             I'm Naveen,<br />
                             an AI Forward<br />
                             <span className="relative inline-block mt-2">
-                                <motion.span
-                                    animate={{ opacity: [0.2, 0.5, 0.2], scale: [0.95, 1.15, 0.95] }}
-                                    transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
-                                    className="absolute inset-0 bg-gradient-to-r from-blue-500 via-indigo-500 to-cyan-400 blur-2xl opacity-20 dark:opacity-30"
-                                />
-                                <span className="relative text-transparent bg-clip-text bg-gradient-to-r from-blue-600 via-indigo-500 to-cyan-500 dark:from-blue-400 dark:via-indigo-400 dark:to-cyan-300 italic">Deployed Engineer</span>
+                                <span className="neon-sign relative italic">Deployed Engineer</span>
                             </span>
                         </h1>
                     </div>
