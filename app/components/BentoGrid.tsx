@@ -5,6 +5,7 @@ import UsesTile from './Tiles/UsesTile'
 import GuestbookTile from './Tiles/GuestbookTile'
 import SpotifyTile from './Tiles/SpotifyTile'
 import { BrainCircuit, Bot, Database, Cloud, Award } from 'lucide-react'
+import SectionBackground from './SectionBackground'
 
 const skillCategories = [
     {
@@ -66,7 +67,9 @@ const certifications = [
 
 export default function BentoGrid() {
     return (
-        <section className="relative w-full max-w-[1400px] mx-auto px-6 pt-0 pb-48 z-10">
+        <section className="relative w-full max-w-[1400px] mx-auto px-6 pt-0 pb-48 z-10 overflow-hidden">
+
+            <SectionBackground />
 
             {/* Skills Header */}
             <motion.div
