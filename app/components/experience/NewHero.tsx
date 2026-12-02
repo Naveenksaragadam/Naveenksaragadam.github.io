@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react'
 import { motion } from 'framer-motion'
-import { Github, Linkedin, Mail, MapPin } from 'lucide-react'
+import { Github, Linkedin, Mail } from 'lucide-react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { useModal } from '../Providers'
@@ -93,18 +93,12 @@ export default function NewHero() {
                         className="space-y-6"
                     >
                         <p className="text-lg md:text-xl text-zinc-600 dark:text-zinc-400 font-light leading-relaxed max-w-xl">
-                            I'm <span className="text-zinc-900 dark:text-zinc-200 font-normal">Naveen Saragadam</span>, a Senior AI Forward Deployed Engineer with <span className="text-zinc-900 dark:text-zinc-200 font-normal">14+ years of experience</span> designing, architecting, developing and deploying enterprise-scale AI, Generative AI and data platform solutions — currently at <span className="text-zinc-900 dark:text-zinc-200 font-normal">Palantir in Phoenix, AZ</span>.
+                            I'm <span className="text-zinc-900 dark:text-zinc-200 font-normal">Naveen Saragadam</span>, a Senior AI Forward Deployed Engineer with <span className="text-zinc-900 dark:text-zinc-200 font-normal">14+ years of experience</span> designing, architecting, developing and deploying enterprise-scale AI, Generative AI and data platform solutions — currently at <span className="text-zinc-900 dark:text-zinc-200 font-normal">Palantir</span>.
                         </p>
 
                         <p className="text-lg md:text-xl text-zinc-600 dark:text-zinc-400 font-light leading-relaxed max-w-xl">
                             I build enterprise Generative AI applications, RAG architectures and agentic AI workflows with <span className="text-zinc-900 dark:text-zinc-200 font-normal">Python, LangChain, LangGraph, MCP, FastAPI and vector search</span>, and enterprise data platforms with <span className="text-zinc-900 dark:text-zinc-200 font-normal">PySpark, Spark, Databricks and Kafka</span>.
                         </p>
-
-                        {/* Location badge */}
-                        <div className="flex items-center gap-2 text-sm text-zinc-500 dark:text-zinc-500 font-medium">
-                            <MapPin size={14} />
-                            <span>Phoenix, AZ</span>
-                        </div>
                     </motion.div>
 
                     <motion.div

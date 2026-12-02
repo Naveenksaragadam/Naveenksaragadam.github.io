@@ -131,7 +131,7 @@ export default function Footer() {
                     >
                         I'm available for Senior AI, Generative AI & Data Engineering roles.
                         <br />
-                        <span className="text-sm text-zinc-500 dark:text-zinc-600 block mt-3 font-normal">Phoenix, AZ · +1 (480) 869-6966</span>
+                        <span className="text-sm text-zinc-500 dark:text-zinc-600 block mt-3 font-normal">+1 (480) 869-6966</span>
                     </motion.p>
                 </div>
 

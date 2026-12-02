@@ -28,13 +28,14 @@ body {
    line. Three stacked copies of the same text:
    - .neon-tube: the lit tube itself, gradient in the site's own
      blue -> indigo -> cyan, with a tight inner glow.
-   - .neon-halo: same text, blurred ~14px, so the light reaches about
-     0.5 cm from the letters.
-   - .neon-halo-wide: same text, blurred ~32px, so the light reaches
-     up to ~2 cm out.
-   Both halos breathe (their reach grows and shrinks) and the tight
-   halo flickers with the irregular dips of a real sign. Light mode
-   keeps the same idea but softer, so the text stays readable. */
+   - .neon-halo: same text, blurred ~48px, so the light reaches about
+     2 cm from the letters.
+   - .neon-halo-wide: same text, blurred ~140px, so the light reaches
+     up to ~5 cm out.
+   Both halos breathe (their reach grows and shrinks between 2 and
+   5 cm) and the tight halo flickers with the irregular dips of a
+   real sign. Light mode keeps the same idea but softer, so the text
+   stays readable. */
 .neon-sign {
   position: relative;
   display: inline-block;
@@ -42,13 +43,18 @@ body {
 
 .neon-sign .neon-tube {
   position: relative;
-  background-image: linear-gradient(to right, #2563eb, #4f46e5, #0891b2);
+  /* Light mode: the tube itself must be dark and saturated — a glow
+     cannot carry the letters on white, the ink has to (Libera:
+     darker text on light grounds, 4.5:1 in both themes). Deep blue
+     -> indigo -> deep teal, all passing 4.5:1 on white. */
+  background-image: linear-gradient(to right, #1e40af, #4338ca, #0f766e);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
   text-shadow:
-    0 0 10px rgba(37, 99, 235, 0.5),
-    0 0 28px rgba(79, 70, 229, 0.35);
+    0 0 8px rgba(30, 64, 175, 0.65),
+    0 0 24px rgba(67, 56, 202, 0.45),
+    0 0 48px rgba(15, 118, 110, 0.3);
 }
 
 .dark .neon-sign .neon-tube {
@@ -62,7 +68,9 @@ body {
 .neon-sign .neon-halo-wide {
   position: absolute;
   inset: 0;
-  background-image: linear-gradient(to right, #3b82f6, #6366f1, #22d3ee);
+  /* Light mode: darker halo gradient and a denser, tighter glow —
+     the old pale cyan washed out completely on white. */
+  background-image: linear-gradient(to right, #1d4ed8, #4338ca, #0e7490);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -71,25 +79,30 @@ body {
 }
 
 .neon-sign .neon-halo {
-  filter: blur(14px);
+  filter: blur(48px);
   opacity: 0.8;
   animation: neon-halo-flicker 4.5s infinite;
 }
 
 .neon-sign .neon-halo-wide {
-  filter: blur(32px);
-  opacity: 0.45;
-  animation: neon-halo-wide 5s ease-in-out infinite;
+  filter: blur(140px);
+  opacity: 0.35;
+  animation: neon-halo-wide 6s ease-in-out infinite;
+}
+
+.dark .neon-sign .neon-halo,
+.dark .neon-sign .neon-halo-wide {
+  background-image: linear-gradient(to right, #3b82f6, #6366f1, #22d3ee);
 }
 
 .dark .neon-sign .neon-halo {
-  filter: blur(16px);
+  filter: blur(56px);
   opacity: 0.9;
 }
 
 .dark .neon-sign .neon-halo-wide {
-  filter: blur(36px);
-  opacity: 0.55;
+  filter: blur(160px);
+  opacity: 0.45;
 }
 
 @keyframes neon-halo-flicker {
@@ -107,10 +120,10 @@ body {
 }
 
 @keyframes neon-halo-wide {
-  0%, 100% { opacity: 0.4; transform: scale(1); }
-  43% { opacity: 0.28; }
-  44% { opacity: 0.55; }
-  50% { opacity: 0.62; transform: scale(1.03); }
+  0%, 100% { opacity: 0.22; transform: scale(1); }
+  43% { opacity: 0.15; }
+  44% { opacity: 0.42; }
+  50% { opacity: 0.5; transform: scale(1.04); }
 }
 
 @media (prefers-reduced-motion: reduce) {

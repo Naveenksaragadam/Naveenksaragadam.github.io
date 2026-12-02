@@ -227,9 +227,11 @@ export default function Timeline({ featuredOnly = false }: { featuredOnly?: bool
                                         />
                                     </div>
                                 </div>
-                                <div className="flex md:justify-end gap-2 mt-4 text-zinc-500 text-[11px] font-medium uppercase tracking-wide">
-                                    <span>{exp.location}</span>
-                                </div>
+                                {!(featuredOnly && exp.company === "Palantir") && (
+                                    <div className="flex md:justify-end gap-2 mt-4 text-zinc-500 text-[11px] font-medium uppercase tracking-wide">
+                                        <span>{exp.location}</span>
+                                    </div>
+                                )}
                             </div>
 
                             {/* Center Spacer for Spine */}
