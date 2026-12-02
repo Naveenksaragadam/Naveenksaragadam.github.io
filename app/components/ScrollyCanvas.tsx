@@ -103,15 +103,17 @@ export default function ScrollyCanvas() {
             }
 
             if (img) {
-                // Object-fit: cover logic
-                const hRatio = canvas.width / img.width
-                const vRatio = canvas.height / img.height
+                // Draw in CSS pixels while the backing store uses a capped device-pixel ratio.
+                const width = window.innerWidth
+                const height = window.innerHeight
+                const hRatio = width / img.width
+                const vRatio = height / img.height
                 const ratio = Math.max(hRatio, vRatio) * 1.2
 
-                const centerShift_x = (canvas.width - img.width * ratio) / 2
-                const centerShift_y = (canvas.height - img.height * ratio) / 2
+                const centerShift_x = (width - img.width * ratio) / 2
+                const centerShift_y = (height - img.height * ratio) / 2
 
-                ctx.clearRect(0, 0, canvas.width, canvas.height)
+                ctx.clearRect(0, 0, width, height)
                 ctx.drawImage(
                     img,
                     0,
@@ -128,8 +130,12 @@ export default function ScrollyCanvas() {
 
         // Set canvas size to match window
         const resizeCanvas = () => {
-            canvas.width = window.innerWidth
-            canvas.height = window.innerHeight
+            // Cap DPR at 2 to keep the canvas crisp without multiplying memory use
+            // excessively on high-density mobile and desktop displays.
+            const dpr = Math.min(window.devicePixelRatio || 1, 2)
+            canvas.width = Math.round(window.innerWidth * dpr)
+            canvas.height = Math.round(window.innerHeight * dpr)
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
             renderFrame(scrollYProgress.get()) // Initial render
         }
 
@@ -144,13 +150,16 @@ export default function ScrollyCanvas() {
         resizeCanvas()
 
         // Subscribe to scroll changes
+        let renderRequest = 0
         const unsubscribe = scrollYProgress.on('change', (latest) => {
-            requestAnimationFrame(() => renderFrame(latest))
+            cancelAnimationFrame(renderRequest)
+            renderRequest = requestAnimationFrame(() => renderFrame(latest))
         })
 
         return () => {
             window.removeEventListener('resize', handleResize)
             clearTimeout(resizeTimeout)
+            cancelAnimationFrame(renderRequest)
             unsubscribe()
         }
     }, [scrollYProgress, images])
