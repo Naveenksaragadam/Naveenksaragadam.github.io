@@ -1,8 +1,25 @@
 'use client'
 
 import { createContext, useContext, useState, useEffect } from 'react'
-import { ThemeProvider } from 'next-themes'
+import { ThemeProvider, useTheme } from 'next-themes'
 import { MotionConfig } from 'framer-motion'
+
+// Follows the Mac's theme automatically: when the OS theme actually
+// changes, hand control back to the system theme, so the site switches
+// with the Mac without the user doing anything. It deliberately does
+// NOTHING on mount — the old version forced 'system' on every mount
+// and wiped the manual toggle. A manual toggle still sticks until the
+// Mac theme changes, which then wins.
+function SystemThemeSync() {
+    const { setTheme } = useTheme()
+    useEffect(() => {
+        const mq = window.matchMedia('(prefers-color-scheme: dark)')
+        const onChange = () => setTheme('system')
+        mq.addEventListener('change', onChange)
+        return () => mq.removeEventListener('change', onChange)
+    }, [setTheme])
+    return null
+}
 
 interface GitHubStats {
     publicRepos: number
@@ -295,6 +312,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
                         enableColorScheme={true}
                         storageKey="theme-preference-v2"
                     >
+                        <SystemThemeSync />
                         {/* Reduced-motion users get content instantly, without
                             the travel: previously only Lenis honoured the
                             preference, framer-motion animations did not. */}
