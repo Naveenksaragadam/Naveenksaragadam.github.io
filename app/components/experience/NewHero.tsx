@@ -152,14 +152,17 @@ export default function NewHero() {
                         className="absolute -z-10 top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-blue-500/5 rounded-full blur-[120px]"
                     />
 
-                    {/* Glass rotation indicators — one bar per tile, active bar fills over the rotation time */}
-                    <div className="absolute -bottom-10 left-1/2 -translate-x-1/2 flex items-center gap-2">
+                    {/* Glass rotation indicators — compact segmented pills:
+                        the active one stretches to show the rotation fill,
+                        the others stay as short dashes, so the whole row
+                        stays small instead of a long track. */}
+                    <div className="absolute -bottom-10 left-1/2 -translate-x-1/2 flex items-center gap-1.5">
                         {cards.map((card, index) => (
                             <button
                                 key={card.id}
                                 onClick={() => setActiveIndex(index)}
                                 aria-label={`Show ${card.title}`}
-                                className="h-1.5 w-14 md:w-20 rounded-full bg-zinc-900/10 dark:bg-white/10 border border-zinc-900/10 dark:border-white/15 backdrop-blur-md overflow-hidden cursor-pointer"
+                                className={`h-1.5 rounded-full border border-zinc-900/10 dark:border-white/15 backdrop-blur-md overflow-hidden cursor-pointer transition-all duration-300 ${index === activeIndex ? "w-12 bg-zinc-900/10 dark:bg-white/10" : "w-6 bg-zinc-900/10 dark:bg-white/10 hover:bg-zinc-900/20 dark:hover:bg-white/20"}`}
                             >
                                 {index === activeIndex && (
                                     <motion.div

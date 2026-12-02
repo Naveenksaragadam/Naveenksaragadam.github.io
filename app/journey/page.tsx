@@ -16,7 +16,7 @@ export default function ExperiencePage() {
 
             <SectionSeparator />
 
-            <Timeline />
+            <Timeline featuredOnly />
 
             <SectionSeparator />
 
