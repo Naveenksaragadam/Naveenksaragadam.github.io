@@ -68,7 +68,8 @@ export default function BentoGrid() {
             <motion.div
                 initial={{ opacity: 0, y: 30 }}
                 whileInView={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.8 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
                 className="flex flex-col items-center mb-16"
             >
                 <div className="text-xs font-mono text-zinc-500 uppercase tracking-widest mb-2">What I Bring</div>
@@ -85,7 +86,7 @@ export default function BentoGrid() {
                         initial={{ opacity: 0, y: 20 }}
                         whileInView={{ opacity: 1, y: 0 }}
                         viewport={{ once: true }}
-                        transition={{ delay: i * 0.1 }}
+                        transition={{ duration: 0.7, delay: i * 0.1, ease: [0.22, 1, 0.36, 1] }}
                         className="group bg-zinc-50 dark:bg-[#111] rounded-3xl p-8 border border-zinc-200 dark:border-white/5 hover:border-zinc-300 dark:hover:border-white/10 transition-colors relative overflow-hidden"
                     >
                         <div className={`absolute top-0 right-0 w-32 h-32 ${cat.bg} blur-[60px] rounded-full pointer-events-none`} />
@@ -116,7 +117,7 @@ export default function BentoGrid() {
                 initial={{ opacity: 0, y: 20 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
-                transition={{ duration: 0.6 }}
+                transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
                 className="mb-16"
             >
                 <div className="flex flex-col items-center mb-10">
@@ -132,11 +133,11 @@ export default function BentoGrid() {
                             initial={{ opacity: 0, y: 20 }}
                             whileInView={{ opacity: 1, y: 0 }}
                             viewport={{ once: true }}
-                            transition={{ delay: i * 0.08 }}
+                            transition={{ duration: 0.6, delay: i * 0.08, ease: [0.22, 1, 0.36, 1] }}
                             className="flex items-start gap-5 p-6 bg-zinc-50 dark:bg-[#111] rounded-3xl border border-zinc-200 dark:border-white/5 hover:border-zinc-300 dark:hover:border-white/10 transition-colors"
                         >
-                            <div className="w-10 h-10 rounded-xl bg-orange-500/10 border border-orange-500/20 flex items-center justify-center shrink-0">
-                                <Award size={18} className="text-[#e8722a]" aria-hidden="true" />
+                            <div className="w-10 h-10 rounded-xl bg-zinc-100 dark:bg-white/5 border border-zinc-200 dark:border-white/10 flex items-center justify-center shrink-0">
+                                <Award size={18} className="text-zinc-500 dark:text-zinc-400" aria-hidden="true" />
                             </div>
                             <div>
                                 <p className="text-xs font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-widest mb-1">{cert.org}</p>
