@@ -111,21 +111,41 @@ export default function BentoGrid() {
                 ))}
             </div>
 
-            {/* Certifications: plain rows, same navy / off-white / orange as the rest of the site */}
-            <div className="mb-16">
-                <h3 className="text-sm font-medium text-[#f3efe8] uppercase tracking-widest mb-6">Certifications</h3>
-                <ul className="border-t border-white/10">
-                    {certifications.map((cert) => (
-                        <li key={cert.title} className="flex items-start gap-4 py-5 border-b border-white/10">
-                            <Award size={18} className="text-[#e8722a] shrink-0 mt-0.5" aria-hidden="true" />
-                            <div>
-                                <p className="text-base font-semibold text-[#f3efe8]">{cert.title}</p>
-                                <p className="text-sm text-[#9aa7b8]">{cert.org}</p>
+            {/* Certifications — same card style as the skills above, works in light and dark */}
+            <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.6 }}
+                className="mb-16"
+            >
+                <div className="flex flex-col items-center mb-10">
+                    <div className="text-xs font-mono text-zinc-500 uppercase tracking-widest mb-2">Verified Credentials</div>
+                    <h3 className="text-3xl md:text-5xl font-serif font-bold text-zinc-900 dark:text-white text-center tracking-tight">
+                        Certifications
+                    </h3>
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    {certifications.map((cert, i) => (
+                        <motion.div
+                            key={cert.title}
+                            initial={{ opacity: 0, y: 20 }}
+                            whileInView={{ opacity: 1, y: 0 }}
+                            viewport={{ once: true }}
+                            transition={{ delay: i * 0.08 }}
+                            className="flex items-start gap-5 p-6 bg-zinc-50 dark:bg-[#111] rounded-3xl border border-zinc-200 dark:border-white/5 hover:border-zinc-300 dark:hover:border-white/10 transition-colors"
+                        >
+                            <div className="w-10 h-10 rounded-xl bg-orange-500/10 border border-orange-500/20 flex items-center justify-center shrink-0">
+                                <Award size={18} className="text-[#e8722a]" aria-hidden="true" />
                             </div>
-                        </li>
+                            <div>
+                                <p className="text-xs font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-widest mb-1">{cert.org}</p>
+                                <h4 className="text-base font-bold text-zinc-900 dark:text-white leading-snug">{cert.title}</h4>
+                            </div>
+                        </motion.div>
                     ))}
-                </ul>
-            </div>
+                </div>
+            </motion.div>
 
             {/* Bento Tiles Row */}
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 auto-rows-[280px]">
