@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { MotionConfig } from "framer-motion";
 import { Inter, Playfair_Display, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import SmoothScroll from "./components/SmoothScroll";
@@ -29,6 +30,7 @@ export default function RootLayout({
     <html lang="en" suppressHydrationWarning>
       <body className={`${inter.variable} ${playfair.variable} ${jetbrains.variable} font-sans antialiased`} suppressHydrationWarning>
         <Providers>
+          <MotionConfig reducedMotion="user">
           <SmoothScroll>
             <GlobalBackground />
             {children}
@@ -38,6 +40,7 @@ export default function RootLayout({
             <GlobalMenu />
             <Navbar />
           </SmoothScroll>
+          </MotionConfig>
         </Providers>
         <Analytics />
       </body>
