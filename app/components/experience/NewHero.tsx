@@ -1,160 +1,127 @@
 'use client'
 
-import { useState, useEffect } from 'react'
 import { motion } from 'framer-motion'
-import { Github, Linkedin, Mail, MapPin } from 'lucide-react'
+import { Github, Linkedin, Mail, MapPin, ArrowDownRight, ArrowUpRight } from 'lucide-react'
 import Link from 'next/link'
 import { useModal } from '../Providers'
 
+const disciplines = [
+    { number: '01', label: 'Data foundations', detail: 'Cloud · Lakehouse · Streaming' },
+    { number: '02', label: 'Applied intelligence', detail: 'RAG · LLMs · Agentic workflows' },
+    { number: '03', label: 'Production systems', detail: 'Python · APIs · Evaluation' },
+]
+
 export default function NewHero() {
-    const [activeIndex, setActiveIndex] = useState(0)
     const { setIsContactModalOpen } = useModal()
 
-    // Auto-rotate
-    useEffect(() => {
-        const interval = setInterval(() => {
-            setActiveIndex((prev) => (prev + 1) % 3)
-        }, 5000)
-        return () => clearInterval(interval)
-    }, [])
-
-    const cards = [
-        {
-            id: 'build-ai',
-            title: 'I Build AI',
-            gradient: 'from-[#0f2027] via-[#203a43] to-[#2c5364]',
-            description: 'RAG · Agentic AI · MCP'
-        },
-        {
-            id: 'engineer',
-            title: 'I Engineer',
-            gradient: 'from-[#1a1a2e] via-[#16213e] to-[#0f3460]',
-            description: 'Python · PySpark · ETL/ELT Pipelines'
-        },
-        {
-            id: 'optimize',
-            title: 'I Deploy',
-            gradient: 'from-[#0f0c29] via-[#302b63] to-[#24243e]',
-            description: '14+ Years · AI & Data Platforms'
-        }
-    ]
-
-    const getCardVariant = (index: number) => {
-        const position = (index - activeIndex + 3) % 3
-
-        if (position === 0) {
-            return { x: 0, scale: 1, rotateY: 0, zIndex: 30, opacity: 1, filter: "brightness(1.1)" }
-        } else if (position === 1) {
-            return { x: 180, scale: 0.85, rotateY: -15, zIndex: 20, opacity: 0.7, filter: "brightness(0.6)" }
-        } else {
-            return { x: -180, scale: 0.85, rotateY: 15, zIndex: 20, opacity: 0.7, filter: "brightness(0.6)" }
-        }
-    }
-
     return (
-        <section className="relative min-h-screen w-full flex items-center justify-center py-32 px-6 md:px-12 overflow-hidden bg-transparent">
-
-            <div className="max-w-[1400px] w-full grid grid-cols-1 lg:grid-cols-2 gap-16 lg:gap-8 items-center z-10">
-
-                {/* Left Column: Content */}
+        <section className="relative isolate w-full overflow-hidden px-6 pb-28 pt-36 md:px-12 md:pb-40 md:pt-44">
+            <div aria-hidden="true" className="editorial-grid pointer-events-none absolute inset-x-0 top-0 -z-10 h-[75%] opacity-50" />
+            <div className="mx-auto grid w-full max-w-[1440px] grid-cols-1 gap-16 lg:grid-cols-[1.12fr_0.88fr] lg:items-end lg:gap-20">
                 <motion.div
-                    initial={{ opacity: 0, x: -30 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ duration: 1, ease: [0.22, 1, 0.36, 1] }}
-                    className="space-y-8"
+                    initial={{ opacity: 0, y: 28 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, amount: 0.25 }}
+                    transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
+                    className="relative z-10"
                 >
-                    <div className="space-y-4">
-                        <motion.span
-                            initial={{ opacity: 0, y: 10 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            transition={{ delay: 0.2, duration: 0.8 }}
-                            className="inline-block px-4 py-1.5 rounded-full text-xs font-mono font-medium tracking-[0.2em] text-purple-600 dark:text-purple-300 bg-purple-500/5 dark:bg-purple-500/10 border border-purple-500/10 dark:border-purple-500/20 backdrop-blur-sm"
-                        >
-                            MORE ABOUT ME
-                        </motion.span>
-                        <h1 className="text-5xl md:text-7xl lg:text-8xl font-serif font-medium text-zinc-900 dark:text-white leading-[1.05] tracking-tight">
-                            I'm Naveen,<br />
-                            an AI Forward<br />
-                            <span className="relative inline-block mt-2">
-                                <motion.span
-                                    animate={{ opacity: [0.2, 0.5, 0.2], scale: [0.95, 1.15, 0.95] }}
-                                    transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
-                                    className="absolute inset-0 bg-gradient-to-r from-blue-500 via-indigo-500 to-cyan-400 blur-2xl opacity-20 dark:opacity-30"
-                                />
-                                <span className="relative text-transparent bg-clip-text bg-gradient-to-r from-blue-600 via-indigo-500 to-cyan-500 dark:from-blue-400 dark:via-indigo-400 dark:to-cyan-300 italic">Deployed Engineer</span>
-                            </span>
-                        </h1>
+                    <div className="mb-8 flex items-center gap-3">
+                        <span className="h-px w-10 bg-[var(--accent)]" />
+                        <span className="editorial-kicker">Engineer / Builder / Systems thinker</span>
+                    </div>
+                    <h2 className="editorial-display max-w-5xl text-[clamp(3.8rem,8.4vw,8.7rem)] leading-[0.91] text-[var(--foreground)]">
+                        I build the<br />
+                        systems behind<br />
+                        <span className="relative inline-block italic text-[var(--accent)]">
+                            intelligence.
+                            <span aria-hidden="true" className="absolute -bottom-2 left-1 h-px w-[82%] bg-[var(--accent)] opacity-70" />
+                        </span>
+                    </h2>
+
+                    <div className="mt-12 grid max-w-3xl grid-cols-1 gap-8 border-t border-[var(--line)] pt-7 sm:grid-cols-[1fr_auto]">
+                        <div className="max-w-2xl space-y-5 text-base leading-[1.85] text-[var(--muted)] md:text-lg">
+                            <p>
+                                I&apos;m <strong className="font-medium text-[var(--foreground)]">Naveen Saragadam</strong>, a Senior AI Forward Deployed Engineer with <strong className="font-medium text-[var(--foreground)]">14+ years of experience</strong> designing, architecting, developing and deploying enterprise-scale AI, Generative AI and data platform solutions — currently at <strong className="font-medium text-[var(--foreground)]">Palantir in Phoenix, AZ</strong>.
+                            </p>
+                            <p>
+                                I build enterprise Generative AI applications, RAG architectures and agentic AI workflows with <strong className="font-medium text-[var(--foreground)]">Python, LangChain, LangGraph, MCP, FastAPI and vector search</strong>, alongside data platforms built with <strong className="font-medium text-[var(--foreground)]">PySpark, Spark, Databricks and Kafka</strong>.
+                            </p>
+                            <div className="flex items-center gap-2 pt-1 text-sm text-[var(--muted)]">
+                                <MapPin size={14} className="text-[var(--accent)]" />
+                                <span>Phoenix, Arizona</span>
+                                <span className="mx-1 text-[var(--subtle)]">/</span>
+                                <span className="editorial-kicker !text-[0.6rem]">Available for meaningful problems</span>
+                            </div>
+                        </div>
+                        <div className="flex items-end gap-3 sm:flex-col sm:items-center sm:justify-end">
+                            <Link href="https://github.com/Naveenksaragadam" target="_blank" rel="noopener noreferrer" aria-label="GitHub profile" className="editorial-link flex h-11 w-11 items-center justify-center rounded-full border border-[var(--line)] text-[var(--muted)] hover:border-[var(--accent)]">
+                                <Github size={18} strokeWidth={1.6} />
+                            </Link>
+                            <Link href="https://linkedin.com/in/naveens0519" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn profile" className="editorial-link flex h-11 w-11 items-center justify-center rounded-full border border-[var(--line)] text-[var(--muted)] hover:border-[var(--accent)]">
+                                <Linkedin size={18} strokeWidth={1.6} />
+                            </Link>
+                            <button type="button" onClick={() => setIsContactModalOpen(true)} aria-label="Open contact form" className="editorial-link flex h-11 w-11 items-center justify-center rounded-full border border-[var(--line)] text-[var(--muted)] hover:border-[var(--accent)]">
+                                <Mail size={18} strokeWidth={1.6} />
+                            </button>
+                        </div>
                     </div>
 
-                    <motion.div
-                        initial={{ opacity: 0 }}
-                        animate={{ opacity: 1 }}
-                        transition={{ delay: 0.4, duration: 1 }}
-                        className="space-y-6"
-                    >
-                        <p className="text-lg md:text-xl text-zinc-600 dark:text-zinc-400 font-light leading-relaxed max-w-xl">
-                            I'm <span className="text-zinc-900 dark:text-zinc-200 font-normal">Naveen Saragadam</span>, a Senior AI Forward Deployed Engineer with <span className="text-zinc-900 dark:text-zinc-200 font-normal">14+ years of experience</span> designing, architecting, developing and deploying enterprise-scale AI, Generative AI and data platform solutions — currently at <span className="text-zinc-900 dark:text-zinc-200 font-normal">Palantir in Phoenix, AZ</span>.
-                        </p>
-
-                        <p className="text-lg md:text-xl text-zinc-600 dark:text-zinc-400 font-light leading-relaxed max-w-xl">
-                            I build enterprise Generative AI applications, RAG architectures and agentic AI workflows with <span className="text-zinc-900 dark:text-zinc-200 font-normal">Python, LangChain, LangGraph, MCP, FastAPI and vector search</span>, and enterprise data platforms with <span className="text-zinc-900 dark:text-zinc-200 font-normal">PySpark, Spark, Databricks and Kafka</span>.
-                        </p>
-
-                        {/* Location badge */}
-                        <div className="flex items-center gap-2 text-sm text-zinc-500 dark:text-zinc-500 font-medium">
-                            <MapPin size={14} />
-                            <span>Phoenix, AZ</span>
-                        </div>
-                    </motion.div>
-
-                    <motion.div
-                        initial={{ opacity: 0, y: 20 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ delay: 0.6 }}
-                        className="flex items-center gap-6 pt-6"
-                    >
-                        <Link href="https://github.com/Naveenksaragadam" target="_blank" className="p-3 rounded-full bg-zinc-100 dark:bg-white/5 hover:bg-zinc-200 dark:hover:bg-white/10 border border-zinc-200 dark:border-white/5 hover:border-zinc-300 dark:hover:border-white/20 transition-all duration-300 group">
-                            <Github size={22} className="text-zinc-600 dark:text-zinc-400 group-hover:text-zinc-900 dark:group-hover:text-white transition-colors" strokeWidth={1.5} />
+                    <div className="mt-10 flex flex-wrap gap-3">
+                        <Link href="/work" className="inline-flex items-center gap-3 rounded-full bg-[var(--accent)] px-6 py-3 text-sm font-semibold text-[var(--accent-ink)] transition-transform hover:-translate-y-0.5">
+                            Explore selected work <ArrowUpRight size={16} />
                         </Link>
-                        <Link href="https://linkedin.com/in/naveens0519" target="_blank" className="p-3 rounded-full bg-zinc-100 dark:bg-white/5 hover:bg-zinc-200 dark:hover:bg-white/10 border border-zinc-200 dark:border-white/5 hover:border-zinc-300 dark:hover:border-white/20 transition-all duration-300 group">
-                            <Linkedin size={22} className="text-zinc-600 dark:text-zinc-400 group-hover:text-zinc-900 dark:group-hover:text-white transition-colors" strokeWidth={1.5} />
-                        </Link>
-                        <button
-                            onClick={() => setIsContactModalOpen(true)}
-                            className="p-3 rounded-full bg-zinc-100 dark:bg-white/5 hover:bg-zinc-200 dark:hover:bg-white/10 border border-zinc-200 dark:border-white/5 hover:border-zinc-300 dark:hover:border-white/20 transition-all duration-300 group"
-                        >
-                            <Mail size={22} className="text-zinc-600 dark:text-zinc-400 group-hover:text-zinc-900 dark:group-hover:text-white transition-colors" strokeWidth={1.5} />
+                        <button type="button" onClick={() => setIsContactModalOpen(true)} className="inline-flex items-center gap-3 rounded-full border border-[var(--line-strong)] px-6 py-3 text-sm font-medium text-[var(--foreground)] transition-colors hover:border-[var(--accent)]">
+                            Start a conversation <ArrowDownRight size={16} />
                         </button>
-                    </motion.div>
+                    </div>
                 </motion.div>
 
-                {/* Right Column: Dynamic 3D Carousel */}
-                <div className="relative h-[450px] w-full flex items-center justify-center perspective-[1200px] overflow-visible">
-                    {cards.map((card, index) => (
-                        <motion.div
-                            key={card.id}
-                            animate={getCardVariant(index)}
-                            transition={{ duration: 0.8, ease: [0.32, 0.72, 0, 1] }}
-                            className="absolute top-0 w-[240px] h-[320px] md:w-[260px] md:h-[360px] bg-white dark:bg-zinc-900 rounded-[24px] overflow-hidden border border-zinc-200 dark:border-white/10 shadow-2xl origin-center transform-style-3d cursor-pointer"
-                            onClick={() => setActiveIndex(index)}
-                        >
-                            <div className={`relative w-full h-full bg-gradient-to-br ${card.gradient}`}>
-                                <div className="absolute inset-0 opacity-20 bg-[url('https://grainy-gradients.vercel.app/noise.svg')] mix-blend-overlay"></div>
-
-                                <div className="absolute inset-0 flex flex-col items-center justify-end pb-8 p-6 bg-gradient-to-t from-black/90 via-black/20 to-transparent">
-                                    <span className="text-white/90 font-serif text-3xl italic tracking-wide mb-2">{card.title}</span>
-                                    <span className="text-white/50 font-mono text-xs tracking-widest uppercase text-center">{card.description}</span>
-                                </div>
+                <motion.aside
+                    initial={{ opacity: 0, y: 24 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, amount: 0.2 }}
+                    transition={{ duration: 0.9, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
+                    aria-label="Engineering disciplines"
+                    className="relative mx-auto w-full max-w-[600px] lg:mb-2"
+                >
+                    <div className="mb-4 flex items-center justify-between border-b border-[var(--line)] pb-3">
+                        <span className="editorial-kicker">A systems view</span>
+                        <span className="editorial-kicker">01 — 03</span>
+                    </div>
+                    <div className="relative overflow-hidden border border-[var(--line)] bg-[var(--surface)] p-5 sm:p-7">
+                        <div aria-hidden="true" className="absolute -right-20 -top-20 h-64 w-64 rounded-full border border-[var(--line)]" />
+                        <div aria-hidden="true" className="absolute -right-8 -top-8 h-40 w-40 rounded-full border border-[var(--line)]" />
+                        <div className="relative mb-10 flex items-center justify-between">
+                            <div>
+                                <div className="editorial-kicker mb-2">From raw signals</div>
+                                <div className="editorial-display text-4xl sm:text-5xl">To useful systems.</div>
                             </div>
-                        </motion.div>
-                    ))}
-
-                    <motion.div
-                        animate={{ opacity: [0.03, 0.08, 0.03] }}
-                        transition={{ duration: 10, repeat: Infinity, ease: "easeInOut" }}
-                        className="absolute -z-10 top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-blue-500/5 rounded-full blur-[120px]"
-                    />
-                </div>
+                            <div className="flex h-12 w-12 items-center justify-center rounded-full border border-[var(--accent)]/40 text-[var(--accent)]">
+                                <ArrowUpRight size={20} />
+                            </div>
+                        </div>
+                        <div className="relative space-y-3">
+                            {disciplines.map((item, index) => (
+                                <div key={item.number} className="group relative grid grid-cols-[2.5rem_1fr] gap-4 border-t border-[var(--line)] py-5">
+                                    <span className="editorial-kicker pt-1 text-[var(--accent)]">{item.number}</span>
+                                    <div>
+                                        <div className="mb-1 flex items-center justify-between gap-3">
+                                            <h3 className="text-lg font-medium tracking-tight text-[var(--foreground)] sm:text-xl">{item.label}</h3>
+                                            <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent)] opacity-70 transition-transform group-hover:scale-150" />
+                                        </div>
+                                        <p className="text-sm text-[var(--muted)]">{item.detail}</p>
+                                    </div>
+                                    {index < disciplines.length - 1 && <span aria-hidden="true" className="absolute -bottom-2 left-[1.05rem] z-10 h-4 w-px bg-[var(--accent)]/50" />}
+                                </div>
+                            ))}
+                        </div>
+                        <div className="mt-4 flex items-center justify-between border-t border-[var(--line)] pt-4">
+                            <span className="editorial-kicker">Data → Intelligence → Impact</span>
+                            <span className="editorial-kicker text-[var(--accent)]">Phoenix / AZ</span>
+                        </div>
+                    </div>
+                    <p className="mt-4 text-right editorial-kicker">The craft is in making complexity useful.</p>
+                </motion.aside>
             </div>
         </section>
     )
