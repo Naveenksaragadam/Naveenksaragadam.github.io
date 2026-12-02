@@ -126,6 +126,26 @@ body {
   50% { opacity: 0.5; transform: scale(1.04); }
 }
 
+/* Living logo (Option B): soft blue -> cyan neon glow on hover.
+   Blur stays under 20px; the transition drops out entirely under
+   prefers-reduced-motion, like the scroll-shrink transition. */
+.logo-glow {
+  transition: filter 300ms ease-out;
+}
+
+.logo-glow:hover {
+  filter:
+    drop-shadow(0 0 10px rgba(59, 130, 246, 0.65))
+    drop-shadow(0 0 18px rgba(34, 211, 238, 0.45));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .logo-glow,
+  .logo-shrink {
+    transition: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .neon-sign .neon-halo,
   .neon-sign .neon-halo-wide { animation: none; }
