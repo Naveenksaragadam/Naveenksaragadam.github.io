@@ -4,7 +4,6 @@ import { motion } from 'framer-motion'
 import { Github, Loader2, Zap, Trophy, Library } from 'lucide-react'
 import CountUp from 'react-countup'
 import { useGitHub } from '../Providers'
-import SectionBackground from '../SectionBackground'
 
 export default function ContributionGraph() {
     const { stats, contributions, loading, error } = useGitHub()
@@ -43,7 +42,6 @@ export default function ContributionGraph() {
 
     return (
         <section className="relative max-w-[1400px] mx-auto px-6 md:px-12 py-20 overflow-hidden">
-            <SectionBackground />
             <motion.div
                 initial={{ opacity: 0, y: 20 }}
                 whileInView={{ opacity: 1, y: 0 }}

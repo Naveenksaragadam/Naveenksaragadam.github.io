@@ -3,7 +3,6 @@
 import { motion, useScroll, useTransform } from 'framer-motion'
 import { useRef } from 'react'
 import Image from 'next/image'
-import SectionBackground from '../SectionBackground'
 
 const experiences = [
     {
@@ -162,8 +161,6 @@ export default function Timeline({ featuredOnly = false }: { featuredOnly?: bool
 
     return (
         <section className="relative w-full max-w-[1400px] mx-auto px-6 md:pl-12 md:pr-4 py-32 overflow-hidden">
-
-            <SectionBackground />
 
             {/* Header */}
             <motion.div
