@@ -27,6 +27,12 @@
 - Resume: the sendable v7 master PDF (`Naveen_Saragadam_AI_FDE.pdf`) is copied
   to `public/resume.pdf` and linked from the footer + /links. If Naveen does
   not want the PDF public, delete `public/resume.pdf` and the two links.
+- About Me hero (Dec 3, review branch): "Download Resume" pill button with a
+  lucide Download icon, in both the pinned desktop and mobile versions, next
+  to the social icons. Plain `<a href="/resume.pdf" download>` so it saves
+  the file instead of opening it; fires the same `resume_download` event as
+  the footer. Pill matches the site's button language (fully round, one flat
+  fill — white on dark, dark on light); row wraps on narrow screens.
 
 ## Test plan
 - `npx tsc --noEmit` clean; `npm run dev` serves `/`, `/work`, `/book` 200.
