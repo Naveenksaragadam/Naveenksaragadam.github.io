@@ -58,9 +58,13 @@ export default function NewHero() {
     // The hero pins for ~2 screens of scrolling while its content reveals
     // in stages driven by scroll progress, then fades out into the Timeline.
     // Mobile and reduced-motion users get the normal scrolling version below.
+    // NOTE: default to SHOWING the pin (hide only once reduced motion is
+    // confirmed). The scroll target must be visible from the first render —
+    // starting it as display:none breaks useScroll's measurement and the
+    // pin/stages never engage.
     const pinRef = useRef<HTMLDivElement>(null)
     const reduceMotion = useReducedMotion()
-    const showPinned = reduceMotion === false
+    const hidePinned = reduceMotion === true
     const { scrollYProgress } = useScroll({ target: pinRef, offset: ["start start", "end end"] })
 
     // Stage 1 — badge + headline
@@ -92,7 +96,7 @@ export default function NewHero() {
     return (
         <>
             {/* Pinned desktop version — scroll-driven stages */}
-            <div ref={pinRef} className={`relative h-[300vh] ${showPinned ? "hidden lg:block" : "hidden"}`}>
+            <div ref={pinRef} className={`relative h-[300vh] ${hidePinned ? "hidden" : "hidden lg:block"}`}>
                 <div className="sticky top-0 h-screen overflow-hidden flex items-center justify-center px-6 md:px-12">
                     <motion.div
                         style={{ opacity: exitOpacity, y: exitY, scale: exitScale }}
@@ -213,7 +217,7 @@ export default function NewHero() {
 
             {/* Normal version — mobile, and desktop when reduced motion is on.
                 Same content, time-based entrance, no pin. */}
-            <section className={`relative min-h-screen w-full flex items-center justify-center py-32 px-6 md:px-12 overflow-hidden bg-transparent ${showPinned ? "lg:hidden" : ""}`}>
+            <section className={`relative min-h-screen w-full flex items-center justify-center py-32 px-6 md:px-12 overflow-hidden bg-transparent ${hidePinned ? "" : "lg:hidden"}`}>
 
                 <div className="max-w-[1400px] w-full grid grid-cols-1 lg:grid-cols-2 gap-16 lg:gap-8 items-center z-10">
 
