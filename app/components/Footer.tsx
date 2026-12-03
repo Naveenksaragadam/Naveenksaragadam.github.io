@@ -143,8 +143,8 @@ export default function Footer() {
 
                     {/* Brand Column */}
                     <div className="md:col-span-4 space-y-8">
-                        <Link href="/" className="inline-block">
-                            <span className="text-4xl font-black tracking-tighter text-zinc-900 dark:text-white">NS</span>
+                        <Link href="/" className="inline-block" aria-label="Home">
+                            <Image src="/logo.png" alt="Naveen Saragadam" width={40} height={40} className="object-contain invert dark:invert-0" />
                         </Link>
                         <p className="text-zinc-600 dark:text-zinc-500 max-w-xs leading-relaxed">
                             Senior AI Forward Deployed Engineer with 14+ years across AI, Generative AI, Agentic AI and data platform engineering.
@@ -175,9 +175,6 @@ export default function Footer() {
                             <h3 className="text-xs font-bold text-zinc-400 dark:text-white/40 uppercase tracking-[0.2em]">Specifics</h3>
                             <ul className="space-y-5">
                                 <li><Link href="/guestbook" className="text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition-colors duration-300" suppressHydrationWarning>Guest Book</Link></li>
-                                <li><Link href="#" className="text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition-colors duration-300" suppressHydrationWarning>Bucket List</Link></li>
-                                <li><Link href="#" className="text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition-colors duration-300" suppressHydrationWarning>Uses</Link></li>
-                                <li><Link href="#" className="text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition-colors duration-300" suppressHydrationWarning>Attribution</Link></li>
                             </ul>
                         </div>
 
@@ -186,10 +183,6 @@ export default function Footer() {
                             <h3 className="text-xs font-bold text-zinc-400 dark:text-white/40 uppercase tracking-[0.2em]">More</h3>
                             <ul className="space-y-5">
                                 <li><a href="mailto:naveens0519@gmail.com" className="text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition-colors duration-300" suppressHydrationWarning>Book a call</a></li>
-                                <li><a href="#" className="text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition-colors duration-300" suppressHydrationWarning>Links</a></li>
-                                <li><Link href="#" className="text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition-colors duration-300" suppressHydrationWarning>RSS</Link></li>
-                                <li><Link href="#" className="text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition-colors duration-300" suppressHydrationWarning>Privacy</Link></li>
-                                <li><Link href="#" className="text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition-colors duration-300" suppressHydrationWarning>Terms</Link></li>
                             </ul>
                         </div>
                     </div>
