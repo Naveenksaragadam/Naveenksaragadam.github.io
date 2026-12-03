@@ -2,7 +2,6 @@
 
 import { motion } from 'framer-motion'
 import { useState, useEffect } from 'react'
-import SectionBackground from './SectionBackground'
 
 const projects = [
     {
@@ -55,8 +54,6 @@ export default function Projects() {
 
     return (
         <section id="work" className="relative z-10 w-full py-32 px-4 md:px-12 transition-colors duration-500 overflow-hidden">
-
-            <SectionBackground />
 
             <div className="max-w-7xl mx-auto">
                 <motion.h2
