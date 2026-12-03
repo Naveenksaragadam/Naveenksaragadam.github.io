@@ -2,6 +2,7 @@
 
 import { motion } from 'framer-motion'
 import { useState, useEffect } from 'react'
+import { trackEvent } from '@/lib/analytics'
 
 const projects = [
     {
@@ -81,6 +82,7 @@ export default function Projects() {
                             href={project.link}
                             target="_blank"
                             rel="noopener noreferrer"
+                            onClick={() => trackEvent('project_visit', { project: project.title })}
                             key={index}
                             initial={{ opacity: 0, y: 30 }}
                             whileInView={{ opacity: 1, y: 0 }}

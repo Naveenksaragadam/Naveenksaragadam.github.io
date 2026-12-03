@@ -29,7 +29,7 @@ const menuItems: { category: string; items: MenuItem[] }[] = [
     {
         category: "Pages",
         items: [
-            { name: 'Home', href: '/#home', icon: Home, description: 'Go to homepage' },
+            { name: 'Home', href: '/#main-content', icon: Home, description: 'Go to homepage' },
             { name: 'Work', href: '/#work-section', icon: Briefcase, description: 'View my selected work' },
             { name: 'Journey', href: '/#journey-section', icon: Command, description: 'Career & Education' },
             { name: 'Contact', href: 'contact-modal', icon: Mail, description: 'Get in touch' },
@@ -107,6 +107,8 @@ export default function GlobalMenu() {
                 onClick={() => setIsOpen(true)}
                 className="fixed top-8 right-8 z-50 w-[51.4px] h-[51.4px] md:w-[68.5px] md:h-[68.5px] flex items-center justify-center group"
                 aria-label="Open Menu"
+                aria-expanded={isOpen}
+                aria-haspopup="dialog"
             >
                 <div className="relative w-10 h-10 md:w-14 md:h-14 bg-white/80 dark:bg-white/10 backdrop-blur-md rounded-full flex items-center justify-center border border-zinc-200 dark:border-white/20 group-hover:bg-zinc-100 dark:group-hover:bg-white/20 transition-all duration-300 shadow-lg">
                     <Command className="w-5 h-5 md:w-6 md:h-6 text-zinc-900 dark:text-white" />
@@ -133,6 +135,9 @@ export default function GlobalMenu() {
                             exit={{ opacity: 0, scale: 0.95, y: -20 }}
                             transition={{ duration: 0.2 }}
                             className="relative w-full max-w-2xl bg-white dark:bg-[#0a0a0a] border border-zinc-200 dark:border-white/10 rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[70vh] transition-colors duration-300"
+                            role="dialog"
+                            aria-modal="true"
+                            aria-label="Site menu"
                         >
                             {/* Header / Search */}
                             <div className="flex items-center px-4 py-4 border-b border-zinc-200 dark:border-white/10 shrink-0">

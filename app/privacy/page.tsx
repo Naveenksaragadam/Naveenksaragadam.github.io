@@ -19,12 +19,14 @@ const sections: { heading: string; body: string[] }[] = [
         heading: "Analytics",
         body: [
             "This site uses Vercel Analytics, which counts page views in aggregate. It does not use cookies, does not track you across sites, and does not collect personal data.",
+            "It also counts a few anonymous actions in aggregate — resume downloads, project visits, and contact or booking opens — so I can see which parts of the site are useful. These events carry no name, email, or identifier.",
         ],
     },
     {
         heading: "On your device only",
         body: [
             "Your theme choice (dark or light) is saved in your browser's local storage, on your device. It never leaves your device.",
+            "If the GitHub contribution graph fails to load, the site may reuse its last good copy from your browser for up to a day, so the page still shows something instead of an error. That copy also stays on your device.",
         ],
     },
     {
@@ -49,7 +51,7 @@ const sections: { heading: string; body: string[] }[] = [
 
 export default function PrivacyPage() {
     return (
-        <main className="min-h-screen">
+        <main id="main-content" className="min-h-screen">
             <div className="max-w-3xl mx-auto px-6 pt-40 pb-32">
                 <p className="text-xs font-mono text-zinc-500 uppercase tracking-widest mb-4">Privacy Policy</p>
                 <h1 className="text-4xl md:text-6xl font-serif font-bold text-zinc-900 dark:text-white tracking-tight mb-6">

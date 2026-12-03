@@ -1,6 +1,6 @@
 'use client'
 
-import React from 'react'
+import React, { useEffect, useRef } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Mail, Calendar, MessageSquare, Github, Linkedin, X } from 'lucide-react'
 import Link from 'next/link'
@@ -11,6 +11,46 @@ interface ContactModalProps {
 }
 
 export default function ContactModal({ isOpen, onClose }: ContactModalProps) {
+    const dialogRef = useRef<HTMLDivElement>(null)
+    const closeButtonRef = useRef<HTMLButtonElement>(null)
+    const previouslyFocusedRef = useRef<Element | null>(null)
+
+    // Accessible dialog behaviour: Escape closes, focus moves into the
+    // dialog on open and back to the opener on close, Tab stays inside.
+    useEffect(() => {
+        if (!isOpen) return
+        previouslyFocusedRef.current = document.activeElement
+        closeButtonRef.current?.focus()
+
+        const onKeyDown = (e: KeyboardEvent) => {
+            if (e.key === 'Escape') {
+                e.preventDefault()
+                onClose()
+                return
+            }
+            if (e.key !== 'Tab' || !dialogRef.current) return
+            const focusable = dialogRef.current.querySelectorAll<HTMLElement>(
+                'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])'
+            )
+            if (focusable.length === 0) return
+            const first = focusable[0]
+            const last = focusable[focusable.length - 1]
+            if (e.shiftKey && document.activeElement === first) {
+                e.preventDefault()
+                last.focus()
+            } else if (!e.shiftKey && document.activeElement === last) {
+                e.preventDefault()
+                first.focus()
+            }
+        }
+
+        document.addEventListener('keydown', onKeyDown)
+        return () => {
+            document.removeEventListener('keydown', onKeyDown)
+            const prev = previouslyFocusedRef.current as HTMLElement | null
+            prev?.focus?.()
+        }
+    }, [isOpen, onClose])
     return (
         <AnimatePresence>
             {isOpen && (
@@ -40,15 +80,21 @@ export default function ContactModal({ isOpen, onClose }: ContactModalProps) {
                             exit={{ opacity: 0, y: "100%" }}
                             transition={{ type: "spring", damping: 25, stiffness: 200 }}
                             className="relative w-full max-w-lg bg-white/90 dark:bg-zinc-900/90 border border-zinc-200 dark:border-white/10 rounded-t-[40px] rounded-b-[24px] overflow-hidden pointer-events-auto backdrop-blur-3xl shadow-[0_-20px_50px_-12px_rgba(0,0,0,0.1)] dark:shadow-[0_-20px_50px_-12px_rgba(0,0,0,0.5)] mb-4 touch-none"
+                            role="dialog"
+                            aria-modal="true"
+                            aria-labelledby="contact-modal-title"
+                            ref={dialogRef}
                         >
                             {/* Drag Handle (Visual) */}
                             <div className="absolute top-4 left-1/2 -translate-x-1/2 w-12 h-1.5 bg-zinc-300 dark:bg-white/20 rounded-full" />
 
                             {/* Header */}
                             <div className="p-8 pb-4 pt-10 flex items-center justify-between">
-                                <h2 className="text-3xl font-serif italic text-zinc-900 dark:text-white/90">Get in touch</h2>
+                                <h2 id="contact-modal-title" className="text-3xl font-serif italic text-zinc-900 dark:text-white/90">Get in touch</h2>
                                 <button
+                                    ref={closeButtonRef}
                                     onClick={onClose}
+                                    aria-label="Close contact dialog"
                                     className="p-2 rounded-full hover:bg-zinc-100 dark:hover:bg-white/5 transition-colors text-zinc-400 dark:text-white/40 hover:text-zinc-900 dark:hover:text-white"
                                 >
                                     <X size={20} />

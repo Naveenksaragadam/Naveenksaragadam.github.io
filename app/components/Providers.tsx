@@ -163,9 +163,36 @@ export function Providers({ children }: { children: React.ReactNode }) {
             setGhLoading(true)
             setGhError(false)
 
+            // A hung GitHub call used to leave the graph spinning; 10s is
+            // plenty for a cached API route.
+            const fetchWithTimeout = async (url: string, ms = 10000) => {
+                const controller = new AbortController()
+                const timer = setTimeout(() => controller.abort(), ms)
+                try {
+                    return await fetch(url, { signal: controller.signal })
+                } finally {
+                    clearTimeout(timer)
+                }
+            }
+
+            // Last-good copy, so a GitHub outage shows yesterday's graph
+            // instead of an error or a fake all-zero year. 24h max age.
+            const CACHE_KEY = 'gh-contrib-cache-v1'
+            const readCache = () => {
+                try {
+                    const raw = localStorage.getItem(CACHE_KEY)
+                    if (!raw) return null
+                    const parsed = JSON.parse(raw)
+                    if (Date.now() - parsed.ts > 24 * 60 * 60 * 1000) return null
+                    return parsed as { weeks: ContributionDay[][]; stats: GitHubStats }
+                } catch {
+                    return null
+                }
+            }
+
             try {
                 // 1. Fetch User Profile via API route
-                const userResponse = await fetch('/api/github?action=user')
+                const userResponse = await fetchWithTimeout('/api/github?action=user')
                 let startYear = 2018;
                 let publicRepos = 0;
 
@@ -177,14 +204,30 @@ export function Providers({ children }: { children: React.ReactNode }) {
                     }
                 }
 
-                // 2. Fetch all contributions in one request (last 365 days)
+                // 2. Fetch all contributions in one request (last 365 days).
+                // One retry: a single failed fetch used to silently render a
+                // whole year of zeros, which looks like no activity at all.
                 const today = new Date();
                 const oneYearAgo = new Date(today);
                 oneYearAgo.setDate(oneYearAgo.getDate() - 365);
                 const from = oneYearAgo.toISOString().split('T')[0];
                 const to = today.toISOString().split('T')[0];
 
-                const contribResponse = await fetch(`/api/github?action=contributions&from=${from}&to=${to}`)
+                let contribResponse: Response | null = null
+                for (let attempt = 0; attempt < 2; attempt++) {
+                    try {
+                        const res = await fetchWithTimeout(`/api/github?action=contributions&from=${from}&to=${to}`)
+                        if (res.ok) {
+                            contribResponse = res
+                            break
+                        }
+                    } catch {
+                        // Retry once, then fall through to the error path.
+                    }
+                }
+                if (!contribResponse?.ok) {
+                    throw new Error('GitHub contributions fetch failed')
+                }
 
                 let allDays: any[] = [];
                 let lifetimeTotal: number | null = null;
@@ -279,9 +322,32 @@ export function Providers({ children }: { children: React.ReactNode }) {
                     longestStreak
                 });
 
+                // Save the good copy for the next outage.
+                try {
+                    localStorage.setItem(CACHE_KEY, JSON.stringify({
+                        weeks,
+                        stats: {
+                            publicRepos,
+                            totalContributions: lifetimeTotal,
+                            lastYearContributions: lastYearTotal,
+                            currentStreak,
+                            longestStreak,
+                        },
+                        ts: Date.now(),
+                    }))
+                } catch {
+                    // Storage full or blocked — the live data already rendered.
+                }
+
             } catch (err) {
                 console.error('Error fetching GitHub data:', err)
-                setGhError(true)
+                const cached = readCache()
+                if (cached) {
+                    setContributions(cached.weeks)
+                    setStats(cached.stats)
+                } else {
+                    setGhError(true)
+                }
             } finally {
                 setGhLoading(false)
             }

@@ -42,7 +42,7 @@ const sections: { heading: string; body: string[] }[] = [
 
 export default function CookiesPage() {
     return (
-        <main className="min-h-screen">
+        <main id="main-content" className="min-h-screen">
             <div className="max-w-3xl mx-auto px-6 pt-40 pb-32">
                 <p className="text-xs font-mono text-zinc-500 uppercase tracking-widest mb-4">Cookie Policy</p>
                 <h1 className="text-4xl md:text-6xl font-serif font-bold text-zinc-900 dark:text-white tracking-tight mb-6">

@@ -5,12 +5,18 @@ import { motion } from 'framer-motion'
 import { Mail, Github, Linkedin, Calendar, MessageSquare, ArrowLeft } from 'lucide-react'
 import Link from 'next/link'
 import InterviewScheduler from '../components/InterviewScheduler'
+import { trackEvent } from '@/lib/analytics'
 
 export default function BookPage() {
     const [activeTab, setActiveTab] = useState<'book' | 'message'>('book')
 
+    const switchTab = (tab: 'book' | 'message') => {
+        setActiveTab(tab)
+        trackEvent(tab === 'book' ? 'booking_open' : 'message_view')
+    }
+
     return (
-        <main className="min-h-screen bg-[#0a0a0a] selection:bg-white/20">
+        <main id="main-content" className="min-h-screen bg-[#0a0a0a] selection:bg-white/20">
 
             <div className="relative pt-32 pb-24 px-6">
                 <div className="max-w-6xl mx-auto">
@@ -38,7 +44,7 @@ export default function BookPage() {
                     >
                         <div className="inline-flex p-1 bg-zinc-900/50 border border-white/5 rounded-lg backdrop-blur-sm">
                             <button
-                                onClick={() => setActiveTab('book')}
+                                onClick={() => switchTab('book')}
                                 className={`px-6 py-2 rounded-md text-sm font-medium transition-all duration-300 flex items-center gap-2 ${activeTab === 'book'
                                     ? 'bg-zinc-800 text-white shadow-sm ring-1 ring-white/5'
                                     : 'text-zinc-500 hover:text-zinc-300'
@@ -48,7 +54,7 @@ export default function BookPage() {
                                 Book a Call
                             </button>
                             <button
-                                onClick={() => setActiveTab('message')}
+                                onClick={() => switchTab('message')}
                                 className={`px-6 py-2 rounded-md text-sm font-medium transition-all duration-300 flex items-center gap-2 ${activeTab === 'message'
                                     ? 'bg-zinc-800 text-white shadow-sm ring-1 ring-white/5'
                                     : 'text-zinc-500 hover:text-zinc-300'
