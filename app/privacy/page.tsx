@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 
 export const metadata: Metadata = {
     title: "Privacy Policy | Naveen Saragadam",
@@ -70,6 +71,14 @@ export default function PrivacyPage() {
                         </div>
                     </section>
                 ))}
+
+                <p className="text-zinc-600 dark:text-zinc-400 leading-relaxed mb-8">
+                    The full cookie detail — including the cookies Calendly sets when you book — is on the{" "}
+                    <Link href="/cookies" className="text-zinc-900 dark:text-white underline underline-offset-4 decoration-zinc-300 dark:decoration-white/30 hover:text-blue-600 dark:hover:text-blue-400 transition-colors">
+                        Cookie Policy
+                    </Link>{" "}
+                    page.
+                </p>
 
                 <p className="text-sm text-zinc-500 dark:text-zinc-600">Last updated: December 3, 2026</p>
             </div>

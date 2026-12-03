@@ -18,6 +18,19 @@ const jetbrains = JetBrains_Mono({ subsets: ["latin"], variable: "--font-jetbrai
 export const metadata: Metadata = {
   title: "Naveen Saragadam | Senior AI Forward Deployed Engineer",
   description: "Senior AI Forward Deployed Engineer with 14+ years across AI, Generative AI, Agentic AI and data platform engineering. Palantir (Phoenix, AZ), JPMC, GEICO, AT&T, NTT Data. Python, LangChain, LangGraph, RAG, MCP, PySpark, Databricks.",
+  openGraph: {
+    title: "Naveen Saragadam | Senior AI Forward Deployed Engineer",
+    description: "Senior AI Forward Deployed Engineer with 14+ years across AI, Generative AI, Agentic AI and data platform engineering. Palantir (Phoenix, AZ), JPMC, GEICO, AT&T, NTT Data.",
+    url: "https://naveen-s.vercel.app",
+    siteName: "Naveen Saragadam",
+    locale: "en_US",
+    type: "website",
+  },
+  twitter: {
+    card: "summary",
+    title: "Naveen Saragadam | Senior AI Forward Deployed Engineer",
+    description: "Senior AI Forward Deployed Engineer with 14+ years across AI, Generative AI, Agentic AI and data platform engineering.",
+  },
 };
 
 export default function RootLayout({
