@@ -11,7 +11,9 @@ export const runtime = "nodejs"
 // to opening the visitor's email app with a pre-filled mailto instead.
 export async function POST(req: Request) {
     const user = process.env.GMAIL_USER
-    const pass = process.env.GMAIL_APP_PASSWORD
+    // Google shows App Passwords in four groups of 4 letters with spaces;
+    // Gmail expects them without spaces, so strip any whitespace.
+    const pass = process.env.GMAIL_APP_PASSWORD?.replace(/\s+/g, "")
     if (!user || !pass) {
         return NextResponse.json(
             { ok: false, error: "Email sending is not configured." },
