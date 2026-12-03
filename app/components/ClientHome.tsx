@@ -68,7 +68,7 @@ export default function ClientHome() {
                 <div id="journey-section">
                     <NewHero />
                     <SectionSeparator />
-                    <PinnedSection><Timeline /></PinnedSection>
+                    <Timeline />
                     <SectionSeparator />
                     <PinnedSection hold="short"><Education /></PinnedSection>
                     <SectionSeparator />

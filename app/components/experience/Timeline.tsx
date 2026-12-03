@@ -3,6 +3,7 @@
 import { motion, useScroll, useTransform } from 'framer-motion'
 import { useRef } from 'react'
 import Image from 'next/image'
+import PinnedSection from "../PinnedSection"
 
 const experiences = [
     {
@@ -202,8 +203,8 @@ export default function Timeline({ featuredOnly = false }: { featuredOnly?: bool
 
                 <div className={`relative z-10 ${featuredOnly ? "space-y-28" : "space-y-40"}`}>
                     {shown.map((exp, i) => (
+                        <PinnedSection key={i} hold="short">
                         <motion.div
-                            key={i}
                             initial={{ opacity: 0, y: 40 }}
                             whileInView={{ opacity: 1, y: 0 }}
                             viewport={{ once: true, margin: "-10%" }}
@@ -278,6 +279,7 @@ export default function Timeline({ featuredOnly = false }: { featuredOnly?: bool
                                 </motion.div>
                             </div>
                         </motion.div>
+                        </PinnedSection>
                     ))}
                 </div>
             </div>
