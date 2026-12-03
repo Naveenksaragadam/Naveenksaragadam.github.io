@@ -13,7 +13,7 @@ export default function Footer() {
     const { setIsContactModalOpen } = useModal()
 
     return (
-        <footer className="relative z-10 w-full bg-zinc-50 dark:bg-[#050505] overflow-hidden transition-colors duration-300">
+        <footer className="relative z-10 w-full bg-transparent overflow-hidden transition-colors duration-300">
             {/* Luminous Separator (Custom Line) */}
             <div className="absolute top-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-zinc-200 dark:via-white/20 to-transparent" />
             <div className="absolute top-0 left-0 w-full h-[1.5px] bg-gradient-to-r from-transparent via-zinc-300/30 dark:via-white/10 to-transparent blur-[1px]" />
