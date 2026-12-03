@@ -11,6 +11,7 @@ import Noise from "./Noise";
 import Preloader from "./Preloader";
 import { useLoading } from "./Providers";
 import SectionSeparator from "./SectionSeparator";
+import PinnedSection from "./PinnedSection";
 
 // Journey Components
 import NewHero from "./experience/NewHero";
@@ -35,7 +36,7 @@ export default function ClientHome() {
     const introPointerEvents = useTransform(scrollY, [vh * 4, vh * 4.8], ["auto", "none"])
 
     return (
-        <main id="home" className="relative w-full bg-transparent">
+        <main id="main-content" className="relative w-full bg-transparent">
             <AnimatePresence mode="wait">
                 {isLoading && (
                     <Preloader key="preloader" onComplete={() => setIsLoading(false)} />
@@ -67,24 +68,24 @@ export default function ClientHome() {
                 <div id="journey-section">
                     <NewHero />
                     <SectionSeparator />
-                    <Timeline />
+                    <PinnedSection><Timeline /></PinnedSection>
                     <SectionSeparator />
-                    <Education />
+                    <PinnedSection><Education /></PinnedSection>
                     <SectionSeparator />
-                    <ContributionGraph />
+                    <PinnedSection><ContributionGraph /></PinnedSection>
                 </div>
 
                 <SectionSeparator />
 
                 {/* Work Section - Moved to Third Place */}
                 <div id="work-section">
-                    <Projects />
+                    <PinnedSection><Projects /></PinnedSection>
                 </div>
 
                 <SectionSeparator />
 
                 {/* Summary Section */}
-                <BentoGrid />
+                <PinnedSection><BentoGrid /></PinnedSection>
             </motion.div>
         </main>
     );
