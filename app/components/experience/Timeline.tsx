@@ -201,9 +201,9 @@ export default function Timeline({ featuredOnly = false }: { featuredOnly?: bool
                     </div>
                 </div>
 
-                <div className="relative z-10 space-y-16">
+                <div className="relative z-10 space-y-8">
                     {shown.map((exp, i) => (
-                        <PinnedSection key={i} hold="minimal">
+                        <PinnedSection key={i} compact>
                         <motion.div
                             initial={{ opacity: 0, y: 40 }}
                             whileInView={{ opacity: 1, y: 0 }}
