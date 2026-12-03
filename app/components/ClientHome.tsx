@@ -70,7 +70,7 @@ export default function ClientHome() {
                     <SectionSeparator />
                     <PinnedSection><Timeline /></PinnedSection>
                     <SectionSeparator />
-                    <PinnedSection><Education /></PinnedSection>
+                    <PinnedSection hold="short"><Education /></PinnedSection>
                     <SectionSeparator />
                     <PinnedSection><ContributionGraph /></PinnedSection>
                 </div>
