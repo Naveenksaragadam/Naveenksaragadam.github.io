@@ -58,3 +58,11 @@
   scheduler now fails gracefully instead of spinning.
 - Per-page canonicals for client pages (/work, /journey, /book) — they export
   no metadata; home + privacy carry canonicals.
+
+## Merged from main (Dec 3, review branch, cca7e94)
+- Compact role pin (90vh outer, 32px gap), minimal holds (110vh), modal
+  message composer + direct-send via POST /api/contact (Gmail SMTP, falls
+  back to mailto when GMAIL_APP_PASSWORD is unset in Vercel), strip-spaces
+  fix. New dep: nodemailer (+ types).
+- One merge conflict (ContactModal.tsx) — resolved keeping both sides: dialog
+  semantics (Escape, focus trap incl. the composer's fields) + the composer.
