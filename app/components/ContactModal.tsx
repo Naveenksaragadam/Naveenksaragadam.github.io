@@ -1,8 +1,8 @@
 'use client'
 
-import React from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Mail, Calendar, MessageSquare, Github, Linkedin, X } from 'lucide-react'
+import { Mail, Calendar, MessageSquare, Github, Linkedin, X, Check, Send } from 'lucide-react'
 import Link from 'next/link'
 
 interface ContactModalProps {
@@ -11,6 +11,87 @@ interface ContactModalProps {
 }
 
 export default function ContactModal({ isOpen, onClose }: ContactModalProps) {
+    const dialogRef = useRef<HTMLDivElement>(null)
+    const closeButtonRef = useRef<HTMLButtonElement>(null)
+    const previouslyFocusedRef = useRef<Element | null>(null)
+    const messageInputRef = useRef<HTMLTextAreaElement>(null)
+
+    // Message composer state. The site has no email-sending backend, so Send
+    // opens the visitor's own email app with the message pre-filled to
+    // naveens0519@gmail.com (mailto), then shows a follow-up confirmation.
+    const [composerOpen, setComposerOpen] = useState(false)
+    const [sent, setSent] = useState(false)
+    const [message, setMessage] = useState("")
+    const [name, setName] = useState("")
+    const [email, setEmail] = useState("")
+
+    // Fresh composer every time the modal opens.
+    useEffect(() => {
+        if (!isOpen) {
+            setComposerOpen(false)
+            setSent(false)
+            setMessage("")
+            setName("")
+            setEmail("")
+        }
+    }, [isOpen])
+
+    // Focus the message field when the composer opens.
+    useEffect(() => {
+        if (composerOpen && !sent) {
+            messageInputRef.current?.focus()
+        }
+    }, [composerOpen, sent])
+
+    // Accessible dialog behaviour: Escape closes, focus moves into the
+    // dialog on open and back to the opener on close, Tab stays inside.
+    useEffect(() => {
+        if (!isOpen) return
+        previouslyFocusedRef.current = document.activeElement
+        closeButtonRef.current?.focus()
+
+        const onKeyDown = (e: KeyboardEvent) => {
+            if (e.key === 'Escape') {
+                e.preventDefault()
+                onClose()
+                return
+            }
+            if (e.key !== 'Tab' || !dialogRef.current) return
+            const focusable = dialogRef.current.querySelectorAll<HTMLElement>(
+                'a[href], button:not([disabled]), input, textarea, select, [tabindex]:not([tabindex="-1"])'
+            )
+            if (focusable.length === 0) return
+            const first = focusable[0]
+            const last = focusable[focusable.length - 1]
+            if (e.shiftKey && document.activeElement === first) {
+                e.preventDefault()
+                last.focus()
+            } else if (!e.shiftKey && document.activeElement === last) {
+                e.preventDefault()
+                first.focus()
+            }
+        }
+
+        document.addEventListener('keydown', onKeyDown)
+        return () => {
+            document.removeEventListener('keydown', onKeyDown)
+            const prev = previouslyFocusedRef.current as HTMLElement | null
+            prev?.focus?.()
+        }
+    }, [isOpen, onClose])
+
+    const handleSend = () => {
+        const trimmed = message.trim()
+        if (!trimmed) return
+        const subject = `Portfolio message${name.trim() ? ` from ${name.trim()}` : ""}`
+        const lines = [trimmed]
+        if (name.trim()) lines.push(`— ${name.trim()}`)
+        if (email.trim()) lines.push(email.trim())
+        const href = `mailto:naveens0519@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(lines.join("\n"))}`
+        window.location.href = href
+        setSent(true)
+    }
+
     return (
         <AnimatePresence>
             {isOpen && (
@@ -27,7 +108,7 @@ export default function ContactModal({ isOpen, onClose }: ContactModalProps) {
                     {/* Modal Container */}
                     <div className="fixed inset-0 z-[101] flex items-end justify-center p-4 pointer-events-none">
                         <motion.div
-                            drag="y"
+                            drag={composerOpen ? false : "y"}
                             dragConstraints={{ top: 0 }}
                             dragElastic={0.2}
                             onDragEnd={(_, info) => {
@@ -40,15 +121,21 @@ export default function ContactModal({ isOpen, onClose }: ContactModalProps) {
                             exit={{ opacity: 0, y: "100%" }}
                             transition={{ type: "spring", damping: 25, stiffness: 200 }}
                             className="relative w-full max-w-lg bg-white/90 dark:bg-zinc-900/90 border border-zinc-200 dark:border-white/10 rounded-t-[40px] rounded-b-[24px] overflow-hidden pointer-events-auto backdrop-blur-3xl shadow-[0_-20px_50px_-12px_rgba(0,0,0,0.1)] dark:shadow-[0_-20px_50px_-12px_rgba(0,0,0,0.5)] mb-4 touch-none"
+                            role="dialog"
+                            aria-modal="true"
+                            aria-labelledby="contact-modal-title"
+                            ref={dialogRef}
                         >
                             {/* Drag Handle (Visual) */}
                             <div className="absolute top-4 left-1/2 -translate-x-1/2 w-12 h-1.5 bg-zinc-300 dark:bg-white/20 rounded-full" />
 
                             {/* Header */}
                             <div className="p-8 pb-4 pt-10 flex items-center justify-between">
-                                <h2 className="text-3xl font-serif italic text-zinc-900 dark:text-white/90">Get in touch</h2>
+                                <h2 id="contact-modal-title" className="text-3xl font-serif italic text-zinc-900 dark:text-white/90">Get in touch</h2>
                                 <button
+                                    ref={closeButtonRef}
                                     onClick={onClose}
+                                    aria-label="Close contact dialog"
                                     className="p-2 rounded-full hover:bg-zinc-100 dark:hover:bg-white/5 transition-colors text-zinc-400 dark:text-white/40 hover:text-zinc-900 dark:hover:text-white"
                                 >
                                     <X size={20} />
@@ -56,7 +143,7 @@ export default function ContactModal({ isOpen, onClose }: ContactModalProps) {
                             </div>
 
                             {/* Main Content */}
-                            <div className="p-8 pt-2 space-y-6">
+                            <div className="p-8 pt-2 space-y-6 max-h-[calc(100vh-220px)] overflow-y-auto">
                                 {/* Top Row Cards */}
                                 <div className="grid grid-cols-2 gap-4">
                                     {/* Book a Call */}
@@ -85,18 +172,110 @@ export default function ContactModal({ isOpen, onClose }: ContactModalProps) {
                                     </Link>
                                 </div>
 
-                                {/* Message Bar */}
-                                <div className="group relative flex items-center justify-between p-5 bg-zinc-50 dark:bg-white/5 border border-zinc-200 dark:border-white/10 rounded-2xl hover:bg-zinc-100 dark:hover:bg-white/[0.08] transition-all cursor-pointer">
-                                    <div className="flex items-center gap-4">
-                                        <div className="w-8 h-8 rounded-lg bg-blue-500/10 flex items-center justify-center">
-                                            <MessageSquare size={16} className="text-blue-500 dark:text-blue-400" />
-                                        </div>
-                                        <span className="text-zinc-600 dark:text-white/70 font-medium">Or write me a message here</span>
+                                {/* Message Bar + composer */}
+                                {!sent ? (
+                                    <div>
+                                        <button
+                                            type="button"
+                                            onClick={() => setComposerOpen((v) => !v)}
+                                            aria-expanded={composerOpen}
+                                            aria-controls="message-composer"
+                                            className="group relative w-full flex items-center justify-between p-5 bg-zinc-50 dark:bg-white/5 border border-zinc-200 dark:border-white/10 rounded-2xl hover:bg-zinc-100 dark:hover:bg-white/[0.08] transition-all cursor-pointer text-left"
+                                        >
+                                            <span className="flex items-center gap-4">
+                                                <span className="w-8 h-8 rounded-lg bg-blue-500/10 flex items-center justify-center">
+                                                    <MessageSquare size={16} className="text-blue-500 dark:text-blue-400" />
+                                                </span>
+                                                <span className="text-zinc-600 dark:text-white/70 font-medium">Or write me a message here</span>
+                                            </span>
+                                            <span className="text-zinc-400 dark:text-white/30 text-xs">{composerOpen ? "Tap to close" : "Tap to open"}</span>
+                                            <span className="absolute inset-0 rounded-2xl border-zinc-300 dark:border-white/5 border-dashed border pointer-events-none" />
+                                        </button>
+
+                                        <AnimatePresence initial={false}>
+                                            {composerOpen && (
+                                                <motion.div
+                                                    id="message-composer"
+                                                    initial={{ height: 0, opacity: 0 }}
+                                                    animate={{ height: "auto", opacity: 1 }}
+                                                    exit={{ height: 0, opacity: 0 }}
+                                                    transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+                                                    className="overflow-hidden"
+                                                >
+                                                    <div className="pt-4 space-y-3">
+                                                        <textarea
+                                                            ref={messageInputRef}
+                                                            value={message}
+                                                            onChange={(e) => setMessage(e.target.value)}
+                                                            rows={4}
+                                                            placeholder="Hi Naveen, I came across your work and…"
+                                                            aria-label="Your message"
+                                                            className="w-full resize-none rounded-2xl border border-zinc-200 dark:border-white/10 bg-white dark:bg-white/5 px-4 py-3 text-zinc-900 dark:text-white placeholder:text-zinc-400 dark:placeholder:text-white/30 text-[15px] leading-relaxed outline-none focus:border-blue-500/60 focus:ring-2 focus:ring-blue-500/20"
+                                                        />
+                                                        <div className="grid grid-cols-2 gap-3">
+                                                            <input
+                                                                type="text"
+                                                                value={name}
+                                                                onChange={(e) => setName(e.target.value)}
+                                                                placeholder="Your name"
+                                                                aria-label="Your name"
+                                                                className="w-full rounded-xl border border-zinc-200 dark:border-white/10 bg-white dark:bg-white/5 px-4 py-2.5 text-zinc-900 dark:text-white placeholder:text-zinc-400 dark:placeholder:text-white/30 text-sm outline-none focus:border-blue-500/60 focus:ring-2 focus:ring-blue-500/20"
+                                                            />
+                                                            <input
+                                                                type="email"
+                                                                value={email}
+                                                                onChange={(e) => setEmail(e.target.value)}
+                                                                placeholder="Your email"
+                                                                aria-label="Your email (so I can reply)"
+                                                                className="w-full rounded-xl border border-zinc-200 dark:border-white/10 bg-white dark:bg-white/5 px-4 py-2.5 text-zinc-900 dark:text-white placeholder:text-zinc-400 dark:placeholder:text-white/30 text-sm outline-none focus:border-blue-500/60 focus:ring-2 focus:ring-blue-500/20"
+                                                            />
+                                                        </div>
+                                                        <button
+                                                            type="button"
+                                                            onClick={handleSend}
+                                                            disabled={!message.trim()}
+                                                            className="w-full inline-flex items-center justify-center gap-2 rounded-2xl bg-zinc-900 dark:bg-white px-5 py-3 text-sm font-medium text-white dark:text-zinc-900 transition-opacity disabled:opacity-40 disabled:cursor-not-allowed hover:opacity-90"
+                                                        >
+                                                            <Send size={16} />
+                                                            Send message
+                                                        </button>
+                                                        <p className="text-center text-xs text-zinc-400 dark:text-white/30">Opens your email app with the message ready to send.</p>
+                                                    </div>
+                                                </motion.div>
+                                            )}
+                                        </AnimatePresence>
                                     </div>
-                                    <span className="text-zinc-400 dark:text-white/30 text-xs">Tap to open</span>
-                                    {/* Progress background effect */}
-                                    <div className="absolute inset-0 rounded-2xl border-zinc-300 dark:border-white/5 border-dashed border pointer-events-none" />
-                                </div>
+                                ) : (
+                                    /* Follow-up confirmation after Send */
+                                    <div className="rounded-2xl border border-zinc-200 dark:border-white/10 bg-zinc-50 dark:bg-white/5 p-6 text-center space-y-3">
+                                        <div className="mx-auto w-11 h-11 rounded-full bg-green-500/10 flex items-center justify-center">
+                                            <Check size={20} className="text-green-600 dark:text-green-400" />
+                                        </div>
+                                        <h3 className="text-zinc-900 dark:text-white font-medium">Message ready to send</h3>
+                                        <p className="text-sm text-zinc-500 dark:text-white/50 leading-relaxed">
+                                            Your email app should have opened with the message addressed to me. I&apos;ll get back to you soon.
+                                        </p>
+                                        <p className="text-xs text-zinc-400 dark:text-white/30">
+                                            If nothing opened, email me directly at naveens0519@gmail.com.
+                                        </p>
+                                        <div className="flex gap-3 pt-1">
+                                            <button
+                                                type="button"
+                                                onClick={() => { setSent(false); setMessage(""); setName(""); setEmail(""); setComposerOpen(true) }}
+                                                className="flex-1 rounded-xl border border-zinc-200 dark:border-white/10 px-4 py-2.5 text-sm text-zinc-600 dark:text-white/70 hover:bg-zinc-100 dark:hover:bg-white/5 transition-colors"
+                                            >
+                                                Write another
+                                            </button>
+                                            <button
+                                                type="button"
+                                                onClick={onClose}
+                                                className="flex-1 rounded-xl bg-zinc-900 dark:bg-white px-4 py-2.5 text-sm font-medium text-white dark:text-zinc-900 hover:opacity-90 transition-opacity"
+                                            >
+                                                Done
+                                            </button>
+                                        </div>
+                                    </div>
+                                )}
 
                                 {/* Socials Footer */}
                                 <div className="pt-4 text-center">
