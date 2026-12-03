@@ -8,11 +8,11 @@ import { ReactNode } from 'react'
 // (e.g. Timeline) hold less, because there's too much content to fit one
 // screen. Mobile scrolls normally (no pin). Revert by removing the wrapper
 // from ClientHome.
-// hold: 'tight' = a brief hold (125vh outer), 'short' = ~half a screen of hold
-// (150vh outer), 'normal' = ~1 screen (200vh), 'long' = ~2 screens (300vh).
-// Default 'normal'.
-export default function PinnedSection({ children, hold = 'normal' }: { children: ReactNode, hold?: 'tight' | 'short' | 'normal' | 'long' }) {
-    const outerMinH = hold === 'tight' ? 'lg:min-h-[125vh]' : hold === 'short' ? 'lg:min-h-[150vh]' : hold === 'long' ? 'lg:min-h-[300vh]' : 'lg:min-h-[200vh]'
+// hold: 'minimal' = a brief beat (110vh outer), 'tight' = a short hold (125vh),
+// 'short' = ~half a screen of hold (150vh outer), 'normal' = ~1 screen (200vh),
+// 'long' = ~2 screens (300vh). Default 'normal'.
+export default function PinnedSection({ children, hold = 'normal' }: { children: ReactNode, hold?: 'minimal' | 'tight' | 'short' | 'normal' | 'long' }) {
+    const outerMinH = hold === 'minimal' ? 'lg:min-h-[110vh]' : hold === 'tight' ? 'lg:min-h-[125vh]' : hold === 'short' ? 'lg:min-h-[150vh]' : hold === 'long' ? 'lg:min-h-[300vh]' : 'lg:min-h-[200vh]'
     return (
         <div className={`relative ${outerMinH}`}>
             <div className="lg:sticky lg:top-0 lg:min-h-screen lg:flex lg:flex-col lg:justify-center">
