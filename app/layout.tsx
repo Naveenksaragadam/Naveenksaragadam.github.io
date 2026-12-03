@@ -28,10 +28,6 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <body className={`${inter.variable} ${playfair.variable} ${jetbrains.variable} font-sans antialiased`} suppressHydrationWarning>
-        {/* Scroll sentinel for the living logo: the Logo observes this
-            1px mark at the top of the page and shrinks once it has
-            moved 80px past the top edge (rootMargin +80px). */}
-        <div aria-hidden="true" id="top-sentinel" className="pointer-events-none absolute left-0 top-0 h-px w-px" />
         <Providers>
           <SmoothScroll>
             <GlobalBackground />

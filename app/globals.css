@@ -126,13 +126,6 @@ body {
   50% { opacity: 0.5; transform: scale(1.04); }
 }
 
-/* (Living logo rules removed 2026-12-02: the plain-CSS version —
-   .logo-mark invert, .logo-shrink scale, .logo-glow hover — went
-   invisible in the user's Brave after the living-mark change,
-   while the original rendered fine. The logo now does everything
-   through framer-motion inline styles in Logo.tsx; nothing here
-   is needed.) */
-
 @media (prefers-reduced-motion: reduce) {
   .neon-sign .neon-halo,
   .neon-sign .neon-halo-wide { animation: none; }
