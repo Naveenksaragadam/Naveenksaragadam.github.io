@@ -10,11 +10,15 @@ interface ContactModalProps {
     onClose: () => void
 }
 
+// Email Me opens Gmail in the browser with Naveen's address in To.
+const GMAIL_COMPOSE_URL = "https://mail.google.com/mail/?view=cm&fs=1&to=naveens0519@gmail.com"
+
 export default function ContactModal({ isOpen, onClose }: ContactModalProps) {
     const dialogRef = useRef<HTMLDivElement>(null)
     const closeButtonRef = useRef<HTMLButtonElement>(null)
     const previouslyFocusedRef = useRef<Element | null>(null)
     const messageInputRef = useRef<HTMLTextAreaElement>(null)
+    const emailInputRef = useRef<HTMLInputElement>(null)
 
     // Message composer state. Send goes straight from the site via
     // POST /api/contact (Gmail SMTP). If that fails or is not configured,
@@ -28,6 +32,8 @@ export default function ContactModal({ isOpen, onClose }: ContactModalProps) {
     const [message, setMessage] = useState("")
     const [name, setName] = useState("")
     const [email, setEmail] = useState("")
+    const [messageError, setMessageError] = useState<string | null>(null)
+    const [emailError, setEmailError] = useState<string | null>(null)
 
     // Fresh composer every time the modal opens.
     useEffect(() => {
@@ -39,6 +45,8 @@ export default function ContactModal({ isOpen, onClose }: ContactModalProps) {
             setMessage("")
             setName("")
             setEmail("")
+            setMessageError(null)
+            setEmailError(null)
         }
     }, [isOpen])
 
@@ -86,6 +94,8 @@ export default function ContactModal({ isOpen, onClose }: ContactModalProps) {
         }
     }, [isOpen, onClose])
 
+    const isValidEmail = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)
+
     const openMailtoFallback = () => {
         const subject = `Portfolio message${name.trim() ? ` from ${name.trim()}` : ""}`
         const lines = [message.trim()]
@@ -95,8 +105,20 @@ export default function ContactModal({ isOpen, onClose }: ContactModalProps) {
     }
 
     const handleSend = async () => {
+        if (sending) return
         const trimmed = message.trim()
-        if (!trimmed || sending) return
+        if (!trimmed) {
+            setMessageError("Write a message first.")
+            messageInputRef.current?.focus()
+            return
+        }
+        if (email.trim() && !isValidEmail(email.trim())) {
+            setEmailError("That email address looks invalid.")
+            emailInputRef.current?.focus()
+            return
+        }
+        setMessageError(null)
+        setEmailError(null)
         setSending(true)
         try {
             const res = await fetch("/api/contact", {
@@ -188,7 +210,9 @@ export default function ContactModal({ isOpen, onClose }: ContactModalProps) {
 
                                 {/* Email */}
                                     <Link
-                                        href="mailto:naveens0519@gmail.com"
+                                        href={GMAIL_COMPOSE_URL}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
                                         className="group p-6 bg-zinc-50 dark:bg-white/5 border border-zinc-200 dark:border-white/10 rounded-3xl hover:bg-zinc-100 dark:hover:bg-white/[0.08] hover:border-zinc-300 dark:hover:border-white/20 transition-all duration-300"
                                     >
                                         <div className="w-10 h-10 rounded-xl bg-white dark:bg-white/5 border border-zinc-100 dark:border-transparent flex items-center justify-center mb-4 group-hover:scale-110 transition-transform shadow-sm dark:shadow-none">
@@ -230,37 +254,71 @@ export default function ContactModal({ isOpen, onClose }: ContactModalProps) {
                                                     className="overflow-hidden"
                                                 >
                                                     <div className="pt-4 space-y-3">
-                                                        <textarea
-                                                            ref={messageInputRef}
-                                                            value={message}
-                                                            onChange={(e) => setMessage(e.target.value)}
-                                                            rows={4}
-                                                            placeholder="Hi Naveen, I came across your work and…"
-                                                            aria-label="Your message"
-                                                            className="w-full resize-none rounded-2xl border border-zinc-200 dark:border-white/10 bg-white dark:bg-white/5 px-4 py-3 text-zinc-900 dark:text-white placeholder:text-zinc-400 dark:placeholder:text-white/30 text-[15px] leading-relaxed outline-none focus:border-blue-500/60 focus:ring-2 focus:ring-blue-500/20"
-                                                        />
+                                                        <div>
+                                                            <label htmlFor="contact-message" className="mb-1.5 block text-sm font-medium text-zinc-600 dark:text-white/60">Your message</label>
+                                                            <textarea
+                                                                id="contact-message"
+                                                                ref={messageInputRef}
+                                                                value={message}
+                                                                onChange={(e) => { setMessage(e.target.value); if (messageError) setMessageError(null) }}
+                                                                onKeyDown={(e) => {
+                                                                    if ((e.metaKey || e.ctrlKey) && e.key === "Enter") {
+                                                                        e.preventDefault()
+                                                                        handleSend()
+                                                                    }
+                                                                }}
+                                                                rows={4}
+                                                                placeholder="Hi Naveen, I came across your work and…"
+                                                                aria-invalid={messageError ? true : undefined}
+                                                                aria-describedby={messageError ? "contact-message-error" : undefined}
+                                                                className="w-full resize-none rounded-2xl border border-zinc-200 dark:border-white/10 bg-white dark:bg-white/5 px-4 py-3 text-zinc-900 dark:text-white placeholder:text-zinc-400 dark:placeholder:text-white/30 text-[15px] leading-relaxed outline-none focus:border-blue-500/60 focus:ring-2 focus:ring-blue-500/20"
+                                                            />
+                                                            {messageError && (
+                                                                <p id="contact-message-error" role="alert" className="mt-1.5 text-sm text-red-600 dark:text-red-400">{messageError}</p>
+                                                            )}
+                                                        </div>
                                                         <div className="grid grid-cols-2 gap-3">
-                                                            <input
-                                                                type="text"
-                                                                value={name}
-                                                                onChange={(e) => setName(e.target.value)}
-                                                                placeholder="Your name"
-                                                                aria-label="Your name"
-                                                                className="w-full rounded-xl border border-zinc-200 dark:border-white/10 bg-white dark:bg-white/5 px-4 py-2.5 text-zinc-900 dark:text-white placeholder:text-zinc-400 dark:placeholder:text-white/30 text-sm outline-none focus:border-blue-500/60 focus:ring-2 focus:ring-blue-500/20"
-                                                            />
-                                                            <input
-                                                                type="email"
-                                                                value={email}
-                                                                onChange={(e) => setEmail(e.target.value)}
-                                                                placeholder="Your email"
-                                                                aria-label="Your email (so I can reply)"
-                                                                className="w-full rounded-xl border border-zinc-200 dark:border-white/10 bg-white dark:bg-white/5 px-4 py-2.5 text-zinc-900 dark:text-white placeholder:text-zinc-400 dark:placeholder:text-white/30 text-sm outline-none focus:border-blue-500/60 focus:ring-2 focus:ring-blue-500/20"
-                                                            />
+                                                            <div>
+                                                                <label htmlFor="contact-name" className="mb-1.5 block text-sm font-medium text-zinc-600 dark:text-white/60">Name <span className="font-normal text-zinc-400 dark:text-white/40">(optional)</span></label>
+                                                                <input
+                                                                    id="contact-name"
+                                                                    type="text"
+                                                                    value={name}
+                                                                    onChange={(e) => setName(e.target.value)}
+                                                                    placeholder="Your name"
+                                                                    autoComplete="name"
+                                                                    className="w-full rounded-xl border border-zinc-200 dark:border-white/10 bg-white dark:bg-white/5 px-4 py-2.5 text-zinc-900 dark:text-white placeholder:text-zinc-400 dark:placeholder:text-white/30 text-sm outline-none focus:border-blue-500/60 focus:ring-2 focus:ring-blue-500/20"
+                                                                />
+                                                            </div>
+                                                            <div>
+                                                                <label htmlFor="contact-email" className="mb-1.5 block text-sm font-medium text-zinc-600 dark:text-white/60">Email <span className="font-normal text-zinc-400 dark:text-white/40">(optional)</span></label>
+                                                                <input
+                                                                    id="contact-email"
+                                                                    ref={emailInputRef}
+                                                                    type="email"
+                                                                    value={email}
+                                                                    onChange={(e) => { setEmail(e.target.value); if (emailError) setEmailError(null) }}
+                                                                    onBlur={() => {
+                                                                        if (email.trim() && !isValidEmail(email.trim())) {
+                                                                            setEmailError("That email address looks invalid.")
+                                                                        }
+                                                                    }}
+                                                                    placeholder="Your email"
+                                                                    autoComplete="email"
+                                                                    spellCheck={false}
+                                                                    aria-invalid={emailError ? true : undefined}
+                                                                    aria-describedby={emailError ? "contact-email-error" : undefined}
+                                                                    className="w-full rounded-xl border border-zinc-200 dark:border-white/10 bg-white dark:bg-white/5 px-4 py-2.5 text-zinc-900 dark:text-white placeholder:text-zinc-400 dark:placeholder:text-white/30 text-sm outline-none focus:border-blue-500/60 focus:ring-2 focus:ring-blue-500/20"
+                                                                />
+                                                                {emailError && (
+                                                                    <p id="contact-email-error" role="alert" className="mt-1.5 text-sm text-red-600 dark:text-red-400">{emailError}</p>
+                                                                )}
+                                                            </div>
                                                         </div>
                                                         <button
                                                             type="button"
                                                             onClick={handleSend}
-                                                            disabled={!message.trim() || sending}
+                                                            disabled={sending}
                                                             className="w-full inline-flex items-center justify-center gap-2 rounded-2xl bg-zinc-900 dark:bg-white px-5 py-3 text-sm font-medium text-white dark:text-zinc-900 transition-opacity disabled:opacity-40 disabled:cursor-not-allowed hover:opacity-90"
                                                         >
                                                             <Send size={16} />
@@ -292,7 +350,7 @@ export default function ContactModal({ isOpen, onClose }: ContactModalProps) {
                                         <div className="flex gap-3 pt-1">
                                             <button
                                                 type="button"
-                                                onClick={() => { setSent(false); setMessage(""); setName(""); setEmail(""); setComposerOpen(true) }}
+                                                onClick={() => { setSent(false); setMessage(""); setName(""); setEmail(""); setMessageError(null); setEmailError(null); setComposerOpen(true) }}
                                                 className="flex-1 rounded-xl border border-zinc-200 dark:border-white/10 px-4 py-2.5 text-sm text-zinc-600 dark:text-white/70 hover:bg-zinc-100 dark:hover:bg-white/5 transition-colors"
                                             >
                                                 Write another
@@ -312,13 +370,13 @@ export default function ContactModal({ isOpen, onClose }: ContactModalProps) {
                                 <div className="pt-4 text-center">
                                     <span className="text-[10px] font-bold text-zinc-400 dark:text-white/20 uppercase tracking-[0.3em] block mb-6">Connect on socials</span>
                                     <div className="flex justify-center gap-8 pb-4">
-                                        <Link href="https://linkedin.com/in/naveens0519" target="_blank" className="text-zinc-400 hover:text-zinc-900 dark:text-white/40 dark:hover:text-white transition-all transform hover:scale-110">
+                                        <Link href="https://linkedin.com/in/naveens0519" target="_blank" aria-label="LinkedIn" className="text-zinc-400 hover:text-zinc-900 dark:text-white/40 dark:hover:text-white transition-all transform hover:scale-110">
                                             <Linkedin size={22} strokeWidth={1.5} />
                                         </Link>
-                                        <Link href="https://github.com/Naveenksaragadam" target="_blank" className="text-zinc-400 hover:text-zinc-900 dark:text-white/40 dark:hover:text-white transition-all transform hover:scale-110">
+                                        <Link href="https://github.com/Naveenksaragadam" target="_blank" aria-label="GitHub" className="text-zinc-400 hover:text-zinc-900 dark:text-white/40 dark:hover:text-white transition-all transform hover:scale-110">
                                             <Github size={22} strokeWidth={1.5} />
                                         </Link>
-                                        <Link href="mailto:naveens0519@gmail.com" className="text-zinc-400 hover:text-zinc-900 dark:text-white/40 dark:hover:text-white transition-all transform hover:scale-110">
+                                        <Link href={GMAIL_COMPOSE_URL} target="_blank" rel="noopener noreferrer" aria-label="Email" className="text-zinc-400 hover:text-zinc-900 dark:text-white/40 dark:hover:text-white transition-all transform hover:scale-110">
                                             <Mail size={22} strokeWidth={1.5} />
                                         </Link>
                                     </div>
