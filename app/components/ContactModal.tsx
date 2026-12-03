@@ -16,11 +16,15 @@ export default function ContactModal({ isOpen, onClose }: ContactModalProps) {
     const previouslyFocusedRef = useRef<Element | null>(null)
     const messageInputRef = useRef<HTMLTextAreaElement>(null)
 
-    // Message composer state. The site has no email-sending backend, so Send
-    // opens the visitor's own email app with the message pre-filled to
-    // naveens0519@gmail.com (mailto), then shows a follow-up confirmation.
+    // Message composer state. Send goes straight from the site via
+    // POST /api/contact (Gmail SMTP). If that fails or is not configured,
+    // it falls back to opening the visitor's own email app with the message
+    // pre-filled to naveens0519@gmail.com (mailto), then shows a follow-up
+    // confirmation either way.
     const [composerOpen, setComposerOpen] = useState(false)
     const [sent, setSent] = useState(false)
+    const [sentVia, setSentVia] = useState<"direct" | "mailto">("direct")
+    const [sending, setSending] = useState(false)
     const [message, setMessage] = useState("")
     const [name, setName] = useState("")
     const [email, setEmail] = useState("")
@@ -30,6 +34,8 @@ export default function ContactModal({ isOpen, onClose }: ContactModalProps) {
         if (!isOpen) {
             setComposerOpen(false)
             setSent(false)
+            setSentVia("direct")
+            setSending(false)
             setMessage("")
             setName("")
             setEmail("")
@@ -80,16 +86,37 @@ export default function ContactModal({ isOpen, onClose }: ContactModalProps) {
         }
     }, [isOpen, onClose])
 
-    const handleSend = () => {
-        const trimmed = message.trim()
-        if (!trimmed) return
+    const openMailtoFallback = () => {
         const subject = `Portfolio message${name.trim() ? ` from ${name.trim()}` : ""}`
-        const lines = [trimmed]
+        const lines = [message.trim()]
         if (name.trim()) lines.push(`— ${name.trim()}`)
         if (email.trim()) lines.push(email.trim())
-        const href = `mailto:naveens0519@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(lines.join("\n"))}`
-        window.location.href = href
-        setSent(true)
+        window.location.href = `mailto:naveens0519@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(lines.join("\n"))}`
+    }
+
+    const handleSend = async () => {
+        const trimmed = message.trim()
+        if (!trimmed || sending) return
+        setSending(true)
+        try {
+            const res = await fetch("/api/contact", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ name: name.trim(), email: email.trim(), message: trimmed }),
+            })
+            if (res.ok) {
+                setSentVia("direct")
+            } else {
+                openMailtoFallback()
+                setSentVia("mailto")
+            }
+        } catch {
+            openMailtoFallback()
+            setSentVia("mailto")
+        } finally {
+            setSending(false)
+            setSent(true)
+        }
     }
 
     return (
@@ -233,13 +260,13 @@ export default function ContactModal({ isOpen, onClose }: ContactModalProps) {
                                                         <button
                                                             type="button"
                                                             onClick={handleSend}
-                                                            disabled={!message.trim()}
+                                                            disabled={!message.trim() || sending}
                                                             className="w-full inline-flex items-center justify-center gap-2 rounded-2xl bg-zinc-900 dark:bg-white px-5 py-3 text-sm font-medium text-white dark:text-zinc-900 transition-opacity disabled:opacity-40 disabled:cursor-not-allowed hover:opacity-90"
                                                         >
                                                             <Send size={16} />
-                                                            Send message
+                                                            {sending ? "Sending…" : "Send message"}
                                                         </button>
-                                                        <p className="text-center text-xs text-zinc-400 dark:text-white/30">Opens your email app with the message ready to send.</p>
+                                                        <p className="text-center text-xs text-zinc-400 dark:text-white/30">Sends straight from here — no email app needed.</p>
                                                     </div>
                                                 </motion.div>
                                             )}
@@ -251,13 +278,17 @@ export default function ContactModal({ isOpen, onClose }: ContactModalProps) {
                                         <div className="mx-auto w-11 h-11 rounded-full bg-green-500/10 flex items-center justify-center">
                                             <Check size={20} className="text-green-600 dark:text-green-400" />
                                         </div>
-                                        <h3 className="text-zinc-900 dark:text-white font-medium">Message ready to send</h3>
+                                        <h3 className="text-zinc-900 dark:text-white font-medium">Message sent</h3>
                                         <p className="text-sm text-zinc-500 dark:text-white/50 leading-relaxed">
-                                            Your email app should have opened with the message addressed to me. I&apos;ll get back to you soon.
+                                            {sentVia === "direct"
+                                                ? "Thanks — your message is on its way to me. I'll get back to you soon."
+                                                : "Your email app should have opened with the message addressed to me. I'll get back to you soon."}
                                         </p>
-                                        <p className="text-xs text-zinc-400 dark:text-white/30">
-                                            If nothing opened, email me directly at naveens0519@gmail.com.
-                                        </p>
+                                        {sentVia === "mailto" && (
+                                            <p className="text-xs text-zinc-400 dark:text-white/30">
+                                                If nothing opened, email me directly at naveens0519@gmail.com.
+                                            </p>
+                                        )}
                                         <div className="flex gap-3 pt-1">
                                             <button
                                                 type="button"
