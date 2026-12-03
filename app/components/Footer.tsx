@@ -26,10 +26,12 @@ export default function Footer() {
             <div className="absolute top-[-10%] left-[-20%] w-[80vw] h-[80vw] bg-blue-500/10 dark:bg-blue-600/15 rounded-full blur-[150px] pointer-events-none mix-blend-multiply dark:mix-blend-screen opacity-50" />
             <div className="absolute bottom-[-20%] right-[-10%] w-[60vw] h-[60vw] bg-purple-500/10 dark:bg-purple-600/10 rounded-full blur-[150px] pointer-events-none mix-blend-multiply dark:mix-blend-screen opacity-40" />
 
-            <div className="relative z-10 max-w-[1400px] mx-auto px-6 md:px-12 pt-32 pb-12">
+            {/* CTA Band — purple */}
+            <div className="relative w-full bg-gradient-to-br from-violet-700 via-purple-700 to-fuchsia-700">
+                <div className="relative z-10 max-w-[1400px] mx-auto px-6 md:px-12 pt-32 pb-24">
 
                 {/* CTA Section */}
-                <div className="flex flex-col items-center text-center space-y-10 mb-40">
+                <div className="flex flex-col items-center text-center space-y-10">
                     <motion.div
                         initial={{ opacity: 0, y: 20 }}
                         whileInView={{ opacity: 1, y: 0 }}
@@ -39,7 +41,7 @@ export default function Footer() {
                         {/* Logo/Icon placeholder */}
                         <Link
                             href="/"
-                            className="w-24 h-24 mx-auto mb-6 bg-gradient-to-br from-blue-500/10 to-purple-500/10 dark:from-blue-500/10 dark:to-purple-500/10 rounded-full flex items-center justify-center border border-zinc-200 dark:border-white/5 backdrop-blur-3xl shadow-[0_0_50px_-12px_rgba(59,130,246,0.3)] p-4 hover:scale-110 transition-all duration-700 relative group"
+                            className="w-24 h-24 mx-auto mb-6 bg-white rounded-full flex items-center justify-center border border-white/20 shadow-[0_0_60px_-12px_rgba(255,255,255,0.5)] p-4 hover:scale-110 transition-all duration-700 relative group"
                         >
                             {/* Atmospheric Bloom (Background Glow) */}
                             <motion.div
@@ -100,10 +102,10 @@ export default function Footer() {
                         initial={{ opacity: 0, y: 30 }}
                         whileInView={{ opacity: 1, y: 0 }}
                         transition={{ duration: 0.8, ease: "easeOut" }}
-                        className="text-5xl md:text-8xl lg:text-9xl font-black tracking-tighter text-zinc-900 dark:text-white max-w-6xl mx-auto leading-[0.9]"
+                        className="text-5xl md:text-8xl lg:text-9xl font-black tracking-tighter text-white max-w-6xl mx-auto leading-[0.9]"
                     >
-                        FROM STRATEGY TO <span className="text-zinc-400 dark:text-white/60">EXECUTION</span><br />
-                         LET'S BUILD IT <span className="bg-clip-text text-transparent bg-gradient-to-r from-blue-500 via-purple-500 to-pink-500 dark:from-blue-400 dark:via-purple-400 dark:to-pink-400">TOGETHER!</span>
+                        FROM STRATEGY TO <span className="text-white/60">EXECUTION</span><br />
+                         LET'S BUILD IT <span className="bg-clip-text text-transparent bg-gradient-to-r from-sky-300 via-white to-pink-300">TOGETHER!</span>
                     </motion.h2>
 
                     <motion.div
@@ -114,11 +116,11 @@ export default function Footer() {
                     >
                         <button
                             onClick={() => setIsContactModalOpen(true)}
-                            className="group relative inline-flex items-center gap-4 px-10 py-5 bg-white dark:bg-white/5 hover:bg-zinc-50 dark:hover:bg-white/10 border border-zinc-200 dark:border-white/10 rounded-full transition-all duration-300 backdrop-blur-md hover:scale-105 hover:shadow-xl dark:hover:shadow-[0_0_40px_-10px_rgba(255,255,255,0.1)]"
+                            className="group relative inline-flex items-center gap-4 px-10 py-5 bg-white hover:bg-zinc-100 border border-white rounded-full transition-all duration-300 hover:scale-105 hover:shadow-[0_0_40px_-10px_rgba(255,255,255,0.5)]"
                         >
-                            <span className="text-xl font-medium text-zinc-900 dark:text-white tracking-tight">Get In Touch</span>
-                            <div className="relative overflow-hidden w-8 h-8 rounded-full bg-zinc-900 dark:bg-white flex items-center justify-center transition-transform duration-300 group-hover:rotate-45">
-                                <ArrowRight size={18} className="text-white dark:text-black" />
+                            <span className="text-xl font-medium text-zinc-900 tracking-tight">Get In Touch</span>
+                            <div className="relative overflow-hidden w-8 h-8 rounded-full bg-zinc-900 flex items-center justify-center transition-transform duration-300 group-hover:rotate-45">
+                                <ArrowRight size={18} className="text-white" />
                             </div>
                         </button>
                     </motion.div>
@@ -127,13 +129,18 @@ export default function Footer() {
                         initial={{ opacity: 0 }}
                         whileInView={{ opacity: 1 }}
                         transition={{ duration: 0.6, delay: 0.4 }}
-                        className="text-zinc-600 dark:text-zinc-500 text-lg md:text-xl max-w-lg mx-auto mt-16 font-medium"
+                        className="text-white/80 text-lg md:text-xl max-w-lg mx-auto mt-16 font-medium"
                     >
                         I'm available for Senior AI, Generative AI & Data Engineering roles.
                         <br />
-                        <span className="text-sm text-zinc-500 dark:text-zinc-600 block mt-3 font-normal">+1 (480) 869-6966</span>
+                        <span className="text-sm text-white/60 block mt-3 font-normal">+1 (480) 869-6966</span>
                     </motion.p>
                 </div>
+                </div>
+            </div>
+
+            {/* Solid section */}
+            <div className="relative z-10 max-w-[1400px] mx-auto px-6 md:px-12 pt-20 pb-12">
 
                 {/* Divider */}
                 <div className="w-full h-px bg-gradient-to-r from-transparent via-zinc-300 dark:via-white/10 to-transparent mb-20" />
