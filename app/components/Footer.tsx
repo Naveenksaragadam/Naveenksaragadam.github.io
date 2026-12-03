@@ -175,6 +175,9 @@ export default function Footer() {
                             <h3 className="text-xs font-bold text-zinc-400 dark:text-white/40 uppercase tracking-[0.2em]">Specifics</h3>
                             <ul className="space-y-5">
                                 <li><Link href="/guestbook" className="text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition-colors duration-300" suppressHydrationWarning>Guest Book</Link></li>
+                                <li><Link href="#" className="text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition-colors duration-300" suppressHydrationWarning>Bucket List</Link></li>
+                                <li><Link href="#" className="text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition-colors duration-300" suppressHydrationWarning>Uses</Link></li>
+                                <li><Link href="#" className="text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition-colors duration-300" suppressHydrationWarning>Attribution</Link></li>
                             </ul>
                         </div>
 
@@ -183,6 +186,10 @@ export default function Footer() {
                             <h3 className="text-xs font-bold text-zinc-400 dark:text-white/40 uppercase tracking-[0.2em]">More</h3>
                             <ul className="space-y-5">
                                 <li><a href="mailto:naveens0519@gmail.com" className="text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition-colors duration-300" suppressHydrationWarning>Book a call</a></li>
+                                <li><a href="#" className="text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition-colors duration-300" suppressHydrationWarning>Links</a></li>
+                                <li><Link href="#" className="text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition-colors duration-300" suppressHydrationWarning>RSS</Link></li>
+                                <li><Link href="#" className="text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition-colors duration-300" suppressHydrationWarning>Privacy</Link></li>
+                                <li><Link href="#" className="text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition-colors duration-300" suppressHydrationWarning>Terms</Link></li>
                             </ul>
                         </div>
                     </div>
