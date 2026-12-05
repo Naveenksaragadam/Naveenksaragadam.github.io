@@ -17,21 +17,26 @@ interface GuestbookEntry {
 // Placeholder entries Naveen asked to keep for now (Dec 5). They are
 // static, not stored, and have no delete button — remove this block
 // once real entries fill the page. Real entries render above them.
-const PLACEHOLDER_ENTRIES: { message: string; name: string }[] = [
+const PLACEHOLDER_ENTRIES: { message: string; name: string; date: string }[] = [
     {
         message: 'Love the portfolio design! The bento grid is super clean.',
-        name: 'Sarah Mitchell',
+        name: 'Sarah M.',
+        date: '2026-11-28',
     },
     {
         message: 'Just passing through. Amazing work on the animations!',
-        name: 'Alex Chen',
+        name: 'Alex C.',
+        date: '2026-11-12',
     },
 ]
 
 const ADMIN_TOKEN_KEY = 'gb-admin-token'
 
 function formatDate(iso: string): string {
-    const d = new Date(iso)
+    // Date-only strings (YYYY-MM-DD) parse as UTC midnight, which renders
+    // a day early in US timezones. Treat them as local noon instead.
+    const normalized = /^\d{4}-\d{2}-\d{2}$/.test(iso) ? `${iso}T12:00:00` : iso
+    const d = new Date(normalized)
     if (Number.isNaN(d.getTime())) return ''
     return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })
 }
@@ -420,6 +425,7 @@ export default function GuestbookPage() {
                                 </p>
                                 <p className="text-xs text-zinc-500 dark:text-zinc-500 mt-4 uppercase tracking-widest font-semibold">
                                     — {item.name}
+                                    {formatDate(item.date) ? ` · ${formatDate(item.date)}` : ''}
                                 </p>
                             </div>
                         ))}
