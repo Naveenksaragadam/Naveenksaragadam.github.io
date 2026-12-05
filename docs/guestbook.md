@@ -60,6 +60,12 @@
   placeholders are real rows now (see `db/seed-placeholders.sql`),
   so they have delete buttons too. Empty state: "No notes yet, be
   the first to sign."
+- **Privacy:** the privacy policy now discloses the guestbook (what is
+  stored, public display with the last-name initial only, removal on
+  request), the `guestbook_sign` analytics event, and Cloudflare
+  Turnstile in third parties. The cookie policy needs no change: the
+  guestbook sets no cookies, and the admin token lives in
+  sessionStorage on the owner's device only.
 - **Graceful degradation:** no database configured → GET returns
   `{configured: false, entries: []}`, POST/DELETE answer 503, and the
   page shows a small "still being set up" note. Table missing (42P01)

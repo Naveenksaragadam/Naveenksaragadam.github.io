@@ -10,8 +10,9 @@ const sections: { heading: string; body: string[] }[] = [
     {
         heading: "What this site collects",
         body: [
-            "Almost nothing. There is no account, no sign-in, and no database on this site that stores your details — except the three below.",
+            "Almost nothing. There is no account, no sign-in, and no database on this site that stores your details — except the ones below.",
             "If you send a message through the contact form, I collect the name, email, and message you enter, plus a phone number if you choose to share one. It is sent to my inbox so I can reply. It is not stored in a database, and I do not share it with anyone.",
+            "If you sign the guestbook, I collect the first name, last name, and message you enter, and store them in a database so your note stays on the page. Your entry is public: anyone visiting the guestbook can read it, shown as your first name plus your last-name initial only. I can delete any entry. If you signed and want your entry removed, write to me and I will delete it.",
             "If you book a call, Calendly collects the name and email you enter, so the booking can happen. That data is handled under Calendly's privacy policy.",
             "If you email me, your email address comes to my inbox, and I reply from there.",
         ],
@@ -20,7 +21,7 @@ const sections: { heading: string; body: string[] }[] = [
         heading: "Analytics",
         body: [
             "This site uses Vercel Analytics, which counts page views in aggregate. It does not use cookies, does not track you across sites, and does not collect personal data.",
-            "It also counts a few anonymous actions in aggregate — resume downloads, project visits, and contact or booking opens — so I can see which parts of the site are useful. These events carry no name, email, or identifier.",
+            "It also counts a few anonymous actions in aggregate — resume downloads, project visits, guestbook signs, and contact or booking opens — so I can see which parts of the site are useful. These events carry no name, email, or identifier.",
         ],
     },
     {
@@ -33,7 +34,7 @@ const sections: { heading: string; body: string[] }[] = [
     {
         heading: "Third parties",
         body: [
-            "A few things on this site come from elsewhere, and each has its own policy: fonts load from Google Fonts, technology icons load from the Simple Icons CDN, messages are sent through Resend, bookings run through Calendly, and outbound links go to LinkedIn and GitHub.",
+            "A few things on this site come from elsewhere, and each has its own policy: fonts load from Google Fonts, technology icons load from the Simple Icons CDN, messages are sent through Resend, bookings run through Calendly, bot checks run through Cloudflare Turnstile, and outbound links go to LinkedIn and GitHub.",
         ],
     },
     {
