@@ -1,6 +1,7 @@
 'use client'
 
 import { motion } from 'framer-motion'
+import SectionBackground from './SectionBackground'
 import UsesTile from './Tiles/UsesTile'
 import GuestbookTile from './Tiles/GuestbookTile'
 import SpotifyTile from './Tiles/SpotifyTile'
@@ -67,6 +68,8 @@ const certifications = [
 export default function BentoGrid() {
     return (
         <section className="relative w-full max-w-[1400px] mx-auto px-6 pt-0 pb-48 z-10 overflow-hidden">
+
+            <SectionBackground />
 
             {/* Skills Header */}
             <motion.div
