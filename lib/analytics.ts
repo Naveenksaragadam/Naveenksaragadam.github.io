@@ -10,6 +10,7 @@ export type AnalyticsEvent =
   | "project_visit"
   | "contact_open"
   | "booking_open"
+  | "booking_scheduled"
   | "message_view"
   | "guestbook_sign"
   | "external_link";
