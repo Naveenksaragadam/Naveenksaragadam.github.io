@@ -22,12 +22,12 @@ export default function ContactModal({ isOpen, onClose }: ContactModalProps) {
 
     // Message composer state. Send goes straight from the site via
     // POST /api/contact (Gmail SMTP). If that fails or is not configured,
-    // it falls back to opening the visitor's own email app with the message
-    // pre-filled to naveens0519@gmail.com (mailto), then shows a follow-up
-    // confirmation either way.
+    // it falls back to opening Gmail compose in a new tab with the message
+    // pre-filled (a real link click, so no app-open prompt and no popup
+    // blocker), then shows a follow-up confirmation either way.
     const [composerOpen, setComposerOpen] = useState(false)
     const [sent, setSent] = useState(false)
-    const [sentVia, setSentVia] = useState<"direct" | "mailto">("direct")
+    const [sentVia, setSentVia] = useState<"direct" | "gmail">("direct")
     const [sending, setSending] = useState(false)
     const [message, setMessage] = useState("")
     const [name, setName] = useState("")
@@ -96,12 +96,21 @@ export default function ContactModal({ isOpen, onClose }: ContactModalProps) {
 
     const isValidEmail = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)
 
-    const openMailtoFallback = () => {
+    const openGmailFallback = () => {
         const subject = `Portfolio message${name.trim() ? ` from ${name.trim()}` : ""}`
         const lines = [message.trim()]
         if (name.trim()) lines.push(`— ${name.trim()}`)
         if (email.trim()) lines.push(email.trim())
-        window.location.href = `mailto:naveens0519@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(lines.join("\n"))}`
+        const url = `${GMAIL_COMPOSE_URL}&su=${encodeURIComponent(subject)}&body=${encodeURIComponent(lines.join("\n"))}`
+        // A real link click (not window.open) so it opens a new tab without
+        // an app-open prompt or a popup-blocker fight.
+        const a = document.createElement("a")
+        a.href = url
+        a.target = "_blank"
+        a.rel = "noopener noreferrer"
+        document.body.appendChild(a)
+        a.click()
+        a.remove()
     }
 
     const handleSend = async () => {
@@ -129,12 +138,12 @@ export default function ContactModal({ isOpen, onClose }: ContactModalProps) {
             if (res.ok) {
                 setSentVia("direct")
             } else {
-                openMailtoFallback()
-                setSentVia("mailto")
+                openGmailFallback()
+                setSentVia("gmail")
             }
         } catch {
-            openMailtoFallback()
-            setSentVia("mailto")
+            openGmailFallback()
+            setSentVia("gmail")
         } finally {
             setSending(false)
             setSent(true)
@@ -340,11 +349,11 @@ export default function ContactModal({ isOpen, onClose }: ContactModalProps) {
                                         <p className="text-sm text-zinc-500 dark:text-white/50 leading-relaxed">
                                             {sentVia === "direct"
                                                 ? "Thanks — your message is on its way to me. I'll get back to you soon."
-                                                : "Your email app should have opened with the message addressed to me. I'll get back to you soon."}
+                                                : "Gmail should have opened in a new tab with your message ready to send. Just hit Send there and I'll get back to you soon."}
                                         </p>
-                                        {sentVia === "mailto" && (
+                                        {sentVia === "gmail" && (
                                             <p className="text-xs text-zinc-400 dark:text-white/30">
-                                                If nothing opened, email me directly at naveens0519@gmail.com.
+                                                If Gmail didn&apos;t open, email me directly at naveens0519@gmail.com.
                                             </p>
                                         )}
                                         <div className="flex gap-3 pt-1">
