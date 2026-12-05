@@ -10,7 +10,8 @@ const sections: { heading: string; body: string[] }[] = [
     {
         heading: "What this site collects",
         body: [
-            "Almost nothing. There is no account, no sign-in, and no form on this site that stores your details — except the two below.",
+            "Almost nothing. There is no account, no sign-in, and no database on this site that stores your details — except the three below.",
+            "If you send a message through the contact form, I collect the name, email, and message you enter, plus a phone number if you choose to share one. It is sent to my inbox so I can reply. It is not stored in a database, and I do not share it with anyone.",
             "If you book a call, Calendly collects the name and email you enter, so the booking can happen. That data is handled under Calendly's privacy policy.",
             "If you email me, your email address comes to my inbox, and I reply from there.",
         ],
@@ -19,18 +20,20 @@ const sections: { heading: string; body: string[] }[] = [
         heading: "Analytics",
         body: [
             "This site uses Vercel Analytics, which counts page views in aggregate. It does not use cookies, does not track you across sites, and does not collect personal data.",
+            "It also counts a few anonymous actions in aggregate — resume downloads, project visits, and contact or booking opens — so I can see which parts of the site are useful. These events carry no name, email, or identifier.",
         ],
     },
     {
         heading: "On your device only",
         body: [
             "Your theme choice (dark or light) is saved in your browser's local storage, on your device. It never leaves your device.",
+            "If the GitHub contribution graph fails to load, the site may reuse its last good copy from your browser for up to a day, so the page still shows something instead of an error. That copy also stays on your device.",
         ],
     },
     {
         heading: "Third parties",
         body: [
-            "A few things on this site come from elsewhere, and each has its own policy: fonts load from Google Fonts, technology icons load from the Simple Icons CDN, bookings run through Calendly, and outbound links go to LinkedIn and GitHub.",
+            "A few things on this site come from elsewhere, and each has its own policy: fonts load from Google Fonts, technology icons load from the Simple Icons CDN, messages are sent through Resend, bookings run through Calendly, and outbound links go to LinkedIn and GitHub.",
         ],
     },
     {
@@ -49,7 +52,7 @@ const sections: { heading: string; body: string[] }[] = [
 
 export default function PrivacyPage() {
     return (
-        <main className="min-h-screen">
+        <main id="main-content" className="min-h-screen">
             <div className="max-w-3xl mx-auto px-6 pt-40 pb-32">
                 <p className="text-xs font-mono text-zinc-500 uppercase tracking-widest mb-4">Privacy Policy</p>
                 <h1 className="text-4xl md:text-6xl font-serif font-bold text-zinc-900 dark:text-white tracking-tight mb-6">
@@ -80,7 +83,7 @@ export default function PrivacyPage() {
                     page.
                 </p>
 
-                <p className="text-sm text-zinc-500 dark:text-zinc-600">Last updated: December 3, 2026</p>
+                <p className="text-sm text-zinc-500 dark:text-zinc-600">Last updated: December 5, 2026</p>
             </div>
         </main>
     );

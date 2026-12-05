@@ -3,14 +3,14 @@ import Link from "next/link";
 
 export const metadata: Metadata = {
     title: "Cookie Policy | Naveen Saragadam",
-    description: "What cookies this site uses — almost none — and why there is no cookie banner.",
+    description: "What cookies this site uses — almost none — and how the cookie banner works.",
 };
 
 const sections: { heading: string; body: string[] }[] = [
     {
         heading: "The short version",
         body: [
-            "This site sets no tracking cookies. There is no cookie banner because there is nothing to consent to.",
+            "This site sets no tracking cookies. The banner at the bottom asks once whether you are fine with the few functional cookies Calendly sets when you book a call. Your choice is saved on your device, and the banner stays hidden afterwards.",
         ],
     },
     {
@@ -42,7 +42,7 @@ const sections: { heading: string; body: string[] }[] = [
 
 export default function CookiesPage() {
     return (
-        <main className="min-h-screen">
+        <main id="main-content" className="min-h-screen">
             <div className="max-w-3xl mx-auto px-6 pt-40 pb-32">
                 <p className="text-xs font-mono text-zinc-500 uppercase tracking-widest mb-4">Cookie Policy</p>
                 <h1 className="text-4xl md:text-6xl font-serif font-bold text-zinc-900 dark:text-white tracking-tight mb-6">
@@ -74,7 +74,7 @@ export default function CookiesPage() {
                     page.
                 </p>
 
-                <p className="text-sm text-zinc-500 dark:text-zinc-600">Last updated: December 3, 2026</p>
+                <p className="text-sm text-zinc-500 dark:text-zinc-600">Last updated: December 5, 2026</p>
             </div>
         </main>
     );

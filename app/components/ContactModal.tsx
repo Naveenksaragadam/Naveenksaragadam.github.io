@@ -35,6 +35,9 @@ export default function ContactModal({ isOpen, onClose }: ContactModalProps) {
     const [name, setName] = useState("")
     const [email, setEmail] = useState("")
     const [phone, setPhone] = useState("")
+    // Honeypot: a hidden "website" field real visitors never see or fill.
+    // Bots that auto-fill every field trip it; the server rejects those.
+    const [website, setWebsite] = useState("")
     const [messageError, setMessageError] = useState<string | null>(null)
     const [nameError, setNameError] = useState<string | null>(null)
     const [emailError, setEmailError] = useState<string | null>(null)
@@ -51,6 +54,7 @@ export default function ContactModal({ isOpen, onClose }: ContactModalProps) {
             setName("")
             setEmail("")
             setPhone("")
+            setWebsite("")
             setMessageError(null)
             setNameError(null)
             setEmailError(null)
@@ -80,7 +84,7 @@ export default function ContactModal({ isOpen, onClose }: ContactModalProps) {
             }
             if (e.key !== 'Tab' || !dialogRef.current) return
             const focusable = dialogRef.current.querySelectorAll<HTMLElement>(
-                'a[href], button:not([disabled]), input, textarea, select, [tabindex]:not([tabindex="-1"])'
+                'a[href], button:not([disabled]), input:not([tabindex="-1"]), textarea, select, [tabindex]:not([tabindex="-1"])'
             )
             if (focusable.length === 0) return
             const first = focusable[0]
@@ -160,7 +164,7 @@ export default function ContactModal({ isOpen, onClose }: ContactModalProps) {
             const res = await fetch("/api/contact", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ name: name.trim(), email: email.trim(), phone: phone.trim(), message: trimmed }),
+                body: JSON.stringify({ name: name.trim(), email: email.trim(), phone: phone.trim(), message: trimmed, website: website.trim() }),
             })
             if (res.ok) {
                 setSentVia("direct")
@@ -390,6 +394,18 @@ export default function ContactModal({ isOpen, onClose }: ContactModalProps) {
                                                             <Send size={16} />
                                                             {sending ? "Sending…" : "Send message"}
                                                         </button>
+                                                        {/* Honeypot: hidden from real visitors; bots fill it. */}
+                                                        <div aria-hidden="true" className="absolute left-[-9999px] top-0 h-0 w-0 overflow-hidden opacity-0">
+                                                            <label htmlFor="contact-website">Website</label>
+                                                            <input
+                                                                id="contact-website"
+                                                                type="text"
+                                                                value={website}
+                                                                onChange={(e) => setWebsite(e.target.value)}
+                                                                autoComplete="off"
+                                                                tabIndex={-1}
+                                                            />
+                                                        </div>
                                                         <p className="text-center text-xs text-zinc-400 dark:text-white/30">Sends straight from here — no email app needed.</p>
                                                     </div>
                                                 </motion.div>
@@ -416,7 +432,7 @@ export default function ContactModal({ isOpen, onClose }: ContactModalProps) {
                                         <div className="flex gap-3 pt-1">
                                             <button
                                                 type="button"
-                                                onClick={() => { setSent(false); setMessage(""); setName(""); setEmail(""); setPhone(""); setMessageError(null); setNameError(null); setEmailError(null); setPhoneError(null); setComposerOpen(true) }}
+                                                onClick={() => { setSent(false); setMessage(""); setName(""); setEmail(""); setPhone(""); setWebsite(""); setMessageError(null); setNameError(null); setEmailError(null); setPhoneError(null); setComposerOpen(true) }}
                                                 className="flex-1 rounded-xl border border-zinc-200 dark:border-white/10 px-4 py-2.5 text-sm text-zinc-600 dark:text-white/70 hover:bg-zinc-100 dark:hover:bg-white/5 transition-colors"
                                             >
                                                 Write another
