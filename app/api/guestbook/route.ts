@@ -8,6 +8,7 @@ import {
     isTableMissingError,
     listEntries,
     storeEntry,
+    updateEntry,
     validateEntry,
     verifyAdminSession,
     type GuestbookEntry,
@@ -21,6 +22,8 @@ export const runtime = "nodejs";
 // POST /api/guestbook — create an entry (rate limit, honeypot, Turnstile).
 // DELETE /api/guestbook?id=... — owner-only, Bearer GUESTBOOK_ADMIN_TOKEN
 // or a valid x-admin-session for this IP (see lib/guestbook.ts).
+// PATCH /api/guestbook?id=... — owner-only edit, same gate; validates
+// like a new entry and updates the row in place, keeping its date.
 // DELETE with no id is the admin unlock probe from the page: the token
 // is checked first, so 200 means the token is valid, 401 means wrong;
 // a valid unlock returns a 24h session bound to the caller's IP.
@@ -78,6 +81,19 @@ function tableMissingResponse() {
         { ok: false, error: "The guestbook table has not been created yet." },
         { status: 503 }
     );
+}
+
+// Owner-only gate, shared by DELETE and PATCH: a valid Bearer token or
+// a valid x-admin-session for this IP. No token means no unlock, ever:
+// a session can only be minted by a valid token, and only works from
+// the IP that unlocked.
+function authorizeAdmin(req: Request): boolean {
+    if (!process.env.GUESTBOOK_ADMIN_TOKEN) return false;
+    const ip = getClientIp(req);
+    const auth = req.headers.get("authorization") ?? "";
+    const token = auth.startsWith("Bearer ") ? auth.slice(7) : "";
+    const session = req.headers.get("x-admin-session") ?? "";
+    return isAdminToken(token) || verifyAdminSession(session, ip);
 }
 
 export async function GET(req: Request) {
@@ -190,21 +206,14 @@ export async function POST(req: Request) {
 export async function DELETE(req: Request) {
     // Owner-only. The token or a valid session for this IP is checked
     // before the database, so a wrong one gets 401 even when the store
-    // is not configured. No token means no unlock, ever: a session can
-    // only be minted by a valid token, and only works from the IP that
-    // unlocked.
+    // is not configured.
     if (!process.env.GUESTBOOK_ADMIN_TOKEN) {
         return NextResponse.json(
             { ok: false, error: "Delete is not set up yet." },
             { status: 503 }
         );
     }
-    const ip = getClientIp(req);
-    const auth = req.headers.get("authorization") ?? "";
-    const token = auth.startsWith("Bearer ") ? auth.slice(7) : "";
-    const session = req.headers.get("x-admin-session") ?? "";
-    const authorized = isAdminToken(token) || verifyAdminSession(session, ip);
-    if (!authorized) {
+    if (!authorizeAdmin(req)) {
         return NextResponse.json({ ok: false, error: "Not authorized." }, { status: 401 });
     }
 
@@ -213,7 +222,7 @@ export async function DELETE(req: Request) {
         // No id: this is the admin unlock probe from the page. The caller
         // is authorized, so mint a fresh 24h session for this IP. The
         // page stores the session, never the raw token.
-        return NextResponse.json({ ok: true, verified: true, session: createAdminSession(ip) });
+        return NextResponse.json({ ok: true, verified: true, session: createAdminSession(getClientIp(req)) });
     }
 
     const pool = getPool();
@@ -236,4 +245,58 @@ export async function DELETE(req: Request) {
         );
     }
     return NextResponse.json({ ok: true });
+}
+
+export async function PATCH(req: Request) {
+    // Owner-only edit, same gate as delete. Validates like a new entry
+    // (same rules), updates the row in place, keeps the original date.
+    if (!process.env.GUESTBOOK_ADMIN_TOKEN) {
+        return NextResponse.json(
+            { ok: false, error: "Delete is not set up yet." },
+            { status: 503 }
+        );
+    }
+    if (!authorizeAdmin(req)) {
+        return NextResponse.json({ ok: false, error: "Not authorized." }, { status: 401 });
+    }
+
+    const id = new URL(req.url).searchParams.get("id") ?? "";
+    if (!id) {
+        return NextResponse.json({ ok: false, error: "Invalid request." }, { status: 400 });
+    }
+
+    let body: unknown;
+    try {
+        body = await req.json();
+    } catch {
+        return NextResponse.json({ ok: false, error: "Invalid request." }, { status: 400 });
+    }
+    const validated = validateEntry(body);
+    if (validated.error || !validated.entry) {
+        return NextResponse.json(
+            { ok: false, error: validated.error ?? "Invalid request." },
+            { status: 400 }
+        );
+    }
+
+    const pool = getPool();
+    if (!pool) {
+        return NextResponse.json(
+            { ok: false, error: "The guestbook is not set up yet." },
+            { status: 503 }
+        );
+    }
+    try {
+        const updated = await updateEntry(pool, id, validated.entry);
+        if (!updated) {
+            return NextResponse.json({ ok: false, error: "Entry not found." }, { status: 404 });
+        }
+        return NextResponse.json({ ok: true, entry: updated });
+    } catch (error) {
+        if (isTableMissingError(error)) return tableMissingResponse();
+        return NextResponse.json(
+            { ok: false, error: "Could not update the entry. Please try again." },
+            { status: 503 }
+        );
+    }
 }

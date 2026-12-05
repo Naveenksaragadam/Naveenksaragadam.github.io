@@ -104,6 +104,21 @@ export async function deleteEntry(pool: Pool, id: string): Promise<boolean> {
     return (rowCount ?? 0) > 0;
 }
 
+export async function updateEntry(
+    pool: Pool,
+    id: string,
+    entry: { firstName: string; lastName: string; message: string }
+): Promise<GuestbookEntry | null> {
+    const { rows } = await pool.query<EntryRow>(
+        `UPDATE guestbook_entries SET first_name = $2, last_name = $3, message = $4
+         WHERE id = $1
+         RETURNING id, first_name, last_name, message, created_at`,
+        [id, entry.firstName, entry.lastName, entry.message]
+    );
+    const row = rows[0];
+    return row ? toEntry(row) : null;
+}
+
 export function isAdminToken(token: string | null): boolean {
     const expected = process.env.GUESTBOOK_ADMIN_TOKEN;
     if (!expected || !token) return false;
