@@ -51,13 +51,6 @@ export async function POST(req: Request) {
             { status: 429 }
         )
     }
-    const apiKey = process.env.RESEND_API_KEY
-    if (!apiKey) {
-        return NextResponse.json(
-            { ok: false, error: "Email sending is not configured." },
-            { status: 503 }
-        )
-    }
 
     let body: unknown
     try {
@@ -66,7 +59,25 @@ export async function POST(req: Request) {
         return NextResponse.json({ ok: false, error: "Invalid request." }, { status: 400 })
     }
 
-    const data = body as { name?: unknown; email?: unknown; phone?: unknown; message?: unknown }
+    const data = body as { name?: unknown; email?: unknown; phone?: unknown; message?: unknown; website?: unknown }
+    const website = typeof data.website === "string" ? data.website.trim() : ""
+
+    // Honeypot: a hidden "website" field real visitors never see or fill.
+    // Bots that auto-fill every field trip it; reject the submission.
+    // Checked before the API key so bots are rejected even when email
+    // sending is not configured.
+    if (website) {
+        return NextResponse.json({ ok: false, error: "Invalid request." }, { status: 400 })
+    }
+
+    const apiKey = process.env.RESEND_API_KEY
+    if (!apiKey) {
+        return NextResponse.json(
+            { ok: false, error: "Email sending is not configured." },
+            { status: 503 }
+        )
+    }
+
     const message = typeof data.message === "string" ? data.message.trim() : ""
     const name = typeof data.name === "string" ? data.name.trim().slice(0, 100) : ""
     const email = typeof data.email === "string" ? data.email.trim().slice(0, 200) : ""

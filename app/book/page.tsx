@@ -25,6 +25,9 @@ export default function BookPage() {
     const [name, setName] = useState("")
     const [email, setEmail] = useState("")
     const [phone, setPhone] = useState("")
+    // Honeypot: a hidden "website" field real visitors never see or fill.
+    // Bots that auto-fill every field trip it; the server rejects those.
+    const [website, setWebsite] = useState("")
     const [messageError, setMessageError] = useState<string | null>(null)
     const [nameError, setNameError] = useState<string | null>(null)
     const [emailError, setEmailError] = useState<string | null>(null)
@@ -90,7 +93,7 @@ export default function BookPage() {
             const res = await fetch("/api/contact", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ name: name.trim(), email: email.trim(), phone: phone.trim(), message: trimmed }),
+                body: JSON.stringify({ name: name.trim(), email: email.trim(), phone: phone.trim(), message: trimmed, website: website.trim() }),
             })
             if (res.ok) {
                 setSentVia("direct")
@@ -113,6 +116,7 @@ export default function BookPage() {
         setName("")
         setEmail("")
         setPhone("")
+        setWebsite("")
         setMessageError(null)
         setNameError(null)
         setEmailError(null)
@@ -296,6 +300,18 @@ export default function BookPage() {
                                                 <Send size={16} />
                                                 {sending ? "Sending…" : "Send Message"}
                                             </button>
+                                            {/* Honeypot: hidden from real visitors; bots fill it. */}
+                                            <div aria-hidden="true" className="absolute left-[-9999px] top-0 h-0 w-0 overflow-hidden opacity-0">
+                                                <label htmlFor="book-website">Website</label>
+                                                <input
+                                                    id="book-website"
+                                                    type="text"
+                                                    value={website}
+                                                    onChange={(e) => setWebsite(e.target.value)}
+                                                    autoComplete="off"
+                                                    tabIndex={-1}
+                                                />
+                                            </div>
                                             <p className="text-center text-xs text-zinc-500 dark:text-zinc-600">Sends straight from here, no email app needed.</p>
                                         </div>
                                     </div>
