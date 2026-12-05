@@ -16,7 +16,41 @@ export const runtime = "nodejs"
 const FROM = "Naveen's Portfolio <onboarding@resend.dev>"
 const TO = "naveens0519@gmail.com"
 
+// Rate limit: max 5 messages per IP per 10 minutes, to keep the form
+// from being abused for spam. In-memory only, so it resets when the
+// serverless function cold-starts; Resend's own daily limit (100/day on
+// the free tier) is the backstop. Messages are sent as plain text, never
+// stored in a database, and never logged.
+const RATE_LIMIT_WINDOW_MS = 10 * 60 * 1000
+const RATE_LIMIT_MAX = 5
+const rateLimitHits = new Map<string, number[]>()
+
+function getClientIp(req: Request): string {
+    const forwarded = req.headers.get("x-forwarded-for")
+    if (forwarded) return forwarded.split(",")[0].trim()
+    return req.headers.get("x-real-ip") ?? "unknown"
+}
+
+function isRateLimited(ip: string): boolean {
+    const now = Date.now()
+    const hits = (rateLimitHits.get(ip) ?? []).filter((t) => now - t < RATE_LIMIT_WINDOW_MS)
+    if (hits.length >= RATE_LIMIT_MAX) {
+        rateLimitHits.set(ip, hits)
+        return true
+    }
+    hits.push(now)
+    rateLimitHits.set(ip, hits)
+    return false
+}
+
 export async function POST(req: Request) {
+    const ip = getClientIp(req)
+    if (isRateLimited(ip)) {
+        return NextResponse.json(
+            { ok: false, error: "Too many messages. Please wait a bit and try again." },
+            { status: 429 }
+        )
+    }
     const apiKey = process.env.RESEND_API_KEY
     if (!apiKey) {
         return NextResponse.json(
