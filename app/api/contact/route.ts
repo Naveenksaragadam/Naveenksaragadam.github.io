@@ -4,8 +4,12 @@ import { Resend } from "resend"
 export const runtime = "nodejs"
 
 // POST /api/contact — sends a visitor's message to Naveen via Resend.
-// Env var (set in Vercel and in .env.local for local testing, never committed):
+// Env vars (set in Vercel and in .env.local for local testing, never committed):
 //   RESEND_API_KEY — a Resend API key (starts with re_), from resend.com/api-keys
+//   TURNSTILE_SECRET_KEY — Cloudflare Turnstile secret key, from the
+//     Turnstile dashboard (dash.cloudflare.com). Verifies the Turnstile
+//     token the form sends. If it is missing, verification is skipped
+//     (graceful fallback, same pattern as the Resend key).
 // The sender is Resend's test address onboarding@resend.dev, which can only
 // deliver to the Resend account's own email — that is Naveen's
 // naveens0519@gmail.com, so it fits this form (every message goes to him).
@@ -59,7 +63,7 @@ export async function POST(req: Request) {
         return NextResponse.json({ ok: false, error: "Invalid request." }, { status: 400 })
     }
 
-    const data = body as { name?: unknown; email?: unknown; phone?: unknown; message?: unknown; website?: unknown }
+    const data = body as { name?: unknown; email?: unknown; phone?: unknown; message?: unknown; website?: unknown; turnstileToken?: unknown }
     const website = typeof data.website === "string" ? data.website.trim() : ""
 
     // Honeypot: a hidden "website" field real visitors never see or fill.
@@ -68,6 +72,39 @@ export async function POST(req: Request) {
     // sending is not configured.
     if (website) {
         return NextResponse.json({ ok: false, error: "Invalid request." }, { status: 400 })
+    }
+
+    // Turnstile: verify the token the form's widget generated. Only
+    // enforced when TURNSTILE_SECRET_KEY is set; otherwise skipped so the
+    // form still works in dev without Turnstile configured.
+    const turnstileSecret = process.env.TURNSTILE_SECRET_KEY
+    if (turnstileSecret) {
+        const token = typeof data.turnstileToken === "string" ? data.turnstileToken.trim() : ""
+        if (!token) {
+            return NextResponse.json(
+                { ok: false, error: "Please complete the verification and try again." },
+                { status: 400 }
+            )
+        }
+        try {
+            const verifyRes = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
+                method: "POST",
+                headers: { "Content-Type": "application/x-www-form-urlencoded" },
+                body: new URLSearchParams({ secret: turnstileSecret, response: token }),
+            })
+            const verifyData = (await verifyRes.json()) as { success?: boolean }
+            if (!verifyData.success) {
+                return NextResponse.json(
+                    { ok: false, error: "Verification failed. Please try again." },
+                    { status: 400 }
+                )
+            }
+        } catch {
+            return NextResponse.json(
+                { ok: false, error: "Verification failed. Please try again." },
+                { status: 400 }
+            )
+        }
     }
 
     const apiKey = process.env.RESEND_API_KEY

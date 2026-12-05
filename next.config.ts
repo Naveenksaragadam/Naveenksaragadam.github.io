@@ -28,12 +28,12 @@ const nextConfig: NextConfig = {
     const isDev = process.env.NODE_ENV !== "production";
     const csp = [
       "default-src 'self'",
-      `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""} https://va.vercel-scripts.com https://assets.calendly.com`,
+      `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""} https://va.vercel-scripts.com https://assets.calendly.com https://challenges.cloudflare.com`,
       "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
       "font-src 'self' https://fonts.gstatic.com",
       "img-src 'self' data: https://cdn.simpleicons.org https://upload.wikimedia.org",
-      "connect-src 'self' https://calendly.com https://api.calendly.com",
-      "frame-src https://calendly.com",
+      "connect-src 'self' https://calendly.com https://api.calendly.com https://challenges.cloudflare.com",
+      "frame-src https://calendly.com https://challenges.cloudflare.com",
       "object-src 'none'",
       "base-uri 'self'",
       "form-action 'self'",

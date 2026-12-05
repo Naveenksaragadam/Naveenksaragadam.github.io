@@ -4,6 +4,7 @@ import React, { useEffect, useRef, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Mail, Calendar, MessageSquare, Github, Linkedin, X, Check, Send } from 'lucide-react'
 import Link from 'next/link'
+import TurnstileWidget from './TurnstileWidget'
 
 interface ContactModalProps {
     isOpen: boolean
@@ -38,6 +39,14 @@ export default function ContactModal({ isOpen, onClose }: ContactModalProps) {
     // Honeypot: a hidden "website" field real visitors never see or fill.
     // Bots that auto-fill every field trip it; the server rejects those.
     const [website, setWebsite] = useState("")
+    // Turnstile: the widget's single-use token. Required only when the
+    // site key is configured; the widget is invisible otherwise. The
+    // token is cleared and the widget remounted (turnstileKey) after
+    // each send so a fresh token is issued for the next message.
+    const [turnstileToken, setTurnstileToken] = useState("")
+    const [turnstileKey, setTurnstileKey] = useState(0)
+    const [turnstileError, setTurnstileError] = useState<string | null>(null)
+    const turnstileConfigured = Boolean(process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY)
     const [messageError, setMessageError] = useState<string | null>(null)
     const [nameError, setNameError] = useState<string | null>(null)
     const [emailError, setEmailError] = useState<string | null>(null)
@@ -55,6 +64,9 @@ export default function ContactModal({ isOpen, onClose }: ContactModalProps) {
             setEmail("")
             setPhone("")
             setWebsite("")
+            setTurnstileToken("")
+            setTurnstileKey((k) => k + 1)
+            setTurnstileError(null)
             setMessageError(null)
             setNameError(null)
             setEmailError(null)
@@ -155,16 +167,21 @@ export default function ContactModal({ isOpen, onClose }: ContactModalProps) {
             phoneInputRef.current?.focus()
             return
         }
+        if (turnstileConfigured && !turnstileToken) {
+            setTurnstileError("Please wait for the verification to finish, then try again.")
+            return
+        }
         setMessageError(null)
         setNameError(null)
         setEmailError(null)
         setPhoneError(null)
+        setTurnstileError(null)
         setSending(true)
         try {
             const res = await fetch("/api/contact", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ name: name.trim(), email: email.trim(), phone: phone.trim(), message: trimmed, website: website.trim() }),
+                body: JSON.stringify({ name: name.trim(), email: email.trim(), phone: phone.trim(), message: trimmed, website: website.trim(), turnstileToken }),
             })
             if (res.ok) {
                 setSentVia("direct")
@@ -178,6 +195,8 @@ export default function ContactModal({ isOpen, onClose }: ContactModalProps) {
         } finally {
             setSending(false)
             setSent(true)
+            setTurnstileToken("")
+            setTurnstileKey((k) => k + 1)
         }
     }
 
@@ -385,6 +404,15 @@ export default function ContactModal({ isOpen, onClose }: ContactModalProps) {
                                                                 <p id="contact-phone-error" role="alert" className="mt-1.5 text-sm text-red-600 dark:text-red-400">{phoneError}</p>
                                                             )}
                                                         </div>
+                                                        <TurnstileWidget
+                                                            resetKey={turnstileKey}
+                                                            onToken={(token) => { setTurnstileToken(token); setTurnstileError(null) }}
+                                                            onExpire={() => setTurnstileToken("")}
+                                                            onError={() => setTurnstileToken("")}
+                                                        />
+                                                        {turnstileError && (
+                                                            <p role="alert" className="text-sm text-red-600 dark:text-red-400 text-center">{turnstileError}</p>
+                                                        )}
                                                         <button
                                                             type="button"
                                                             onClick={handleSend}
@@ -432,7 +460,7 @@ export default function ContactModal({ isOpen, onClose }: ContactModalProps) {
                                         <div className="flex gap-3 pt-1">
                                             <button
                                                 type="button"
-                                                onClick={() => { setSent(false); setMessage(""); setName(""); setEmail(""); setPhone(""); setWebsite(""); setMessageError(null); setNameError(null); setEmailError(null); setPhoneError(null); setComposerOpen(true) }}
+                                                onClick={() => { setSent(false); setMessage(""); setName(""); setEmail(""); setPhone(""); setWebsite(""); setTurnstileToken(""); setTurnstileKey((k) => k + 1); setTurnstileError(null); setMessageError(null); setNameError(null); setEmailError(null); setPhoneError(null); setComposerOpen(true) }}
                                                 className="flex-1 rounded-xl border border-zinc-200 dark:border-white/10 px-4 py-2.5 text-sm text-zinc-600 dark:text-white/70 hover:bg-zinc-100 dark:hover:bg-white/5 transition-colors"
                                             >
                                                 Write another
