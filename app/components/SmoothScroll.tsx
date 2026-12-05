@@ -2,6 +2,7 @@
 
 import { ReactNode, useEffect } from 'react'
 import Lenis from 'lenis'
+import { setLenisInstance } from '@/lib/lenis'
 
 export default function SmoothScroll({ children }: { children: ReactNode }) {
   useEffect(() => {
@@ -26,6 +27,11 @@ export default function SmoothScroll({ children }: { children: ReactNode }) {
       return // Exit early if reduced motion is preferred
     }
 
+    // Register the instance so overlays (GlobalMenu) can stop Lenis while
+    // they are open. Body overflow:hidden alone cannot stop it — Lenis
+    // drives window scrolling itself.
+    setLenisInstance(lenis)
+
     // Handle scroll position based on navigation type
     const navigationEntries = performance.getEntriesByType('navigation')
     if (navigationEntries.length > 0) {
@@ -46,6 +52,7 @@ export default function SmoothScroll({ children }: { children: ReactNode }) {
     requestAnimationFrame(raf)
 
     return () => {
+      setLenisInstance(null)
       lenis.destroy()
     }
   }, [])
