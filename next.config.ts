@@ -21,9 +21,14 @@ const nextConfig: NextConfig = {
     ],
   },
   async headers() {
+    // React uses eval() in development mode for debugging features
+    // (reconstructing callstacks). Production React never uses eval(),
+    // so 'unsafe-eval' is only allowed in development to keep the
+    // production CSP strict.
+    const isDev = process.env.NODE_ENV !== "production";
     const csp = [
       "default-src 'self'",
-      "script-src 'self' 'unsafe-inline' https://va.vercel-scripts.com https://assets.calendly.com",
+      `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""} https://va.vercel-scripts.com https://assets.calendly.com`,
       "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
       "font-src 'self' https://fonts.gstatic.com",
       "img-src 'self' data: https://cdn.simpleicons.org https://upload.wikimedia.org",
