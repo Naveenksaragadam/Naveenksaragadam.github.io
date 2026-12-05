@@ -2,7 +2,7 @@
 
 import { motion } from 'framer-motion'
 import { useEffect, useState } from 'react'
-import { Eye, EyeOff, Lock, Send, Trash2 } from 'lucide-react'
+import { Eye, EyeOff, Lock, Pencil, Send, Trash2 } from 'lucide-react'
 import TurnstileWidget from '../components/TurnstileWidget'
 import { trackEvent } from '@/lib/analytics'
 
@@ -92,6 +92,13 @@ export default function GuestbookPage() {
     const [adminError, setAdminError] = useState<string | null>(null)
     const [unlocking, setUnlocking] = useState(false)
     const [deletingId, setDeletingId] = useState<string | null>(null)
+
+    const [editingId, setEditingId] = useState<string | null>(null)
+    const [editFirstName, setEditFirstName] = useState('')
+    const [editLastName, setEditLastName] = useState('')
+    const [editMessage, setEditMessage] = useState('')
+    const [editError, setEditError] = useState<string | null>(null)
+    const [savingEdit, setSavingEdit] = useState(false)
 
     const turnstileConfigured = Boolean(process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY)
 
@@ -248,6 +255,69 @@ export default function GuestbookPage() {
         setAdminToken('')
         setAdminSession('')
         setAdminUnlocked(false)
+    }
+
+    function startEdit(entry: GuestbookEntry) {
+        setEditingId(entry.id)
+        setEditFirstName(entry.firstName)
+        setEditLastName(entry.lastName)
+        setEditMessage(entry.message)
+        setEditError(null)
+    }
+
+    function cancelEdit() {
+        setEditingId(null)
+        setEditFirstName('')
+        setEditLastName('')
+        setEditMessage('')
+        setEditError(null)
+    }
+
+    async function handleEdit(entry: GuestbookEntry) {
+        if (!editFirstName.trim() || !editLastName.trim()) {
+            setEditError('Please add a first and last name.')
+            return
+        }
+        if (!editMessage.trim()) {
+            setEditError('Please write a message.')
+            return
+        }
+        setEditError(null)
+        setSavingEdit(true)
+        try {
+            // Edit is authorized by the same IP-bound session as delete.
+            const res = await fetch(`/api/guestbook?id=${encodeURIComponent(entry.id)}`, {
+                method: 'PATCH',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'x-admin-session': adminSession,
+                },
+                body: JSON.stringify({
+                    firstName: editFirstName.trim(),
+                    lastName: editLastName.trim(),
+                    message: editMessage.trim(),
+                }),
+            })
+            const data = (await res.json()) as { ok?: boolean; entry?: GuestbookEntry; error?: string }
+            if (!res.ok || !data.ok || !data.entry) {
+                if (res.status === 401) {
+                    setAdminError('Session expired. Please unlock and try again.')
+                    lockAdmin()
+                    setEditingId(null)
+                } else {
+                    setEditError(data.error ?? 'Could not update the entry.')
+                }
+                return
+            }
+            setEntries((prev) =>
+                prev.map((item) => (item.id === entry.id ? (data.entry as GuestbookEntry) : item))
+            )
+            cancelEdit()
+        } catch {
+            setEditError('Could not update the entry. Please try again.')
+        } finally {
+            setSavingEdit(false)
+        }
     }
 
     async function handleDelete(entry: GuestbookEntry) {
@@ -477,24 +547,86 @@ export default function GuestbookPage() {
                                 key={entry.id}
                                 className="relative p-6 rounded-2xl bg-white/40 dark:bg-white/5 border border-zinc-200/50 dark:border-white/5 backdrop-blur-sm"
                             >
-                                {adminUnlocked && (
-                                    <button
-                                        type="button"
-                                        onClick={() => handleDelete(entry)}
-                                        disabled={deletingId === entry.id}
-                                        aria-label={`Delete entry from ${entry.firstName} ${entry.lastName}`}
-                                        className="absolute top-4 right-4 p-2 text-zinc-400 hover:text-red-600 dark:hover:text-red-400 transition-colors disabled:opacity-50"
-                                    >
-                                        <Trash2 size={16} />
-                                    </button>
+                                {adminUnlocked && editingId !== entry.id && (
+                                    <div className="absolute top-4 right-4 flex items-center gap-1">
+                                        <button
+                                            type="button"
+                                            onClick={() => startEdit(entry)}
+                                            aria-label={`Edit entry from ${entry.firstName} ${entry.lastName}`}
+                                            className="p-2 text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition-colors"
+                                        >
+                                            <Pencil size={16} />
+                                        </button>
+                                        <button
+                                            type="button"
+                                            onClick={() => handleDelete(entry)}
+                                            disabled={deletingId === entry.id}
+                                            aria-label={`Delete entry from ${entry.firstName} ${entry.lastName}`}
+                                            className="p-2 text-zinc-400 hover:text-red-600 dark:hover:text-red-400 transition-colors disabled:opacity-50"
+                                        >
+                                            <Trash2 size={16} />
+                                        </button>
+                                    </div>
                                 )}
-                                <p className="text-zinc-800 dark:text-zinc-200 font-serif italic text-lg whitespace-pre-line">
-                                    &ldquo;{entry.message}&rdquo;
-                                </p>
-                                <p className="text-xs text-zinc-500 dark:text-zinc-500 mt-4 uppercase tracking-widest font-semibold">
-                                    — {displayName(entry.firstName, entry.lastName)}
-                                    {formatDate(entry.createdAt) ? ` · ${formatDate(entry.createdAt)}` : ''}
-                                </p>
+                                {editingId === entry.id ? (
+                                    <div className="space-y-3">
+                                        <div className="grid grid-cols-2 gap-3">
+                                            <input
+                                                value={editFirstName}
+                                                onChange={(e) => setEditFirstName(e.target.value)}
+                                                aria-label="First name"
+                                                className="w-full px-4 py-3 bg-white/50 dark:bg-zinc-900/50 border border-zinc-200 dark:border-white/10 rounded-2xl focus:outline-none focus:ring-2 focus:ring-zinc-900/10 dark:focus:ring-white/10 backdrop-blur-sm text-zinc-900 dark:text-white placeholder:text-zinc-400 dark:placeholder:text-zinc-600 transition-all"
+                                            />
+                                            <input
+                                                value={editLastName}
+                                                onChange={(e) => setEditLastName(e.target.value)}
+                                                aria-label="Last name"
+                                                className="w-full px-4 py-3 bg-white/50 dark:bg-zinc-900/50 border border-zinc-200 dark:border-white/10 rounded-2xl focus:outline-none focus:ring-2 focus:ring-zinc-900/10 dark:focus:ring-white/10 backdrop-blur-sm text-zinc-900 dark:text-white placeholder:text-zinc-400 dark:placeholder:text-zinc-600 transition-all"
+                                            />
+                                        </div>
+                                        <textarea
+                                            value={editMessage}
+                                            onChange={(e) => setEditMessage(e.target.value)}
+                                            rows={3}
+                                            aria-label="Message"
+                                            className="w-full px-4 py-3 bg-white/50 dark:bg-zinc-900/50 border border-zinc-200 dark:border-white/10 rounded-2xl focus:outline-none focus:ring-2 focus:ring-zinc-900/10 dark:focus:ring-white/10 backdrop-blur-sm text-zinc-900 dark:text-white placeholder:text-zinc-400 dark:placeholder:text-zinc-600 transition-all resize-none"
+                                        />
+                                        {editError && (
+                                            <p className="text-sm text-red-600 dark:text-red-400">{editError}</p>
+                                        )}
+                                        <div className="flex gap-2">
+                                            <button
+                                                type="button"
+                                                onClick={() => handleEdit(entry)}
+                                                disabled={savingEdit}
+                                                className="px-4 py-2 bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 rounded-xl text-sm disabled:opacity-60"
+                                            >
+                                                {savingEdit ? 'Saving...' : 'Save'}
+                                            </button>
+                                            <button
+                                                type="button"
+                                                onClick={cancelEdit}
+                                                className="px-4 py-2 bg-zinc-200/60 dark:bg-white/10 text-zinc-700 dark:text-zinc-300 rounded-xl text-sm"
+                                            >
+                                                Cancel
+                                            </button>
+                                        </div>
+                                    </div>
+                                ) : (
+                                    <>
+                                        <p
+                                            className={`text-zinc-800 dark:text-zinc-200 font-serif italic text-lg whitespace-pre-line ${
+                                                adminUnlocked ? 'pr-20' : ''
+                                            }`}
+                                        >
+                                            &ldquo;{entry.message}&rdquo;
+                                        </p>
+                                        <p className="text-xs text-zinc-500 dark:text-zinc-500 mt-4 uppercase tracking-widest font-semibold">
+                                            — {displayName(entry.firstName, entry.lastName)}
+                                            {formatDate(entry.createdAt) ? ` · ${formatDate(entry.createdAt)}` : ''}
+                                        </p>
+                                    </>
+                                )}
                             </div>
                         ))}
                     </div>

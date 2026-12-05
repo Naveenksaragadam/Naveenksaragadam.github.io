@@ -29,46 +29,54 @@
   later from a machine whose npm works; the table and queries are
   unchanged by that switch. `pg` + `@types/pg` install cleanly.
 - **API: `app/api/guestbook/route.ts`** — GET (public list, newest
-  first, max 200), POST (create), DELETE (owner-only). POST order:
-  rate limit (5/IP/10min, same shape as the contact route) →
-  honeypot (`website` field, 400 if filled) → validation (first/last
-  name required, ≤50 chars; message required, ≤500 chars; CR/LF
-  stripped from names) → Turnstile siteverify (fail-closed when the
-  secret is set, skipped otherwise, same as the contact route) →
-  store. DELETE order: admin token check first (401 on a wrong token,
-  503 if no token is configured) → id → delete. DELETE with no id is
-  the admin unlock probe: 200 `{verified: true}` means the token is
-  valid. All queries are parameterized; no string-built SQL.
-- **Delete (owner-only):** a shared secret, `GUESTBOOK_ADMIN_TOKEN`
-  (generate with `openssl rand -hex 32`), in Vercel + `.env.local`.
-  The page has a discreet unlock: a small lock icon at the bottom
-  opens the token box, with no "Admin" label anywhere a visitor can
-  see, so nothing hints at delete. Unlock verifies the token against
-  the server before unlocking; the feedback is success or failure
-  only ("Wrong token. Please try again."). The token box has an eye
-  toggle to show or hide the pasted token. A valid unlock mints a
-  24h admin session bound to the IP that unlocked (HMAC of
-  `ip.expiry`, keyed by the token itself, so only the server can mint
-  one and it cannot be replayed from another IP). The page stores the
-  session in sessionStorage, never the raw token, and the pasted token
-  is cleared from the input. On load the page starts locked and checks
-  the saved session against the current IP (`GET ?admin=1`): it only
-  stays unlocked for the same IP, anyone else starts locked, and a bad
-  or expired session is cleared. No token means no unlock, ever.
-  Delete sends the session header; the server accepts it or a Bearer
-  token, compared with `timingSafeEqual`. A 401 re-locks the UI.
-  No accounts, no OAuth — proportionate for a personal guestbook.
+  first, max 200), POST (create), DELETE (owner-only), PATCH
+  (owner-only edit). POST order: rate limit (5/IP/10min, same shape
+  as the contact route) → honeypot (`website` field, 400 if filled)
+  → validation (first/last name required, ≤50 chars; message
+  required, ≤500 chars; CR/LF stripped from names) → Turnstile
+  siteverify (fail-closed when the secret is set, skipped otherwise,
+  same as the contact route) → store. DELETE order: admin token check
+  first (401 on a wrong token, 503 if no token is configured) → id →
+  delete. DELETE with no id is the admin unlock probe: 200
+  `{verified: true, session}` means the token is valid, and the
+  session is a 24h IP-bound value (see Delete). PATCH order: same
+  owner gate → id → validation (same rules as POST) → update in
+  place, keeping the original date; 404 if the id is gone. All
+  queries are parameterized; no string-built SQL.
+- **Delete and edit (owner-only):** a shared secret,
+  `GUESTBOOK_ADMIN_TOKEN` (generate with `openssl rand -hex 32`), in
+  Vercel + `.env.local`. The page has a discreet unlock: a small lock
+  icon at the bottom opens the token box, with no "Admin" label
+  anywhere a visitor can see, so nothing hints at delete. Unlock
+  verifies the token against the server before unlocking; the feedback
+  is success or failure only ("Wrong token. Please try again."). The
+  token box has an eye toggle to show or hide the pasted token. A
+  valid unlock mints a 24h admin session bound to the IP that unlocked
+  (HMAC of `ip.expiry`, keyed by the token itself, so only the server
+  can mint one and it cannot be replayed from another IP). The page
+  stores the session in sessionStorage, never the raw token, and the
+  pasted token is cleared from the input. On load the page starts
+  locked and checks the saved session against the current IP
+  (`GET ?admin=1`): it only stays unlocked for the same IP, anyone
+  else starts locked, and a bad or expired session is cleared. No
+  token means no unlock, ever. Delete and edit send the session
+  header; the server accepts it or a Bearer token, compared with
+  `timingSafeEqual`. A 401 re-locks the UI. No accounts, no OAuth —
+  proportionate for a personal guestbook.
 - **Page: `app/guestbook/page.tsx`** — same look (serif italic
   entries), first name + last name + message form, Turnstile widget,
   hidden honeypot field. On success the entry appears at the top and
   a `guestbook_sign` event fires. Entries show the first name plus
   the last-name initial only (`displayName`); the full last name is
   stored but never shown to visitors, while the owner-only delete
-  confirm keeps the full name so entries can be told apart. Delete
-  buttons appear on entries only when unlocked. The two former
-  placeholders are real rows now (see `db/seed-placeholders.sql`),
-  so they have delete buttons too. Empty state: "No notes yet, be
-  the first to sign."
+  confirm keeps the full name so entries can be told apart. Edit and
+  delete buttons appear on entries only when unlocked. Edit opens an
+  inline form on the entry itself (name fields + message, Save /
+  Cancel); saving sends a PATCH with the same validation as a new
+  post and updates the entry in place, keeping its date. The two
+  former placeholders are real rows now (see
+  `db/seed-placeholders.sql`), so they have edit and delete buttons
+  too. Empty state: "No notes yet, be the first to sign."
 - **Privacy:** the privacy policy now discloses the guestbook (what is
   stored, public display with the last-name initial only, removal on
   request), the `guestbook_sign` analytics event, and Cloudflare
@@ -86,8 +94,14 @@
 - POST missing last name → 400; honeypot filled → 400; valid post
   with no database → 503 (validation passed, store unavailable).
 - DELETE with no token configured → 503; with a token set, wrong
-  token → 401, valid token with no id → 200 `{verified: true}`
-  (the unlock probe).
+  token → 401, valid token with no id → 200 `{verified: true,
+  session}` (the unlock probe). GET `?admin=1` with the session from
+  the same IP → `{unlocked: true}`, from a different IP or with a
+  fake session → `{unlocked: false}`.
+- PATCH with a wrong session → 401; with a valid session and valid
+  fields but no database → 503 (auth passed, store unavailable);
+  with a valid session and a missing last name → 400; with no id →
+  400. A Bearer token also authorizes PATCH.
 - Full end-to-end (real POST → row → GET lists it → DELETE removes
   it) needs the database + table: the owner applies `db/schema.sql`
   once (see below), then tests on his Mac. The VM has no database
