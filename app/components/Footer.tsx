@@ -7,6 +7,7 @@ import Image from 'next/image'
 import React, { useState } from 'react'
 import ContactModal from './ContactModal'
 import { useModal } from './Providers'
+import { trackEvent } from '@/lib/analytics'
 
 export default function Footer() {
     const currentYear = new Date().getFullYear()
@@ -174,6 +175,7 @@ export default function Footer() {
                                 <li><Link href="/" className="text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition-colors duration-300" suppressHydrationWarning>Home</Link></li>
                                 <li><Link href="/journey" className="text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition-colors duration-300" suppressHydrationWarning>Journey</Link></li>
                                 <li><Link href="/work" className="text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition-colors duration-300" suppressHydrationWarning>Work</Link></li>
+                                <li><a href="/resume.pdf" onClick={() => trackEvent('resume_download')} className="text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition-colors duration-300" suppressHydrationWarning>Resume (PDF)</a></li>
                             </ul>
                         </div>
 
@@ -209,10 +211,10 @@ export default function Footer() {
                     <p className="text-zinc-500 dark:text-zinc-600 text-sm font-medium">© {currentYear} Naveen Saragadam. All rights reserved.</p>
 
                     <div className="flex gap-8">
-                        <Link href="https://github.com/Naveenksaragadam" target="_blank" className="text-zinc-400 dark:text-zinc-500 hover:text-zinc-900 dark:hover:text-white transition-colors duration-300 transform hover:scale-110" aria-label="GitHub Profile">
+                        <Link href="https://github.com/Naveenksaragadam" target="_blank" onClick={() => trackEvent('external_link', { to: 'github' })} className="text-zinc-400 dark:text-zinc-500 hover:text-zinc-900 dark:hover:text-white transition-colors duration-300 transform hover:scale-110" aria-label="GitHub Profile">
                             <Github size={20} />
                         </Link>
-                        <Link href="https://linkedin.com/in/naveens0519" target="_blank" className="text-zinc-400 dark:text-zinc-500 hover:text-zinc-900 dark:hover:text-white transition-colors duration-300 transform hover:scale-110" aria-label="LinkedIn Profile">
+                        <Link href="https://linkedin.com/in/naveens0519" target="_blank" onClick={() => trackEvent('external_link', { to: 'linkedin' })} className="text-zinc-400 dark:text-zinc-500 hover:text-zinc-900 dark:hover:text-white transition-colors duration-300 transform hover:scale-110" aria-label="LinkedIn Profile">
                             <Linkedin size={20} />
                         </Link>
                         <Link href="mailto:naveens0519@gmail.com" className="text-zinc-400 dark:text-zinc-500 hover:text-zinc-900 dark:hover:text-white transition-colors duration-300 transform hover:scale-110" aria-label="Email Me">

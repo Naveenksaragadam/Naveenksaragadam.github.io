@@ -4,6 +4,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Clock, Globe, ChevronLeft, ChevronRight, Loader2, Calendar as CalendarIcon, CheckCircle2 } from 'lucide-react';
 import { PopupModal } from 'react-calendly';
+import { trackEvent } from '@/lib/analytics';
 
 // Types
 interface CalendlyUser {
@@ -39,6 +40,11 @@ export default function InterviewScheduler() {
     const [isBookingOpen, setIsBookingOpen] = useState(false);
     const [bookingUrl, setBookingUrl] = useState('');
     const [is24Hour, setIs24Hour] = useState(false);
+    // The scheduler used to spin forever when Calendly was unreachable
+    // (e.g. no CALENDLY_API_TOKEN in Vercel). It now fails visibly, with
+    // an email fallback and a retry.
+    const [loadError, setLoadError] = useState(false);
+    const [retryKey, setRetryKey] = useState(0);
 
     // Timezone State
     const [selectedTimeZone, setSelectedTimeZone] = useState('');
@@ -67,6 +73,7 @@ export default function InterviewScheduler() {
     // Fetch User and Event Types on Mount
     useEffect(() => {
         async function init() {
+            setLoadError(false);
             try {
                 // 1. Fetch User
                 const userRes = await fetch('/api/calendly/user');
@@ -83,14 +90,19 @@ export default function InterviewScheduler() {
                         // Find a 30 min meeting or default to first
                         const thirtyMin = typesData.collection.find((t: CalendlyEventType) => t.duration === 30) || typesData.collection[0];
                         setSelectedEventType(thirtyMin);
+                    } else {
+                        setLoadError(true);
                     }
+                } else {
+                    setLoadError(true);
                 }
             } catch (error) {
                 console.error('Initialization failed:', error);
+                setLoadError(true);
             }
         }
         init();
-    }, []);
+    }, [retryKey]);
 
     // Calendar Generation Helpers
     const getDaysInMonth = (date: Date) => {
@@ -180,6 +192,7 @@ export default function InterviewScheduler() {
     const handleTimeSelect = (slot: TimeSlot) => {
         if (!selectedEventType) return;
         setBookingUrl(selectedEventType.scheduling_url);
+        trackEvent('booking_open');
         setIsBookingOpen(true);
     };
 
@@ -225,6 +238,32 @@ export default function InterviewScheduler() {
         }
         return days;
     };
+
+    if (loadError) {
+        return (
+            <div className="w-full min-h-[400px] flex flex-col items-center justify-center text-center gap-4 bg-[#111] text-zinc-100 rounded-3xl border border-zinc-800 p-8">
+                <h2 className="text-xl font-bold text-white">Scheduler unavailable</h2>
+                <p className="text-zinc-400 text-sm max-w-md">
+                    The booking calendar could not be reached. Email me directly and
+                    we will find a time.
+                </p>
+                <div className="flex flex-wrap justify-center gap-3">
+                    <a
+                        href="mailto:naveens0519@gmail.com?subject=Book%20a%20call"
+                        className="px-5 py-2.5 bg-white text-black font-semibold rounded-xl hover:bg-zinc-200 transition-colors text-sm"
+                    >
+                        Email to book
+                    </a>
+                    <button
+                        onClick={() => setRetryKey((k) => k + 1)}
+                        className="px-5 py-2.5 border border-zinc-700 text-zinc-200 font-semibold rounded-xl hover:bg-zinc-800 transition-colors text-sm"
+                    >
+                        Try again
+                    </button>
+                </div>
+            </div>
+        );
+    }
 
     if (!user) {
         return (

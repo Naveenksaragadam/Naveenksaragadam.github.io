@@ -2,10 +2,29 @@
 
 import { useState, useEffect, useRef } from 'react'
 import { motion, useScroll, useTransform, useReducedMotion } from 'framer-motion'
-import { Github, Linkedin, Mail } from 'lucide-react'
+import { Download, Github, Linkedin, Mail } from 'lucide-react'
+import { trackEvent } from '@/lib/analytics'
 import Image from 'next/image'
 import Link from 'next/link'
 import { useModal } from '../Providers'
+
+// Primary action for the About Me hero: downloads the resume PDF.
+// Same-origin link + download attribute, so it saves the file instead of
+// opening it in the browser. Uses the site's pill language (fully round,
+// one flat fill) and fires the same resume_download event as the footer.
+function ResumeDownloadButton() {
+    return (
+        <a
+            href="/resume.pdf"
+            download="Naveen_Saragadam_Resume.pdf"
+            onClick={() => trackEvent('resume_download')}
+            className="group inline-flex items-center gap-2.5 px-6 py-3 rounded-full bg-zinc-900 text-white dark:bg-white dark:text-zinc-900 text-base font-medium transition-all duration-300 hover:scale-[1.03] hover:shadow-[0_0_30px_-8px_rgba(0,0,0,0.4)] dark:hover:shadow-[0_0_30px_-8px_rgba(255,255,255,0.5)]"
+        >
+            <Download size={20} strokeWidth={1.5} className="transition-transform duration-300 group-hover:translate-y-0.5" />
+            Download Resume
+        </a>
+    )
+}
 
 export default function NewHero() {
     const [activeIndex, setActiveIndex] = useState(0)
@@ -144,7 +163,7 @@ export default function NewHero() {
 
                             <motion.div
                                 style={{ opacity: socialsOpacity, y: socialsY }}
-                                className="flex items-center gap-6 pt-6"
+                                className="flex flex-wrap items-center gap-x-6 gap-y-5 pt-6"
                             >
                                 <Link href="https://github.com/Naveenksaragadam" target="_blank" className="p-3 rounded-full bg-zinc-100 dark:bg-white/5 hover:bg-zinc-200 dark:hover:bg-white/10 border border-zinc-200 dark:border-white/5 hover:border-zinc-300 dark:hover:border-white/20 transition-all duration-300 group">
                                     <Github size={22} className="text-zinc-600 dark:text-zinc-400 group-hover:text-zinc-900 dark:group-hover:text-white transition-colors" strokeWidth={1.5} />
@@ -158,6 +177,7 @@ export default function NewHero() {
                                 >
                                     <Mail size={22} className="text-zinc-600 dark:text-zinc-400 group-hover:text-zinc-900 dark:group-hover:text-white transition-colors" strokeWidth={1.5} />
                                 </button>
+                                <ResumeDownloadButton />
                             </motion.div>
                         </div>
 
@@ -267,7 +287,7 @@ export default function NewHero() {
                             initial={{ opacity: 0, y: 20 }}
                             animate={{ opacity: 1, y: 0 }}
                             transition={{ delay: 0.6 }}
-                            className="flex items-center gap-6 pt-6"
+                            className="flex flex-wrap items-center gap-x-6 gap-y-5 pt-6"
                         >
                             <Link href="https://github.com/Naveenksaragadam" target="_blank" className="p-3 rounded-full bg-zinc-100 dark:bg-white/5 hover:bg-zinc-200 dark:hover:bg-white/10 border border-zinc-200 dark:border-white/5 hover:border-zinc-300 dark:hover:border-white/20 transition-all duration-300 group">
                                 <Github size={22} className="text-zinc-600 dark:text-zinc-400 group-hover:text-zinc-900 dark:group-hover:text-white transition-colors" strokeWidth={1.5} />
@@ -281,6 +301,7 @@ export default function NewHero() {
                             >
                                 <Mail size={22} className="text-zinc-600 dark:text-zinc-400 group-hover:text-zinc-900 dark:group-hover:text-white transition-colors" strokeWidth={1.5} />
                             </button>
+                            <ResumeDownloadButton />
                         </motion.div>
                     </motion.div>
 

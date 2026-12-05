@@ -9,7 +9,7 @@ import { ArrowLeft } from 'lucide-react'
 
 export default function BlogPage() {
     return (
-        <main className="relative w-full min-h-screen bg-[#121212] text-white overflow-hidden flex flex-col">
+        <main id="main-content" className="relative w-full min-h-screen bg-[#121212] text-white overflow-hidden flex flex-col">
             <GlobalMenu />
 
             <nav className="absolute top-0 left-0 w-full p-6 flex justify-between items-center z-50">

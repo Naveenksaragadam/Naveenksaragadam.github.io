@@ -21,19 +21,19 @@ export default function BentoGrid() {
 
                     <div className="grid grid-cols-2 gap-4">
                         <div className="flex flex-col items-center gap-2 p-4 bg-white/50 dark:bg-white/5 rounded-2xl group-hover:bg-white/80 dark:group-hover:bg-white/10 transition-colors group">
-                            <img src="https://cdn.simpleicons.org/visualstudiocode" alt="VS Code" className="w-8 h-8 dark:invert dark:opacity-40 grayscale group-hover:grayscale-0 group-hover:opacity-100 transition-[filter,opacity]" />
+                            <img src="https://cdn.simpleicons.org/visualstudiocode" alt="VS Code" loading="lazy" decoding="async" onError={(e) => { e.currentTarget.style.display = 'none'; }} className="w-8 h-8 dark:invert dark:opacity-40 grayscale group-hover:grayscale-0 group-hover:opacity-100 transition-[filter,opacity]" />
                             <span className="text-xs text-zinc-600 dark:text-zinc-400">VS Code</span>
                         </div>
                         <div className="flex flex-col items-center gap-2 p-4 bg-white/50 dark:bg-white/5 rounded-2xl group-hover:bg-white/80 dark:group-hover:bg-white/10 transition-colors group">
-                            <img src="https://cdn.simpleicons.org/dbt" alt="dbt" className="w-8 h-8 dark:invert dark:opacity-40 grayscale group-hover:grayscale-0 group-hover:opacity-100 transition-[filter,opacity]" />
+                            <img src="https://cdn.simpleicons.org/dbt" alt="dbt" loading="lazy" decoding="async" onError={(e) => { e.currentTarget.style.display = 'none'; }} className="w-8 h-8 dark:invert dark:opacity-40 grayscale group-hover:grayscale-0 group-hover:opacity-100 transition-[filter,opacity]" />
                             <span className="text-xs text-zinc-600 dark:text-zinc-400">dbt</span>
                         </div>
                         <div className="flex flex-col items-center gap-2 p-4 bg-white/50 dark:bg-white/5 rounded-2xl group-hover:bg-white/80 dark:group-hover:bg-white/10 transition-colors group">
-                            <img src="https://cdn.simpleicons.org/gnubash" alt="Shell" className="w-8 h-8 dark:invert dark:opacity-40 grayscale group-hover:grayscale-0 group-hover:opacity-100 transition-[filter,opacity]" />
+                            <img src="https://cdn.simpleicons.org/gnubash" alt="Shell" loading="lazy" decoding="async" onError={(e) => { e.currentTarget.style.display = 'none'; }} className="w-8 h-8 dark:invert dark:opacity-40 grayscale group-hover:grayscale-0 group-hover:opacity-100 transition-[filter,opacity]" />
                             <span className="text-xs text-zinc-600 dark:text-zinc-400">Shell</span>
                         </div>
                         <div className="flex flex-col items-center gap-2 p-4 bg-white/50 dark:bg-white/5 rounded-2xl group-hover:bg-white/80 dark:group-hover:bg-white/10 transition-colors group">
-                            <img src="https://cdn.simpleicons.org/minio" alt="MinIO" className="w-8 h-8 dark:invert dark:opacity-40 grayscale group-hover:grayscale-0 group-hover:opacity-100 transition-[filter,opacity]" />
+                            <img src="https://cdn.simpleicons.org/minio" alt="MinIO" loading="lazy" decoding="async" onError={(e) => { e.currentTarget.style.display = 'none'; }} className="w-8 h-8 dark:invert dark:opacity-40 grayscale group-hover:grayscale-0 group-hover:opacity-100 transition-[filter,opacity]" />
                             <span className="text-xs text-zinc-600 dark:text-zinc-400">MinIO</span>
                         </div>
                     </div>

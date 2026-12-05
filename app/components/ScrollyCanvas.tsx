@@ -4,12 +4,26 @@ import { useScroll } from 'framer-motion'
 import { useEffect, useRef, useState } from 'react'
 import { useLoading } from './Providers'
 
+// The cinematic intro, with an intentionally lighter version for the
+// devices that need it:
+// - Reduced motion: a single static first frame. No scroll-driven playback,
+//   no preloading the other 119 frames.
+// - Mobile / data-saver: every 3rd frame (40 of 120), a 300vh scroll
+//   instead of 500vh, DPR capped at 1.5, smaller preload batches.
+// - Desktop: the full 120-frame sequence as before.
+// The sequence is 16.5 MB of WebP in total (~140 KB/frame); the first frame
+// alone gates the preloader, the rest load on idle time so they never block
+// first paint.
 export default function ScrollyCanvas() {
     const canvasRef = useRef<HTMLCanvasElement>(null)
     const containerRef = useRef<HTMLDivElement>(null)
     const [images, setImages] = useState<HTMLImageElement[]>([])
     const [isLoaded, setIsLoaded] = useState(false)
-    // Progress local to this 500vh intro, so all 120 frames play in sync
+    const [isMobile, setIsMobile] = useState(false)
+    const [reducedMotion, setReducedMotion] = useState(false)
+    const [saveData, setSaveData] = useState(false)
+    const [classified, setClassified] = useState(false)
+    // Progress local to this intro, so all frames play in sync
     // with the Overlay text scenes. The previous global page progress only
     // reached ~0.30 by the end of the intro, so frames 37-119 never showed.
     const { scrollYProgress } = useScroll({
@@ -20,10 +34,31 @@ export default function ScrollyCanvas() {
 
     // Configuration
     const frameCount = 120 // Based on the file list (frame_000 to frame_119)
+    // Mobile / data-saver loads every 3rd frame; desktop loads every frame.
+    const frameStep = isMobile || saveData ? 3 : 1
+    const containerHeight = reducedMotion ? 'h-[100svh]' : isMobile || saveData ? 'h-[300vh]' : 'h-[500vh]'
+
+    // Classify the device once (and on resize for the mobile breakpoint).
+    useEffect(() => {
+        const classify = () => {
+            setIsMobile(window.matchMedia('(max-width: 768px)').matches)
+            setReducedMotion(window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+            setSaveData(
+                (navigator as Navigator & { connection?: { saveData?: boolean } })
+                    .connection?.saveData === true
+            )
+            setClassified(true)
+        }
+        classify()
+        window.addEventListener('resize', classify)
+        return () => window.removeEventListener('resize', classify)
+    }, [])
 
     // The intro only needs its first frame before it can be shown. Loading every
     // frame before dismissing the preloader made first visits unnecessarily slow.
+    // Runs once, after classification, so the frame step is final.
     useEffect(() => {
+        if (!classified) return
         const loadedImages: HTMLImageElement[] = new Array(frameCount).fill(null)
 
         const loadImage = (index: number, priority: 'high' | 'low' = 'low') => {
@@ -45,13 +80,13 @@ export default function ScrollyCanvas() {
         }
 
         const preloadRemainingFrames = async () => {
-            const batchSize = 12
-            for (let i = 1; i < frameCount; i += batchSize) {
-                await Promise.all(
-                    Array.from({ length: Math.min(batchSize, frameCount - i) }, (_, offset) =>
-                        loadImage(i + offset)
-                    )
-                )
+            const batchSize = frameStep > 1 ? 6 : 12
+            for (let i = frameStep; i < frameCount; i += frameStep) {
+                const batch: number[] = []
+                for (let j = i; j < Math.min(i + batchSize * frameStep, frameCount); j += frameStep) {
+                    batch.push(j)
+                }
+                await Promise.all(batch.map((index) => loadImage(index)))
                 // Make newly available frames usable without blocking the page.
                 setImages([...loadedImages])
             }
@@ -63,15 +98,24 @@ export default function ScrollyCanvas() {
             setImages([...loadedImages])
             setLoadingProgress(100)
 
+            // Reduced motion: the static first frame is the whole experience.
+            if (reducedMotion) {
+                setIsLoaded(true)
+                return
+            }
+
             // Let the browser paint the first frame and finish the preloader exit
             // before using network bandwidth for the rest of the animation.
-            window.setTimeout(() => {
+            const idle =
+                (window as Window & { requestIdleCallback?: (cb: () => void) => void })
+                    .requestIdleCallback ?? ((cb: () => void) => window.setTimeout(cb, 500))
+            idle(() => {
                 void preloadRemainingFrames()
-            }, 0)
+            })
         }
 
         void loadInitialFrame()
-    }, [setLoadingProgress])
+    }, [setLoadingProgress, frameStep, reducedMotion, classified])
 
     // A completed sequence is useful for diagnostics, but it should never gate
     // the first render.
@@ -96,11 +140,10 @@ export default function ScrollyCanvas() {
 
         // Render function
         const renderFrame = (progress: number) => {
-            // Map progress (0-1) to frame index
-            const index = Math.min(
-                frameCount - 1,
-                Math.floor(progress * frameCount)
-            )
+            // Map progress (0-1) to a loaded frame index, stepping by frameStep
+            // on mobile so the 40 loaded frames spread across the whole scroll.
+            const stepped = Math.floor((progress * (frameCount - 1)) / frameStep) * frameStep
+            const index = Math.min(frameCount - 1, stepped)
 
             // Fallback: search backwards for a loaded frame if current isn't loaded
             let img = images[index]
@@ -140,12 +183,13 @@ export default function ScrollyCanvas() {
             }
         }
 
-        // Size the backing store for the display, capped at 2x DPR so retina
-        // screens stay sharp without paying for a 3x backing store on every
-        // scroll frame. Setting width/height resets context state, so the
-        // transform is applied after sizing.
+        // Size the backing store for the display, capped at 2x DPR on desktop
+        // and 1.5x on mobile so retina screens stay sharp without paying for
+        // a 3x backing store on every scroll frame. Setting width/height
+        // resets context state, so the transform is applied after sizing.
         const resizeCanvas = () => {
-            const dpr = Math.min(window.devicePixelRatio || 1, 2)
+            const dprCap = window.matchMedia('(max-width: 768px)').matches ? 1.5 : 2
+            const dpr = Math.min(window.devicePixelRatio || 1, dprCap)
             canvas.width = Math.floor(window.innerWidth * dpr)
             canvas.height = Math.floor(window.innerHeight * dpr)
             ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
@@ -162,6 +206,14 @@ export default function ScrollyCanvas() {
         window.addEventListener('resize', handleResize)
         resizeCanvas()
 
+        // Reduced motion: no scroll subscription at all — the frame is static.
+        if (reducedMotion) {
+            return () => {
+                window.removeEventListener('resize', handleResize)
+                clearTimeout(resizeTimeout)
+            }
+        }
+
         // Subscribe to scroll changes
         const unsubscribe = scrollYProgress.on('change', (latest) => {
             if (rafPending) return
@@ -177,12 +229,12 @@ export default function ScrollyCanvas() {
             clearTimeout(resizeTimeout)
             unsubscribe()
         }
-    }, [scrollYProgress, images])
+    }, [scrollYProgress, images, frameStep, reducedMotion])
 
     return (
         <div
             ref={containerRef}
-            className="h-[500vh] w-full relative"
+            className={`${containerHeight} w-full relative`}
             role="img"
             aria-label="3D scrolling animation sequence showing technical visualization"
         >

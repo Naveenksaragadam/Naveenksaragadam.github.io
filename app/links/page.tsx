@@ -6,6 +6,7 @@ export const metadata: Metadata = {
 };
 
 const links: { name: string; detail: string; href: string; external: boolean }[] = [
+    { name: "Resume", detail: "Download the PDF resume", href: "/resume.pdf", external: false },
     { name: "LinkedIn", detail: "linkedin.com/in/naveens0519", href: "https://linkedin.com/in/naveens0519", external: true },
     { name: "GitHub", detail: "github.com/Naveenksaragadam", href: "https://github.com/Naveenksaragadam", external: true },
     { name: "Email", detail: "naveens0519@gmail.com", href: "mailto:naveens0519@gmail.com", external: false },
@@ -19,7 +20,7 @@ const links: { name: string; detail: string; href: string; external: boolean }[]
 
 export default function LinksPage() {
     return (
-        <main className="min-h-screen">
+        <main id="main-content" className="min-h-screen">
             <div className="max-w-3xl mx-auto px-6 pt-40 pb-32">
                 <p className="text-xs font-mono text-zinc-500 uppercase tracking-widest mb-4">Links</p>
                 <h1 className="text-4xl md:text-6xl font-serif font-bold text-zinc-900 dark:text-white tracking-tight mb-6">

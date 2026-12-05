@@ -9,7 +9,7 @@ import SectionSeparator from "../components/SectionSeparator"
 
 export default function ExperiencePage() {
     return (
-        <main className="min-h-screen text-zinc-900 dark:text-white selection:bg-purple-500/30">
+        <main id="main-content" className="min-h-screen text-zinc-900 dark:text-white selection:bg-purple-500/30">
 
             {/* Main Content */}
             <NewHero />

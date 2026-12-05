@@ -29,24 +29,59 @@ export default function SpotifyTile() {
     const [data, setData] = useState<SpotifyData>(FALLBACK_DATA);
     const [loading, setLoading] = useState(true);
 
+    // Polling used to run every 30s forever, even in a hidden tab and even
+    // when Spotify was down. Now: 60s, paused while the tab is hidden, and
+    // stopped after 3 consecutive failures — the fallback tile stays.
     useEffect(() => {
+        let failures = 0;
+        let interval: ReturnType<typeof setInterval> | null = null;
+
         const fetchData = async () => {
             try {
                 const res = await fetch('/api/spotify');
                 const json = await res.json();
                 if (!json.error && json.title) {
                     setData(json);
+                    failures = 0;
                 }
             } catch (e) {
+                failures += 1;
                 console.error("Failed to fetch spotify data (using fallback)", e);
+                if (failures >= 3 && interval) {
+                    clearInterval(interval);
+                    interval = null;
+                }
             } finally {
                 setLoading(false);
             }
         };
 
-        fetchData();
-        const interval = setInterval(fetchData, 30000); // Poll every 30s
-        return () => clearInterval(interval);
+        const startPolling = () => {
+            if (interval || document.visibilityState !== 'visible') return;
+            interval = setInterval(fetchData, 60000);
+        };
+        const stopPolling = () => {
+            if (interval) {
+                clearInterval(interval);
+                interval = null;
+            }
+        };
+        const onVisibility = () => {
+            if (document.visibilityState === 'visible') {
+                void fetchData();
+                startPolling();
+            } else {
+                stopPolling();
+            }
+        };
+
+        void fetchData();
+        startPolling();
+        document.addEventListener('visibilitychange', onVisibility);
+        return () => {
+            stopPolling();
+            document.removeEventListener('visibilitychange', onVisibility);
+        };
     }, []);
 
     // Loading State: Render the Tile with fallback data but pulse slightly? 
@@ -76,6 +111,9 @@ export default function SpotifyTile() {
                         <img
                             src={data.albumImageUrl}
                             alt=""
+                            loading="lazy"
+                            decoding="async"
+                            onError={(e) => { e.currentTarget.style.display = 'none'; }}
                             className="w-full h-full object-cover blur-2xl scale-125 opacity-50 saturate-150"
                         />
                         {/* Dark Gradient Overlay - lighter on hover */}
@@ -91,6 +129,9 @@ export default function SpotifyTile() {
                     <img
                         src="https://upload.wikimedia.org/wikipedia/commons/1/19/Spotify_logo_without_text.svg"
                         alt="Spotify"
+                        loading="lazy"
+                        decoding="async"
+                        onError={(e) => { e.currentTarget.style.display = 'none'; }}
                         className="w-5 h-5"
                     />
                     <span className="text-sm font-medium text-zinc-200">
@@ -146,6 +187,9 @@ export default function SpotifyTile() {
                                     <img
                                         src={data.albumImageUrl}
                                         alt="vinyl-label"
+                                        loading="lazy"
+                                        decoding="async"
+                                        onError={(e) => { e.currentTarget.style.display = 'none'; }}
                                         className="w-full h-full object-cover rounded-full opacity-90"
                                     />
                                     {/* Spindle Hole - The "Donut" center */}
@@ -163,6 +207,9 @@ export default function SpotifyTile() {
                                 <img
                                     src={data.albumImageUrl}
                                     alt={data.album}
+                                    loading="lazy"
+                                    decoding="async"
+                                    onError={(e) => { e.currentTarget.style.display = 'none'; }}
                                     className="w-full h-full object-cover"
                                 />
                             )}

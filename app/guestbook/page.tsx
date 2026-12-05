@@ -8,7 +8,7 @@ export default function GuestbookPage() {
     const [message, setMessage] = useState('')
 
     return (
-        <main className="min-h-screen selection:bg-rose-500/30">
+        <main id="main-content" className="min-h-screen selection:bg-rose-500/30">
             <div className="relative pt-40 pb-24 px-6 min-h-[80vh] flex flex-col items-center justify-center">
                 <motion.div
                     initial={{ opacity: 0, y: 20 }}
