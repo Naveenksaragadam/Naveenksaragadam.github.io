@@ -195,6 +195,18 @@ body {
   width: 6px;
 }
 
+/* Hide the scrollbar but keep the element scrollable. Tailwind v4 has no
+   scrollbar-hide utility, so the class used to be a no-op and menus
+   showed a default scrollbar. Also used by ContributionGraph. */
+.scrollbar-hide {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}
+
 ::-webkit-scrollbar-track {
   background: transparent;
 }
