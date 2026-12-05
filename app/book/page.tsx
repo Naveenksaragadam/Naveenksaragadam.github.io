@@ -151,15 +151,69 @@ export default function BookPage() {
     // the booking section in view. A plain /book visit (no hash) stays at
     // the top exactly as today. Also handles a hash change while already
     // on /book.
+    //
+    // This is a bounded retry loop, not the one-shot scroll it replaces.
+    // Why one shot failed: Next.js <Link> maintains scroll position
+    // across soft navigations, so arriving from the home footer carries a
+    // huge scrollY that the browser clamps to /book's footer, and the
+    // router's own hash scroll is a one-shot layout-effect handler that
+    // consumes its intent and never retries. A single smooth scroll is
+    // also cancelled by any later scroll or by the page growing while the
+    // scheduler loads its Calendly data. The loop re-checks the actual
+    // viewport position every frame and re-scrolls until #booking is at
+    // the top of the viewport (or the 1.5s window ends), so late router
+    // scrolls and layout shifts cannot leave the page at the footer.
+    // A wheel or touch scroll from the visitor cancels the loop so it
+    // never fights someone who grabs the page. Reduced motion gets an
+    // instant scroll, no animation.
     useEffect(() => {
-        const scrollToBooking = () => {
-            if (window.location.hash === '#booking') {
-                document.getElementById('booking')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-            }
+        const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+        let raf = 0
+        let cancelled = false
+        const cancel = () => {
+            cancelled = true
+            cancelAnimationFrame(raf)
         }
-        scrollToBooking()
-        window.addEventListener('hashchange', scrollToBooking)
-        return () => window.removeEventListener('hashchange', scrollToBooking)
+        // #booking has scroll-mt-28, so "landed" means its top edge sits
+        // one scroll-margin below the viewport top, not at y=0.
+        const isSettled = () => {
+            const el = document.getElementById('booking')
+            if (!el) return false
+            const margin = parseFloat(getComputedStyle(el).scrollMarginTop) || 0
+            return Math.abs(el.getBoundingClientRect().top - margin) <= 2
+        }
+        const scrollOnce = () => {
+            if (window.location.hash !== '#booking') return
+            document.getElementById('booking')?.scrollIntoView({
+                behavior: reducedMotion ? 'auto' : 'smooth',
+                block: 'start',
+            })
+        }
+        const startLoop = () => {
+            cancelled = false
+            cancelAnimationFrame(raf)
+            const deadline = performance.now() + 1500
+            const tick = () => {
+                if (cancelled) return
+                if (window.location.hash !== '#booking') return
+                if (isSettled()) return
+                scrollOnce()
+                if (performance.now() < deadline) {
+                    raf = requestAnimationFrame(tick)
+                }
+            }
+            raf = requestAnimationFrame(tick)
+        }
+        startLoop()
+        window.addEventListener('hashchange', startLoop)
+        window.addEventListener('wheel', cancel, { passive: true })
+        window.addEventListener('touchmove', cancel, { passive: true })
+        return () => {
+            cancel()
+            window.removeEventListener('hashchange', startLoop)
+            window.removeEventListener('wheel', cancel)
+            window.removeEventListener('touchmove', cancel)
+        }
     }, [])
 
     return (

@@ -173,8 +173,8 @@ export default function Footer() {
                             <h3 className="text-xs font-bold text-zinc-400 dark:text-white/40 uppercase tracking-[0.2em]">General</h3>
                             <ul className="space-y-5">
                                 <li><Link href="/" className="text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition-colors duration-300" suppressHydrationWarning>Home</Link></li>
-                                <li><Link href="/journey" className="text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition-colors duration-300" suppressHydrationWarning>Journey</Link></li>
-                                <li><Link href="/work" className="text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition-colors duration-300" suppressHydrationWarning>Work</Link></li>
+                                <li><Link href="/journey" className="text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition-colors duration-300" suppressHydrationWarning>About Me</Link></li>
+                                <li><Link href="/journey#experience" className="text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition-colors duration-300" suppressHydrationWarning>Experience</Link></li>
                                 <li><a href="/resume.pdf" onClick={() => trackEvent('resume_download')} className="text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition-colors duration-300" suppressHydrationWarning>Resume (PDF)</a></li>
                             </ul>
                         </div>

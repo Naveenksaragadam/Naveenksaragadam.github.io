@@ -5,11 +5,18 @@ import { motion, useScroll, animate } from 'framer-motion'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import ThemeToggle from './ThemeToggle'
+import { HERO_SETTLED_PROGRESS } from './experience/NewHero'
 
+// About Me and Experience are page links, not home-page sections:
+// About Me goes to /journey (settled hero), Experience to
+// /journey#experience (Timeline). They used to carry sectionIds, which
+// made the click handler scroll within the home page instead of
+// navigating, so About Me landed on #journey-section and Experience
+// scrolled to the top of home.
 const navItems = [
     { name: 'Home', href: '/', id: 'home' },
-    { name: 'Journey', href: '/journey', id: 'journey', sectionId: 'journey-section' },
-    { name: 'Work', href: '/work', id: 'work', sectionId: 'work-section' },
+    { name: 'About Me', href: '/journey', id: 'about' },
+    { name: 'Experience', href: '/journey#experience', id: 'experience' },
 ]
 
 export default function Navbar() {
@@ -31,40 +38,26 @@ export default function Navbar() {
             if (pathname === '/') {
                 const viewportHeight = window.innerHeight
                 setIsHomeAnimated(currentScroll < viewportHeight * 4.5)
-
-                const sections = navItems.filter(item => item.sectionId)
-                let currentActive = 'home'
-                
-                const triggerPoint = window.innerHeight * 0.3
-                
-                // Sort sections by their position in DOM to ensure correct precedence
-                const sortedSections = [...sections].sort((a, b) => {
-                    const elA = document.getElementById(a.sectionId!)
-                    const elB = document.getElementById(b.sectionId!)
-                    return (elA?.offsetTop || 0) - (elB?.offsetTop || 0)
-                })
-
-                for (const item of sortedSections) {
-                    const el = document.getElementById(item.sectionId!)
-                    if (el) {
-                        const rect = el.getBoundingClientRect()
-                        if (rect.top <= triggerPoint) {
-                            currentActive = item.id
-                        }
-                    }
-                }
-
-                // Special case: bottom of page
-                if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 100) {
-                   currentActive = 'work' // Work is now last
-                }
-                
-                setActiveTab(currentActive)
+                // No nav item targets a home section anymore: About Me
+                // and Experience both live on /journey, so Home is the
+                // active tab anywhere on this page.
+                setActiveTab('home')
             } else {
                 setIsHomeAnimated(false)
-                if (pathname === '/work') setActiveTab('work')
-                else if (pathname === '/journey') setActiveTab('journey')
-                else setActiveTab('home')
+                if (pathname === '/journey') {
+                    // About Me is active at the top; Experience once the Timeline is in view
+                    const expEl = document.getElementById('experience')
+                    if (expEl) {
+                        setActiveTab(expEl.getBoundingClientRect().top <= window.innerHeight * 0.3 ? 'experience' : 'about')
+                    } else {
+                        setActiveTab('about')
+                    }
+                } else if (pathname === '/work') {
+                    // /work is no longer in the nav; leave no tab active there
+                    setActiveTab('')
+                } else {
+                    setActiveTab('home')
+                }
             }
         }
 
@@ -73,39 +66,63 @@ export default function Navbar() {
         return () => unsubscribe()
     }, [pathname, scrollY])
 
-    const handleNavClick = (e: React.MouseEvent, item: typeof navItems[0]) => {
-        if (pathname === '/' && (item.sectionId || item.href === '/')) {
-            e.preventDefault()
-            
-            let targetPosition = 0
-            if (item.sectionId) {
-                const element = document.getElementById(item.sectionId)
-                if (element) {
-                    const offset = 100
-                    const bodyRect = document.body.getBoundingClientRect().top
-                    const elementRect = element.getBoundingClientRect().top
-                    targetPosition = elementRect - bodyRect - offset
-                }
+    // Smooth-scroll helper shared by the in-page nav targets. While it
+    // runs, the scroll listener above is paused so it cannot override
+    // the tab the user just clicked.
+    const smoothScrollTo = (position: number) => {
+        isManualScrolling.current = true
+        const currentScroll = window.scrollY
+        animate(currentScroll, position, {
+            type: "spring",
+            bounce: 0,
+            duration: 1.2,
+            onUpdate: (latest) => window.scrollTo(0, latest),
+            onComplete: () => {
+                setTimeout(() => {
+                    isManualScrolling.current = false
+                }, 50)
             }
+        })
+    }
 
-            isManualScrolling.current = true
-            setActiveTab(item.id)
-
-            const currentScroll = window.scrollY
-            animate(currentScroll, targetPosition, {
-                type: "spring",
-                bounce: 0,
-                duration: 1.2,
-                onUpdate: (latest) => window.scrollTo(0, latest),
-                onComplete: () => {
-                    setTimeout(() => {
-                        isManualScrolling.current = false
-                    }, 50)
-                }
-            })
-        } else {
-            setActiveTab(item.id)
+    const handleNavClick = (e: React.MouseEvent, item: typeof navItems[0]) => {
+        // About Me and Experience always resolve to /journey. Only when
+        // already on /journey do they smooth-scroll in place: About Me
+        // to the hero's settled state, Experience to the Timeline.
+        // From any other page the Link navigates normally; the old code
+        // intercepted the click on home and scrolled within the home
+        // page instead (About Me to #journey-section, Experience to the
+        // top because #experience does not exist there).
+        if (pathname === '/journey' && item.id === 'about') {
+            const pin = document.getElementById('journey-hero-pin')
+            if (pin && pin.offsetHeight > 0) {
+                e.preventDefault()
+                setActiveTab(item.id)
+                smoothScrollTo(pin.getBoundingClientRect().top + window.scrollY + HERO_SETTLED_PROGRESS * (pin.offsetHeight - window.innerHeight))
+            }
+            return
         }
+        if (pathname === '/journey' && item.id === 'experience') {
+            const targetEl = document.getElementById('experience')
+            if (targetEl) {
+                e.preventDefault()
+                setActiveTab(item.id)
+                const offset = 100
+                const bodyRect = document.body.getBoundingClientRect().top
+                const elementRect = targetEl.getBoundingClientRect().top
+                smoothScrollTo(elementRect - bodyRect - offset)
+            }
+            return
+        }
+        // Home on the home page scrolls back to the top; from anywhere
+        // else the Link navigates to / and Next.js scrolls to the top.
+        if (pathname === '/' && item.href === '/') {
+            e.preventDefault()
+            setActiveTab(item.id)
+            smoothScrollTo(0)
+            return
+        }
+        setActiveTab(item.id)
     }
 
     const forceDark = pathname === '/' && isHomeAnimated

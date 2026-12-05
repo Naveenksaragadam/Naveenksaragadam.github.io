@@ -30,8 +30,8 @@ const menuItems: { category: string; items: MenuItem[] }[] = [
         category: "Pages",
         items: [
             { name: 'Home', href: '/#main-content', icon: Home, description: 'Go to homepage' },
-            { name: 'Work', href: '/#work-section', icon: Briefcase, description: 'View my selected work' },
-            { name: 'Journey', href: '/#journey-section', icon: Command, description: 'Career & Education' },
+            { name: 'About Me', href: '/journey', icon: Command, description: 'Career & Education' },
+            { name: 'Experience', href: '/journey#experience', icon: Briefcase, description: 'View my selected work' },
             { name: 'Contact', href: 'contact-modal', icon: Mail, description: 'Get in touch' },
         ]
     },
