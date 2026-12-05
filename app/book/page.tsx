@@ -125,7 +125,7 @@ export default function BookPage() {
     }
 
     return (
-        <main id="main-content" className="min-h-screen bg-[#0a0a0a] selection:bg-white/20">
+        <main id="main-content" className="min-h-screen selection:bg-zinc-900/20 dark:selection:bg-white/20">
 
             <div className="relative pt-32 pb-24 px-6">
                 <div className="max-w-6xl mx-auto">
@@ -137,7 +137,7 @@ export default function BookPage() {
                     >
                         <Link
                             href="/"
-                            className="inline-flex items-center gap-2 text-zinc-500 hover:text-white transition-colors group"
+                            className="inline-flex items-center gap-2 text-zinc-500 hover:text-zinc-900 dark:hover:text-white transition-colors group"
                         >
                             <ArrowLeft size={16} className="group-hover:-translate-x-1 transition-transform" />
                             <span className="text-sm font-medium tracking-wide">Back to Home</span>
@@ -151,12 +151,12 @@ export default function BookPage() {
                         transition={{ duration: 0.5 }}
                         className="flex justify-center mb-12"
                     >
-                        <div className="inline-flex p-1 bg-zinc-900/50 border border-white/5 rounded-lg backdrop-blur-sm">
+                        <div className="inline-flex p-1 bg-white dark:bg-zinc-900/50 border border-zinc-200 dark:border-white/5 rounded-lg backdrop-blur-sm shadow-sm dark:shadow-none">
                             <button
                                 onClick={() => switchTab('book')}
                                 className={`px-6 py-2 rounded-md text-sm font-medium transition-all duration-300 flex items-center gap-2 ${activeTab === 'book'
-                                    ? 'bg-zinc-800 text-white shadow-sm ring-1 ring-white/5'
-                                    : 'text-zinc-500 hover:text-zinc-300'
+                                    ? 'bg-zinc-900 dark:bg-zinc-800 text-white shadow-sm ring-1 ring-zinc-900/10 dark:ring-white/5'
+                                    : 'text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-300'
                                     }`}
                             >
                                 <Calendar size={14} />
@@ -165,8 +165,8 @@ export default function BookPage() {
                             <button
                                 onClick={() => switchTab('message')}
                                 className={`px-6 py-2 rounded-md text-sm font-medium transition-all duration-300 flex items-center gap-2 ${activeTab === 'message'
-                                    ? 'bg-zinc-800 text-white shadow-sm ring-1 ring-white/5'
-                                    : 'text-zinc-500 hover:text-zinc-300'
+                                    ? 'bg-zinc-900 dark:bg-zinc-800 text-white shadow-sm ring-1 ring-zinc-900/10 dark:ring-white/5'
+                                    : 'text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-300'
                                     }`}
                             >
                                 <MessageSquare size={14} />
@@ -185,12 +185,12 @@ export default function BookPage() {
                         {activeTab === 'book' ? (
                             <InterviewScheduler />
                         ) : (
-                            <div className="max-w-2xl mx-auto bg-zinc-900/50 border border-white/5 rounded-3xl p-8 backdrop-blur-xl">
+                            <div className="max-w-2xl mx-auto bg-white dark:bg-zinc-900/50 border border-zinc-200 dark:border-white/5 rounded-3xl p-8 backdrop-blur-xl shadow-sm dark:shadow-none">
                                 {!sent ? (
                                     <div className="space-y-6">
                                         <div className="text-center space-y-2">
-                                            <h3 className="text-2xl font-semibold text-white">Send a Message</h3>
-                                            <p className="text-zinc-400 text-sm">Got a project in mind? Let&apos;s talk.</p>
+                                            <h3 className="text-2xl font-semibold text-zinc-900 dark:text-white">Send a Message</h3>
+                                            <p className="text-zinc-500 dark:text-zinc-400 text-sm">Got a project in mind? Let&apos;s talk.</p>
                                         </div>
 
                                         <div className="space-y-4">
@@ -211,15 +211,15 @@ export default function BookPage() {
                                                     placeholder="Tell me about your vision..."
                                                     aria-invalid={messageError ? true : undefined}
                                                     aria-describedby={messageError ? "book-message-error" : undefined}
-                                                    className="w-full p-3 bg-black/40 border border-white/10 rounded-xl focus:ring-1 focus:ring-white/20 focus:border-white/20 outline-none transition-all text-white placeholder:text-zinc-600 resize-none"
+                                                    className="w-full p-3 bg-zinc-50 dark:bg-black/40 border border-zinc-200 dark:border-white/10 rounded-xl focus:ring-1 focus:ring-zinc-900/20 dark:focus:ring-white/20 focus:border-zinc-400 dark:focus:border-white/20 outline-none transition-all text-zinc-900 dark:text-white placeholder:text-zinc-400 dark:placeholder:text-zinc-600 resize-none"
                                                 />
                                                 {messageError && (
-                                                    <p id="book-message-error" role="alert" className="text-sm text-red-400">{messageError}</p>
+                                                    <p id="book-message-error" role="alert" className="text-sm text-red-600 dark:text-red-400">{messageError}</p>
                                                 )}
                                             </div>
                                             <div className="grid grid-cols-2 gap-4">
                                                 <div className="space-y-2">
-                                                    <label htmlFor="book-name" className="text-xs font-medium text-zinc-500 uppercase tracking-wider ml-1">Name <span className="text-red-400 normal-case tracking-normal" aria-hidden="true">*</span></label>
+                                                    <label htmlFor="book-name" className="text-xs font-medium text-zinc-500 uppercase tracking-wider ml-1">Name <span className="text-red-500 dark:text-red-400 normal-case tracking-normal" aria-hidden="true">*</span></label>
                                                     <input
                                                         id="book-name"
                                                         ref={nameInputRef}
@@ -231,14 +231,14 @@ export default function BookPage() {
                                                         aria-required="true"
                                                         aria-invalid={nameError ? true : undefined}
                                                         aria-describedby={nameError ? "book-name-error" : undefined}
-                                                        className="w-full p-3 bg-black/40 border border-white/10 rounded-xl focus:ring-1 focus:ring-white/20 focus:border-white/20 outline-none transition-all text-white placeholder:text-zinc-600"
+                                                        className="w-full p-3 bg-zinc-50 dark:bg-black/40 border border-zinc-200 dark:border-white/10 rounded-xl focus:ring-1 focus:ring-zinc-900/20 dark:focus:ring-white/20 focus:border-zinc-400 dark:focus:border-white/20 outline-none transition-all text-zinc-900 dark:text-white placeholder:text-zinc-400 dark:placeholder:text-zinc-600"
                                                     />
                                                     {nameError && (
-                                                        <p id="book-name-error" role="alert" className="text-sm text-red-400">{nameError}</p>
+                                                        <p id="book-name-error" role="alert" className="text-sm text-red-600 dark:text-red-400">{nameError}</p>
                                                     )}
                                                 </div>
                                                 <div className="space-y-2">
-                                                    <label htmlFor="book-email" className="text-xs font-medium text-zinc-500 uppercase tracking-wider ml-1">Email <span className="text-red-400 normal-case tracking-normal" aria-hidden="true">*</span></label>
+                                                    <label htmlFor="book-email" className="text-xs font-medium text-zinc-500 uppercase tracking-wider ml-1">Email <span className="text-red-500 dark:text-red-400 normal-case tracking-normal" aria-hidden="true">*</span></label>
                                                     <input
                                                         id="book-email"
                                                         ref={emailInputRef}
@@ -256,10 +256,10 @@ export default function BookPage() {
                                                         aria-required="true"
                                                         aria-invalid={emailError ? true : undefined}
                                                         aria-describedby={emailError ? "book-email-error" : undefined}
-                                                        className="w-full p-3 bg-black/40 border border-white/10 rounded-xl focus:ring-1 focus:ring-white/20 focus:border-white/20 outline-none transition-all text-white placeholder:text-zinc-600"
+                                                        className="w-full p-3 bg-zinc-50 dark:bg-black/40 border border-zinc-200 dark:border-white/10 rounded-xl focus:ring-1 focus:ring-zinc-900/20 dark:focus:ring-white/20 focus:border-zinc-400 dark:focus:border-white/20 outline-none transition-all text-zinc-900 dark:text-white placeholder:text-zinc-400 dark:placeholder:text-zinc-600"
                                                     />
                                                     {emailError && (
-                                                        <p id="book-email-error" role="alert" className="text-sm text-red-400">{emailError}</p>
+                                                        <p id="book-email-error" role="alert" className="text-sm text-red-600 dark:text-red-400">{emailError}</p>
                                                     )}
                                                 </div>
                                             </div>
@@ -281,22 +281,22 @@ export default function BookPage() {
                                                     inputMode="tel"
                                                     aria-invalid={phoneError ? true : undefined}
                                                     aria-describedby={phoneError ? "book-phone-error" : undefined}
-                                                    className="w-full p-3 bg-black/40 border border-white/10 rounded-xl focus:ring-1 focus:ring-white/20 focus:border-white/20 outline-none transition-all text-white placeholder:text-zinc-600"
+                                                    className="w-full p-3 bg-zinc-50 dark:bg-black/40 border border-zinc-200 dark:border-white/10 rounded-xl focus:ring-1 focus:ring-zinc-900/20 dark:focus:ring-white/20 focus:border-zinc-400 dark:focus:border-white/20 outline-none transition-all text-zinc-900 dark:text-white placeholder:text-zinc-400 dark:placeholder:text-zinc-600"
                                                 />
                                                 {phoneError && (
-                                                    <p id="book-phone-error" role="alert" className="text-sm text-red-400">{phoneError}</p>
+                                                    <p id="book-phone-error" role="alert" className="text-sm text-red-600 dark:text-red-400">{phoneError}</p>
                                                 )}
                                             </div>
                                             <button
                                                 type="button"
                                                 onClick={handleSend}
                                                 disabled={sending}
-                                                className="w-full py-3 bg-white text-black font-semibold rounded-xl hover:bg-zinc-200 transition-colors disabled:opacity-40 disabled:cursor-not-allowed inline-flex items-center justify-center gap-2"
+                                                className="w-full py-3 bg-zinc-900 dark:bg-white text-white dark:text-black font-semibold rounded-xl hover:bg-zinc-800 dark:hover:bg-zinc-200 transition-colors disabled:opacity-40 disabled:cursor-not-allowed inline-flex items-center justify-center gap-2"
                                             >
                                                 <Send size={16} />
                                                 {sending ? "Sending…" : "Send Message"}
                                             </button>
-                                            <p className="text-center text-xs text-zinc-600">Sends straight from here, no email app needed.</p>
+                                            <p className="text-center text-xs text-zinc-500 dark:text-zinc-600">Sends straight from here, no email app needed.</p>
                                         </div>
                                     </div>
                                 ) : (
@@ -304,21 +304,21 @@ export default function BookPage() {
                                         <div className="mx-auto w-11 h-11 rounded-full bg-green-500/10 flex items-center justify-center">
                                             <Check size={20} className="text-green-400" />
                                         </div>
-                                        <h3 className="text-xl font-semibold text-white">Message sent</h3>
-                                        <p className="text-sm text-zinc-400 leading-relaxed">
+                                        <h3 className="text-xl font-semibold text-zinc-900 dark:text-white">Message sent</h3>
+                                        <p className="text-sm text-zinc-500 dark:text-zinc-400 leading-relaxed">
                                             {sentVia === "direct"
                                                 ? "Thanks, your message is on its way to me. I'll get back to you soon."
                                                 : "Gmail should have opened in a new tab with your message ready to send. Just hit Send there and I'll get back to you soon."}
                                         </p>
                                         {sentVia === "gmail" && (
-                                            <p className="text-xs text-zinc-600">
+                                            <p className="text-xs text-zinc-500 dark:text-zinc-600">
                                                 If Gmail didn&apos;t open, email me directly at naveens0519@gmail.com.
                                             </p>
                                         )}
                                         <button
                                             type="button"
                                             onClick={resetForm}
-                                            className="mt-2 px-6 py-2.5 bg-white text-black text-sm font-semibold rounded-xl hover:bg-zinc-200 transition-colors"
+                                            className="mt-2 px-6 py-2.5 bg-zinc-900 dark:bg-white text-white dark:text-black text-sm font-semibold rounded-xl hover:bg-zinc-800 dark:hover:bg-zinc-200 transition-colors"
                                         >
                                             Write another
                                         </button>
