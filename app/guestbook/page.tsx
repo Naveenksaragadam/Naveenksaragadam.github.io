@@ -14,7 +14,7 @@ interface GuestbookEntry {
     createdAt: string
 }
 
-const ADMIN_TOKEN_KEY = 'gb-admin-token'
+const ADMIN_SESSION_KEY = 'gb-admin-session'
 
 // Public display name: first name plus the last-name initial only.
 // The full last name is still collected on the form and stored, it is
@@ -26,14 +26,33 @@ function displayName(firstName: string, lastName: string): string {
 }
 
 // Checks the admin token against the server without deleting anything.
-// DELETE with no id is the unlock probe: 200 means the token is valid.
-async function verifyToken(token: string): Promise<boolean> {
+// DELETE with no id is the unlock probe: 200 means the token is valid,
+// and a valid unlock returns a 24h session bound to this IP.
+async function verifyToken(token: string): Promise<{ valid: boolean; session?: string }> {
     try {
         const res = await fetch('/api/guestbook', {
             method: 'DELETE',
             headers: { Authorization: `Bearer ${token}` },
         })
-        return res.ok
+        if (!res.ok) return { valid: false }
+        const data = (await res.json()) as { session?: string }
+        return { valid: true, session: data.session }
+    } catch {
+        return { valid: false }
+    }
+}
+
+// Is a saved admin session still valid for this IP? The page starts
+// locked on every load; a session only keeps it unlocked for the IP
+// that unlocked it, and nowhere else.
+async function checkAdminSession(session: string): Promise<boolean> {
+    try {
+        const res = await fetch('/api/guestbook?admin=1', {
+            headers: { 'x-admin-session': session },
+        })
+        if (!res.ok) return false
+        const data = (await res.json()) as { unlocked?: boolean }
+        return data.unlocked === true
     } catch {
         return false
     }
@@ -67,6 +86,7 @@ export default function GuestbookPage() {
 
     const [showAdmin, setShowAdmin] = useState(false)
     const [adminToken, setAdminToken] = useState('')
+    const [adminSession, setAdminSession] = useState('')
     const [showToken, setShowToken] = useState(false)
     const [adminUnlocked, setAdminUnlocked] = useState(false)
     const [adminError, setAdminError] = useState<string | null>(null)
@@ -100,18 +120,20 @@ export default function GuestbookPage() {
                 if (!cancelled) setLoading(false)
             })
         try {
-            const saved = window.sessionStorage.getItem(ADMIN_TOKEN_KEY)
+            const saved = window.sessionStorage.getItem(ADMIN_SESSION_KEY)
             if (saved) {
-                // A saved token from an earlier session is checked, not
-                // trusted: a wrong one is cleared and stays locked.
-                verifyToken(saved).then((valid) => {
+                // A saved session is checked against this IP, not
+                // trusted: it only stays unlocked for the IP that
+                // unlocked it. Anyone else, or a different IP, starts
+                // locked, and a bad session is cleared.
+                checkAdminSession(saved).then((unlocked) => {
                     if (cancelled) return
-                    if (valid) {
-                        setAdminToken(saved)
+                    if (unlocked) {
+                        setAdminSession(saved)
                         setAdminUnlocked(true)
                     } else {
                         try {
-                            window.sessionStorage.removeItem(ADMIN_TOKEN_KEY)
+                            window.sessionStorage.removeItem(ADMIN_SESSION_KEY)
                         } catch {
                             // Ignore.
                         }
@@ -193,17 +215,23 @@ export default function GuestbookPage() {
             // The token is checked against the server before unlocking,
             // so a wrong token fails here instead of at delete time.
             // The feedback is success or failure only, no admin detail.
-            const valid = await verifyToken(token)
+            // A valid unlock returns an IP-bound session; the page
+            // stores the session, never the raw token, and the pasted
+            // token is cleared from the input.
+            const { valid, session } = await verifyToken(token)
             if (!valid) {
                 setAdminError('Wrong token. Please try again.')
                 return
             }
-            try {
-                window.sessionStorage.setItem(ADMIN_TOKEN_KEY, token)
-            } catch {
-                // sessionStorage unavailable; keep the token in memory only.
+            if (session) {
+                setAdminSession(session)
+                try {
+                    window.sessionStorage.setItem(ADMIN_SESSION_KEY, session)
+                } catch {
+                    // sessionStorage unavailable; unlock lasts for this page only.
+                }
             }
-            setAdminToken(token)
+            setAdminToken('')
             setAdminUnlocked(true)
             setShowAdmin(false)
         } finally {
@@ -213,11 +241,12 @@ export default function GuestbookPage() {
 
     function lockAdmin() {
         try {
-            window.sessionStorage.removeItem(ADMIN_TOKEN_KEY)
+            window.sessionStorage.removeItem(ADMIN_SESSION_KEY)
         } catch {
             // Ignore.
         }
         setAdminToken('')
+        setAdminSession('')
         setAdminUnlocked(false)
     }
 
@@ -225,14 +254,17 @@ export default function GuestbookPage() {
         if (!window.confirm(`Delete the entry from ${entry.firstName} ${entry.lastName}?`)) return
         setDeletingId(entry.id)
         try {
+            // Delete is authorized by the IP-bound session, not the raw
+            // token: only a token-holder could have minted it, and it
+            // only works from the IP that unlocked.
             const res = await fetch(`/api/guestbook?id=${encodeURIComponent(entry.id)}`, {
                 method: 'DELETE',
-                headers: { Authorization: `Bearer ${adminToken}` },
+                headers: { 'x-admin-session': adminSession },
             })
             const data = (await res.json()) as { ok?: boolean; error?: string }
             if (!res.ok || !data.ok) {
                 if (res.status === 401) {
-                    setAdminError('Wrong token. Delete is locked again.')
+                    setAdminError('Delete is locked again.')
                     lockAdmin()
                 } else {
                     setFormError(data.error ?? 'Could not delete the entry.')

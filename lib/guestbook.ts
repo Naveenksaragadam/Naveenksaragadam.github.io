@@ -8,7 +8,12 @@
 //   DATABASE_URL — direct connection, used for migrations.
 // Delete is owner-only, guarded by a secret token (never committed):
 //   GUESTBOOK_ADMIN_TOKEN — generate with `openssl rand -hex 32`.
-import { timingSafeEqual } from "crypto";
+// Unlocking with the token issues a short-lived admin session bound to
+// the IP that unlocked: HMAC-SHA256 of `ip.expiry`, keyed by the token
+// itself, so only the server can mint one and it cannot be replayed
+// from another IP. The page stores the session, never the raw token,
+// and the server keeps no record of unlocked IPs.
+import { createHmac, timingSafeEqual } from "crypto";
 import { Pool } from "pg";
 
 export interface GuestbookEntry {
@@ -103,6 +108,35 @@ export function isAdminToken(token: string | null): boolean {
     const expected = process.env.GUESTBOOK_ADMIN_TOKEN;
     if (!expected || !token) return false;
     const a = Buffer.from(token);
+    const b = Buffer.from(expected);
+    if (a.length !== b.length) return false;
+    return timingSafeEqual(a, b);
+}
+
+// Admin sessions: 24h, bound to the IP that unlocked. The session value
+// is `expiry.signature`; the IP itself is never stored or sent, it is
+// only an HMAC input, so a session minted for one IP fails from any
+// other. Only a valid token can mint one (the token is the HMAC key).
+const ADMIN_SESSION_TTL_SECONDS = 24 * 60 * 60;
+
+export function createAdminSession(ip: string): string | null {
+    const secret = process.env.GUESTBOOK_ADMIN_TOKEN;
+    if (!secret) return null;
+    const expiry = Math.floor(Date.now() / 1000) + ADMIN_SESSION_TTL_SECONDS;
+    const signature = createHmac("sha256", secret).update(`${ip}.${expiry}`).digest("hex");
+    return `${expiry}.${signature}`;
+}
+
+export function verifyAdminSession(session: string | null, ip: string): boolean {
+    const secret = process.env.GUESTBOOK_ADMIN_TOKEN;
+    if (!secret || !session) return false;
+    const dot = session.indexOf(".");
+    if (dot <= 0) return false;
+    const expiry = Number(session.slice(0, dot));
+    const signature = session.slice(dot + 1);
+    if (!Number.isFinite(expiry) || expiry < Date.now() / 1000) return false;
+    const expected = createHmac("sha256", secret).update(`${ip}.${expiry}`).digest("hex");
+    const a = Buffer.from(signature);
     const b = Buffer.from(expected);
     if (a.length !== b.length) return false;
     return timingSafeEqual(a, b);

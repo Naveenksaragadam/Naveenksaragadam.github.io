@@ -46,11 +46,17 @@
   see, so nothing hints at delete. Unlock verifies the token against
   the server before unlocking; the feedback is success or failure
   only ("Wrong token. Please try again."). The token box has an eye
-  toggle to show or hide the pasted token. A saved token from an
-  earlier session is re-verified on page load and cleared if it no
-  longer matches. The token lives in sessionStorage for the session.
-  Delete sends it as a Bearer token; the server compares with
-  `timingSafeEqual`. A 401 re-locks the UI.
+  toggle to show or hide the pasted token. A valid unlock mints a
+  24h admin session bound to the IP that unlocked (HMAC of
+  `ip.expiry`, keyed by the token itself, so only the server can mint
+  one and it cannot be replayed from another IP). The page stores the
+  session in sessionStorage, never the raw token, and the pasted token
+  is cleared from the input. On load the page starts locked and checks
+  the saved session against the current IP (`GET ?admin=1`): it only
+  stays unlocked for the same IP, anyone else starts locked, and a bad
+  or expired session is cleared. No token means no unlock, ever.
+  Delete sends the session header; the server accepts it or a Bearer
+  token, compared with `timingSafeEqual`. A 401 re-locks the UI.
   No accounts, no OAuth — proportionate for a personal guestbook.
 - **Page: `app/guestbook/page.tsx`** — same look (serif italic
   entries), first name + last name + message form, Turnstile widget,

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { randomUUID } from "crypto";
 import {
+    createAdminSession,
     deleteEntry,
     getPool,
     isAdminToken,
@@ -8,16 +9,21 @@ import {
     listEntries,
     storeEntry,
     validateEntry,
+    verifyAdminSession,
     type GuestbookEntry,
 } from "@/lib/guestbook";
 
 export const runtime = "nodejs";
 
 // GET /api/guestbook — public list, newest first.
+// GET /api/guestbook?admin=1 — is this IP's saved admin session still
+// valid? Answers { unlocked: true/false }; it never unlocks anything.
 // POST /api/guestbook — create an entry (rate limit, honeypot, Turnstile).
-// DELETE /api/guestbook?id=... — owner-only, Bearer GUESTBOOK_ADMIN_TOKEN.
+// DELETE /api/guestbook?id=... — owner-only, Bearer GUESTBOOK_ADMIN_TOKEN
+// or a valid x-admin-session for this IP (see lib/guestbook.ts).
 // DELETE with no id is the admin unlock probe from the page: the token
-// is checked first, so 200 means the token is valid, 401 means wrong.
+// is checked first, so 200 means the token is valid, 401 means wrong;
+// a valid unlock returns a 24h session bound to the caller's IP.
 // Env vars (Vercel + .env.local, never committed):
 //   DATABASE_URL_POOLED / DATABASE_URL — set automatically by the Prisma
 //     Marketplace integration. The table comes from db/schema.sql.
@@ -74,7 +80,14 @@ function tableMissingResponse() {
     );
 }
 
-export async function GET() {
+export async function GET(req: Request) {
+    if (new URL(req.url).searchParams.get("admin") === "1") {
+        // Unlock check only: a saved session stays valid for the IP that
+        // unlocked it, and nowhere else. Nothing is unlocked here.
+        const session = req.headers.get("x-admin-session") ?? "";
+        const unlocked = verifyAdminSession(session, getClientIp(req));
+        return NextResponse.json({ ok: true, unlocked });
+    }
     const pool = getPool();
     if (!pool) {
         return NextResponse.json({ ok: true, configured: false, entries: [] });
@@ -175,25 +188,32 @@ export async function POST(req: Request) {
 }
 
 export async function DELETE(req: Request) {
-    // Owner-only. The token is checked before the database so a wrong
-    // token gets 401 even when the store is not configured.
+    // Owner-only. The token or a valid session for this IP is checked
+    // before the database, so a wrong one gets 401 even when the store
+    // is not configured. No token means no unlock, ever: a session can
+    // only be minted by a valid token, and only works from the IP that
+    // unlocked.
     if (!process.env.GUESTBOOK_ADMIN_TOKEN) {
         return NextResponse.json(
             { ok: false, error: "Delete is not set up yet." },
             { status: 503 }
         );
     }
+    const ip = getClientIp(req);
     const auth = req.headers.get("authorization") ?? "";
     const token = auth.startsWith("Bearer ") ? auth.slice(7) : "";
-    if (!isAdminToken(token)) {
+    const session = req.headers.get("x-admin-session") ?? "";
+    const authorized = isAdminToken(token) || verifyAdminSession(session, ip);
+    if (!authorized) {
         return NextResponse.json({ ok: false, error: "Not authorized." }, { status: 401 });
     }
 
     const id = new URL(req.url).searchParams.get("id") ?? "";
     if (!id) {
-        // No id: this is the admin unlock probe from the page. The token
-        // already passed the check above, so the token is valid.
-        return NextResponse.json({ ok: true, verified: true });
+        // No id: this is the admin unlock probe from the page. The caller
+        // is authorized, so mint a fresh 24h session for this IP. The
+        // page stores the session, never the raw token.
+        return NextResponse.json({ ok: true, verified: true, session: createAdminSession(ip) });
     }
 
     const pool = getPool();
