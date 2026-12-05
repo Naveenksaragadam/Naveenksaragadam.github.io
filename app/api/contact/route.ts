@@ -30,13 +30,27 @@ const RATE_LIMIT_MAX = 5
 const rateLimitHits = new Map<string, number[]>()
 
 function getClientIp(req: Request): string {
+    // X-Forwarded-For is a chain: client, proxy1, proxy2, ... The client
+    // can spoof every hop except the last one, which the trusted proxy
+    // (Vercel's edge) appends when the request reaches it. Take the last
+    // hop, not the first, so a spoofed first entry cannot fake the IP.
     const forwarded = req.headers.get("x-forwarded-for")
-    if (forwarded) return forwarded.split(",")[0].trim()
+    if (forwarded) {
+        const hops = forwarded.split(",").map((h) => h.trim()).filter(Boolean)
+        if (hops.length > 0) return hops[hops.length - 1]
+    }
     return req.headers.get("x-real-ip") ?? "unknown"
 }
 
 function isRateLimited(ip: string): boolean {
     const now = Date.now()
+    // Evict entries whose hits are all older than the window, so the map
+    // does not grow forever across requests on a warm serverless instance.
+    for (const [key, times] of rateLimitHits) {
+        const fresh = times.filter((t) => now - t < RATE_LIMIT_WINDOW_MS)
+        if (fresh.length === 0) rateLimitHits.delete(key)
+        else rateLimitHits.set(key, fresh)
+    }
     const hits = (rateLimitHits.get(ip) ?? []).filter((t) => now - t < RATE_LIMIT_WINDOW_MS)
     if (hits.length >= RATE_LIMIT_MAX) {
         rateLimitHits.set(ip, hits)
@@ -90,10 +104,17 @@ export async function POST(req: Request) {
             const verifyRes = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
                 method: "POST",
                 headers: { "Content-Type": "application/x-www-form-urlencoded" },
-                body: new URLSearchParams({ secret: turnstileSecret, response: token }),
+                body: new URLSearchParams({ secret: turnstileSecret, response: token, remoteip: ip }),
             })
-            const verifyData = (await verifyRes.json()) as { success?: boolean }
-            if (!verifyData.success) {
+            // success alone is not enough: a token minted for another
+            // host must not verify here. The widget only runs on the
+            // production site and on localhost (local dev), so accept
+            // exactly those two hostnames.
+            const verifyData = (await verifyRes.json()) as { success?: boolean; hostname?: string }
+            const hostnameOk =
+                typeof verifyData.hostname === "string" &&
+                ["naveen-s.vercel.app", "localhost"].includes(verifyData.hostname)
+            if (!verifyData.success || !hostnameOk) {
                 return NextResponse.json(
                     { ok: false, error: "Verification failed. Please try again." },
                     { status: 400 }

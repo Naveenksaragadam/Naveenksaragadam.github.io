@@ -15,13 +15,34 @@ async function fetchWithAuth(url: string, options: RequestInit = {}) {
     return fetch(url, { ...options, headers, next: { revalidate: 3600 } })
 }
 
+// Retry with backoff (2 retries: 500ms, then 1000ms) for single-shot
+// fetches that have no other fallback. The contributions fetch already
+// falls back GraphQL -> public page -> REST events; the profile fetch
+// had nothing, so a transient GitHub blip blanked the stats.
+async function fetchWithRetry(url: string, options: RequestInit = {}, retries = 2): Promise<Response> {
+    let lastError: unknown = new Error('GitHub fetch failed')
+    for (let attempt = 0; attempt <= retries; attempt++) {
+        try {
+            const res = await fetchWithAuth(url, options)
+            if (res.ok) return res
+            lastError = new Error(`GitHub fetch failed: ${res.status}`)
+        } catch (e) {
+            lastError = e
+        }
+        if (attempt < retries) {
+            await new Promise((r) => setTimeout(r, 500 * (attempt + 1)))
+        }
+    }
+    throw lastError
+}
+
 export async function GET(request: NextRequest) {
     const searchParams = request.nextUrl.searchParams
     const action = searchParams.get('action')
 
     try {
         if (action === 'user') {
-            const response = await fetchWithAuth(`https://api.github.com/users/${USERNAME}`)
+            const response = await fetchWithRetry(`https://api.github.com/users/${USERNAME}`)
             if (!response.ok) throw new Error('Failed to fetch user')
             const data = await response.json()
             return NextResponse.json({

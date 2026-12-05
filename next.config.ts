@@ -32,7 +32,7 @@ const nextConfig: NextConfig = {
       "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
       "font-src 'self' https://fonts.gstatic.com",
       "img-src 'self' data: https://cdn.simpleicons.org https://upload.wikimedia.org https://grainy-gradients.vercel.app",
-      "connect-src 'self' https://calendly.com https://api.calendly.com https://challenges.cloudflare.com",
+      "connect-src 'self' https://va.vercel-scripts.com https://calendly.com https://api.calendly.com https://challenges.cloudflare.com",
       "frame-src https://calendly.com https://challenges.cloudflare.com",
       "object-src 'none'",
       "base-uri 'self'",

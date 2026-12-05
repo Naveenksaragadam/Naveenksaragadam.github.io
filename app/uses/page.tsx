@@ -43,6 +43,14 @@ const sections: { heading: string; items: { name: string; detail: string }[] }[]
             { name: "Vercel Analytics", detail: "Privacy-friendly page stats." },
         ],
     },
+    {
+        heading: "AI assistance",
+        items: [
+            { name: "Meta Muse", detail: "AI assistant that helped build this site." },
+            { name: "ChatGPT", detail: "AI assistant that helped build this site." },
+            { name: "Claude AI", detail: "AI assistant that helped build this site." },
+        ],
+    },
 ];
 
 export default function UsesPage() {

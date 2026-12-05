@@ -36,6 +36,17 @@ export default function SpotifyTile() {
         let failures = 0;
         let interval: ReturnType<typeof setInterval> | null = null;
 
+        const recordFailure = () => {
+            // Counts both kinds of failure: a network error (catch) and
+            // an error payload (HTTP 200 with json.error, e.g. Spotify
+            // creds missing). Either kind, 3 in a row stops polling.
+            failures += 1;
+            if (failures >= 3 && interval) {
+                clearInterval(interval);
+                interval = null;
+            }
+        };
+
         const fetchData = async () => {
             try {
                 const res = await fetch('/api/spotify');
@@ -43,14 +54,12 @@ export default function SpotifyTile() {
                 if (!json.error && json.title) {
                     setData(json);
                     failures = 0;
+                } else {
+                    recordFailure();
                 }
             } catch (e) {
-                failures += 1;
+                recordFailure();
                 console.error("Failed to fetch spotify data (using fallback)", e);
-                if (failures >= 3 && interval) {
-                    clearInterval(interval);
-                    interval = null;
-                }
             } finally {
                 setLoading(false);
             }

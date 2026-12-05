@@ -52,12 +52,15 @@
 ## Not done (deliberate)
 - PNG sequence duplicates NOT deleted (23.5 MB saved, but needs a git
   decision — they are committed files, not build output).
-- /book "Send Message" form still dead — awaiting his pick on which follow-up
-  card to fix (open since Dec 3). Only the tab switch is tracked.
+- /book "Send Message" form wired Dec 5 to POST /api/contact (Resend,
+  same backend as the modal composer; Gmail-compose fallback). The
+  "still dead" line above was stale and is now fixed.
 - Calendly still needs `CALENDLY_API_TOKEN` in Vercel (unverified) — the
   scheduler now fails gracefully instead of spinning.
-- Per-page canonicals for client pages (/work, /journey, /book) — they export
-  no metadata; home + privacy carry canonicals.
+- Per-page canonicals for client pages (/work, /journey, /book) — added
+  Dec 5 via per-route layout.tsx files (the pages are 'use client', so
+  metadata lives in the layout, not the page). Home + privacy carry
+  canonicals too.
 
 ## Merged from main (Dec 3, review branch, cca7e94)
 - Compact role pin (90vh outer, 32px gap), minimal holds (110vh), modal
@@ -131,3 +134,28 @@
   /api/contact empty honeypot 503 (no key), filled honeypot 400;
   "Download Resume" 2x in home HTML. (Banner text is client-rendered
   after mount, so it does not appear in SSR HTML — same as before.)
+
+## Code-review follow-ups (Dec 5, branch fix-code-review-followups)
+- CSP: `va.vercel-scripts.com` added to connect-src, so Vercel Analytics
+  beacons are no longer blocked in prod.
+- Rate limit (contact + guestbook routes): client IP is now the last
+  X-Forwarded-For hop (the one the trusted proxy appends), not the
+  spoofable first hop; the in-memory map evicts entries older than the
+  10-minute window on each check.
+- Turnstile siteverify (contact + guestbook routes): now sends the client
+  IP as remoteip and requires the response hostname to be
+  naveen-s.vercel.app or localhost (local dev), not just success.
+- Spotify tile: error-payload responses (HTTP 200 with json.error) now
+  count toward the 3 consecutive failures that stop polling, same as
+  network errors.
+- GitHub profile fetch: 2 retries with backoff (500ms, 1000ms) via a
+  fetchWithRetry helper; contributions already had a GraphQL -> page ->
+  REST fallback.
+- Per-page canonicals: /work, /journey, /book now carry title, description
+  and canonical via per-route layout.tsx files (pages are 'use client').
+- /uses page: AI credit added (Meta Muse, ChatGPT, Claude AI).
+- Deliberately NOT done here: the 120 PNG duplicates in public/sequence
+  (his git call), the live browser checks (skip link, modal Escape/focus,
+  mobile sequence, dark-mode toggle — manual, on his Mac).
+- Rollback: `git revert` the merge commit; no data migration, no env change.
+- Verified: tsc clean; home, /work, /journey, /book 200 on dev.
