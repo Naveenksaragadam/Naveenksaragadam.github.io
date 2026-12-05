@@ -9,6 +9,7 @@ import Link from 'next/link'
 import { useModal } from '../Providers'
 import { useTheme } from 'next-themes'
 import { usePathname } from 'next/navigation'
+import { scrollToPosition } from '@/lib/lenis'
 
 // Scroll progress where the pinned hero is fully revealed (badge,
 // headline, bios, socials, cards all in, exit fade not started).
@@ -88,13 +89,36 @@ export default function NewHero() {
         if (!window.matchMedia('(min-width: 1024px)').matches) return
         let raf = 0
         let cancelled = false
+        let userScrolled = false
         const deadline = performance.now() + 1500
+        // Visitor takeover: the moment the visitor wheels, touches, or
+        // uses a scroll key, the settle never fires. Without this the
+        // loop could fire late, as scrollY drops back to <= 10 while
+        // the visitor is wheeling up to the top, and its native smooth
+        // scroll would fight Lenis and freeze the page mid-pin.
+        const takeOver = () => {
+            userScrolled = true
+            cancelled = true
+            cancelAnimationFrame(raf)
+        }
+        const onKeyDown = (e: KeyboardEvent) => {
+            if (['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' '].includes(e.key)) {
+                takeOver()
+            }
+        }
+        window.addEventListener('wheel', takeOver, { passive: true })
+        window.addEventListener('touchmove', takeOver, { passive: true })
+        window.addEventListener('keydown', onKeyDown)
         const trySettle = () => {
             if (cancelled) return
             const pin = pinRef.current
-            if (pin && pin.offsetHeight > 0 && window.scrollY <= 10) {
+            if (pin && pin.offsetHeight > 0 && !userScrolled && window.scrollY <= 10) {
                 const target = pin.getBoundingClientRect().top + window.scrollY + HERO_SETTLED_PROGRESS * (pin.offsetHeight - window.innerHeight)
-                window.scrollTo({ top: target, behavior: 'smooth' })
+                // Lenis-owned scroll: a native smooth scrollTo is aborted
+                // mid-flight by Lenis's per-frame instant writes, which
+                // is the freeze. A Lenis scroll re-bases cleanly from
+                // the live position when the visitor wheels mid-flight.
+                scrollToPosition(target)
                 return
             }
             if (performance.now() < deadline) {
@@ -105,6 +129,9 @@ export default function NewHero() {
         return () => {
             cancelled = true
             cancelAnimationFrame(raf)
+            window.removeEventListener('wheel', takeOver)
+            window.removeEventListener('touchmove', takeOver)
+            window.removeEventListener('keydown', onKeyDown)
         }
     }, [pathname])
 
