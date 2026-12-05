@@ -41,13 +41,16 @@
   valid. All queries are parameterized; no string-built SQL.
 - **Delete (owner-only):** a shared secret, `GUESTBOOK_ADMIN_TOKEN`
   (generate with `openssl rand -hex 32`), in Vercel + `.env.local`.
-  The page has a small Admin unlock that verifies the token against
-  the server before unlocking (wrong token fails there, with the
-  message "Wrong token. Check the token in .env.local and try
-  again."); a saved token from an earlier session is re-verified on
-  page load and cleared if it no longer matches. The token lives in
-  sessionStorage for the session. Delete sends it as a Bearer token;
-  the server compares with `timingSafeEqual`. A 401 re-locks the UI.
+  The page has a discreet unlock: a small lock icon at the bottom
+  opens the token box, with no "Admin" label anywhere a visitor can
+  see, so nothing hints at delete. Unlock verifies the token against
+  the server before unlocking; the feedback is success or failure
+  only ("Wrong token. Please try again."). The token box has an eye
+  toggle to show or hide the pasted token. A saved token from an
+  earlier session is re-verified on page load and cleared if it no
+  longer matches. The token lives in sessionStorage for the session.
+  Delete sends it as a Bearer token; the server compares with
+  `timingSafeEqual`. A 401 re-locks the UI.
   No accounts, no OAuth — proportionate for a personal guestbook.
 - **Page: `app/guestbook/page.tsx`** — same look (serif italic
   entries), first name + last name + message form, Turnstile widget,

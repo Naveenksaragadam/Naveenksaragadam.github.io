@@ -2,7 +2,7 @@
 
 import { motion } from 'framer-motion'
 import { useEffect, useState } from 'react'
-import { Send, Trash2 } from 'lucide-react'
+import { Eye, EyeOff, Lock, Send, Trash2 } from 'lucide-react'
 import TurnstileWidget from '../components/TurnstileWidget'
 import { trackEvent } from '@/lib/analytics'
 
@@ -67,6 +67,7 @@ export default function GuestbookPage() {
 
     const [showAdmin, setShowAdmin] = useState(false)
     const [adminToken, setAdminToken] = useState('')
+    const [showToken, setShowToken] = useState(false)
     const [adminUnlocked, setAdminUnlocked] = useState(false)
     const [adminError, setAdminError] = useState<string | null>(null)
     const [unlocking, setUnlocking] = useState(false)
@@ -183,7 +184,7 @@ export default function GuestbookPage() {
     async function unlockAdmin() {
         const token = adminToken.trim()
         if (!token) {
-            setAdminError('Enter the admin token to unlock delete.')
+            setAdminError('Enter the token.')
             return
         }
         setAdminError(null)
@@ -191,9 +192,10 @@ export default function GuestbookPage() {
         try {
             // The token is checked against the server before unlocking,
             // so a wrong token fails here instead of at delete time.
+            // The feedback is success or failure only, no admin detail.
             const valid = await verifyToken(token)
             if (!valid) {
-                setAdminError('Wrong token. Check the token in .env.local and try again.')
+                setAdminError('Wrong token. Please try again.')
                 return
             }
             try {
@@ -364,7 +366,9 @@ export default function GuestbookPage() {
                         )}
                     </form>
 
-                    {/* Admin unlock (owner only) */}
+                    {/* Admin unlock (owner only). Deliberately discreet:
+                        a small lock icon, no "Admin" label anywhere a
+                        visitor can see, so nothing hints at delete. */}
                     <div className="max-w-md mx-auto w-full text-right">
                         {adminUnlocked ? (
                             <button
@@ -372,21 +376,31 @@ export default function GuestbookPage() {
                                 onClick={lockAdmin}
                                 className="text-xs text-zinc-500 dark:text-zinc-500 hover:text-zinc-900 dark:hover:text-white underline underline-offset-2"
                             >
-                                Admin unlocked, lock
+                                Unlocked, lock
                             </button>
                         ) : showAdmin ? (
                             <span className="inline-flex items-center gap-2">
-                                <input
-                                    type="password"
-                                    value={adminToken}
-                                    onChange={(e) => setAdminToken(e.target.value)}
-                                    onKeyDown={(e) => {
-                                        if (e.key === 'Enter') unlockAdmin()
-                                    }}
-                                    placeholder="Admin token"
-                                    aria-label="Admin token"
-                                    className="w-44 px-3 py-1.5 text-sm bg-white/50 dark:bg-zinc-900/50 border border-zinc-200 dark:border-white/10 rounded-lg focus:outline-none text-zinc-900 dark:text-white"
-                                />
+                                <span className="relative inline-flex items-center">
+                                    <input
+                                        type={showToken ? 'text' : 'password'}
+                                        value={adminToken}
+                                        onChange={(e) => setAdminToken(e.target.value)}
+                                        onKeyDown={(e) => {
+                                            if (e.key === 'Enter') unlockAdmin()
+                                        }}
+                                        placeholder="Token"
+                                        aria-label="Token"
+                                        className="w-44 px-3 py-1.5 pr-9 text-sm bg-white/50 dark:bg-zinc-900/50 border border-zinc-200 dark:border-white/10 rounded-lg focus:outline-none text-zinc-900 dark:text-white"
+                                    />
+                                    <button
+                                        type="button"
+                                        onClick={() => setShowToken((v) => !v)}
+                                        aria-label={showToken ? 'Hide token' : 'Show token'}
+                                        className="absolute right-2 p-1 text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200"
+                                    >
+                                        {showToken ? <EyeOff size={16} /> : <Eye size={16} />}
+                                    </button>
+                                </span>
                                 <button
                                     type="button"
                                     onClick={unlockAdmin}
@@ -400,9 +414,10 @@ export default function GuestbookPage() {
                             <button
                                 type="button"
                                 onClick={() => setShowAdmin(true)}
-                                className="text-xs text-zinc-500 dark:text-zinc-500 hover:text-zinc-900 dark:hover:text-white underline underline-offset-2"
+                                aria-label="Admin"
+                                className="p-1 text-zinc-300 dark:text-zinc-700 hover:text-zinc-500 dark:hover:text-zinc-400 transition-colors"
                             >
-                                Admin
+                                <Lock size={14} />
                             </button>
                         )}
                         {adminError && (
