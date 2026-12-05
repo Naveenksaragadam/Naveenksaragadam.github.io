@@ -29,11 +29,20 @@ export const metadata: Metadata = {
     siteName: "Naveen Saragadam",
     locale: "en_US",
     type: "website",
+    images: [
+      {
+        url: "/og-image.jpg",
+        width: 1200,
+        height: 630,
+        alt: "Naveen Saragadam, Senior AI Forward Deployed Engineer",
+      },
+    ],
   },
   twitter: {
-    card: "summary",
+    card: "summary_large_image",
     title: "Naveen Saragadam | Senior AI Forward Deployed Engineer",
     description: "Senior AI Forward Deployed Engineer with 14+ years across AI, Generative AI, Agentic AI and data platform engineering.",
+    images: ["/og-image.jpg"],
   },
 };
 
