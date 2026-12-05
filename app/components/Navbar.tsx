@@ -1,11 +1,12 @@
 'use client'
 
 import React from 'react'
-import { motion, useScroll, animate } from 'framer-motion'
+import { motion, useScroll } from 'framer-motion'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import ThemeToggle from './ThemeToggle'
 import { HERO_SETTLED_PROGRESS } from './experience/NewHero'
+import { scrollToPosition } from '@/lib/lenis'
 
 // About Me and Experience are page links, not home-page sections:
 // About Me goes to /journey (settled hero), Experience to
@@ -68,21 +69,30 @@ export default function Navbar() {
 
     // Smooth-scroll helper shared by the in-page nav targets. While it
     // runs, the scroll listener above is paused so it cannot override
-    // the tab the user just clicked.
+    // the tab the user just clicked. The scroll itself is Lenis-owned:
+    // the old framer-motion spring wrote window.scrollTo on every
+    // frame, which fights Lenis and freezes the page mid-pin when the
+    // visitor wheels during it. A wheel or touch from the visitor ends
+    // the programmatic scroll and the tab listener resumes tracking
+    // their scroll instead of staying frozen on the clicked tab.
     const smoothScrollTo = (position: number) => {
         isManualScrolling.current = true
-        const currentScroll = window.scrollY
-        animate(currentScroll, position, {
-            type: "spring",
-            bounce: 0,
-            duration: 1.2,
-            onUpdate: (latest) => window.scrollTo(0, latest),
-            onComplete: () => {
-                setTimeout(() => {
-                    isManualScrolling.current = false
-                }, 50)
-            }
-        })
+        let done = false
+        function finish() {
+            if (done) return
+            done = true
+            window.removeEventListener('wheel', cancel)
+            window.removeEventListener('touchmove', cancel)
+            setTimeout(() => {
+                isManualScrolling.current = false
+            }, 50)
+        }
+        function cancel() {
+            finish()
+        }
+        window.addEventListener('wheel', cancel, { passive: true })
+        window.addEventListener('touchmove', cancel, { passive: true })
+        scrollToPosition(position, 1.2, finish)
     }
 
     const handleNavClick = (e: React.MouseEvent, item: typeof navItems[0]) => {
