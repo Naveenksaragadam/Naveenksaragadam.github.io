@@ -16,6 +16,8 @@ export const runtime = "nodejs";
 // GET /api/guestbook — public list, newest first.
 // POST /api/guestbook — create an entry (rate limit, honeypot, Turnstile).
 // DELETE /api/guestbook?id=... — owner-only, Bearer GUESTBOOK_ADMIN_TOKEN.
+// DELETE with no id is the admin unlock probe from the page: the token
+// is checked first, so 200 means the token is valid, 401 means wrong.
 // Env vars (Vercel + .env.local, never committed):
 //   DATABASE_URL_POOLED / DATABASE_URL — set automatically by the Prisma
 //     Marketplace integration. The table comes from db/schema.sql.
@@ -189,7 +191,9 @@ export async function DELETE(req: Request) {
 
     const id = new URL(req.url).searchParams.get("id") ?? "";
     if (!id) {
-        return NextResponse.json({ ok: false, error: "Invalid request." }, { status: 400 });
+        // No id: this is the admin unlock probe from the page. The token
+        // already passed the check above, so the token is valid.
+        return NextResponse.json({ ok: true, verified: true });
     }
 
     const pool = getPool();

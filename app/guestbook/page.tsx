@@ -14,23 +14,30 @@ interface GuestbookEntry {
     createdAt: string
 }
 
-// Placeholder entries Naveen asked to keep for now (Dec 5). They are
-// static, not stored, and have no delete button — remove this block
-// once real entries fill the page. Real entries render above them.
-const PLACEHOLDER_ENTRIES: { message: string; name: string; date: string }[] = [
-    {
-        message: 'Love the portfolio design! The bento grid is super clean.',
-        name: 'Sarah M.',
-        date: '2026-11-28',
-    },
-    {
-        message: 'Just passing through. Amazing work on the animations!',
-        name: 'Alex C.',
-        date: '2026-11-12',
-    },
-]
-
 const ADMIN_TOKEN_KEY = 'gb-admin-token'
+
+// Public display name: first name plus the last-name initial only.
+// The full last name is still collected on the form and stored, it is
+// just never shown to visitors. Owner-only UI (delete confirm) keeps
+// the full name so entries can be told apart.
+function displayName(firstName: string, lastName: string): string {
+    const initial = lastName.trim().charAt(0)
+    return initial ? `${firstName} ${initial}.` : firstName
+}
+
+// Checks the admin token against the server without deleting anything.
+// DELETE with no id is the unlock probe: 200 means the token is valid.
+async function verifyToken(token: string): Promise<boolean> {
+    try {
+        const res = await fetch('/api/guestbook', {
+            method: 'DELETE',
+            headers: { Authorization: `Bearer ${token}` },
+        })
+        return res.ok
+    } catch {
+        return false
+    }
+}
 
 function formatDate(iso: string): string {
     // Date-only strings (YYYY-MM-DD) parse as UTC midnight, which renders
@@ -62,6 +69,7 @@ export default function GuestbookPage() {
     const [adminToken, setAdminToken] = useState('')
     const [adminUnlocked, setAdminUnlocked] = useState(false)
     const [adminError, setAdminError] = useState<string | null>(null)
+    const [unlocking, setUnlocking] = useState(false)
     const [deletingId, setDeletingId] = useState<string | null>(null)
 
     const turnstileConfigured = Boolean(process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY)
@@ -93,8 +101,21 @@ export default function GuestbookPage() {
         try {
             const saved = window.sessionStorage.getItem(ADMIN_TOKEN_KEY)
             if (saved) {
-                setAdminToken(saved)
-                setAdminUnlocked(true)
+                // A saved token from an earlier session is checked, not
+                // trusted: a wrong one is cleared and stays locked.
+                verifyToken(saved).then((valid) => {
+                    if (cancelled) return
+                    if (valid) {
+                        setAdminToken(saved)
+                        setAdminUnlocked(true)
+                    } else {
+                        try {
+                            window.sessionStorage.removeItem(ADMIN_TOKEN_KEY)
+                        } catch {
+                            // Ignore.
+                        }
+                    }
+                })
             }
         } catch {
             // sessionStorage unavailable; admin just stays locked.
@@ -159,20 +180,33 @@ export default function GuestbookPage() {
         }
     }
 
-    function unlockAdmin() {
-        if (!adminToken.trim()) {
+    async function unlockAdmin() {
+        const token = adminToken.trim()
+        if (!token) {
             setAdminError('Enter the admin token to unlock delete.')
             return
         }
-        try {
-            window.sessionStorage.setItem(ADMIN_TOKEN_KEY, adminToken.trim())
-        } catch {
-            // sessionStorage unavailable; keep the token in memory only.
-        }
-        setAdminToken(adminToken.trim())
-        setAdminUnlocked(true)
         setAdminError(null)
-        setShowAdmin(false)
+        setUnlocking(true)
+        try {
+            // The token is checked against the server before unlocking,
+            // so a wrong token fails here instead of at delete time.
+            const valid = await verifyToken(token)
+            if (!valid) {
+                setAdminError('Wrong token. Check the token in .env.local and try again.')
+                return
+            }
+            try {
+                window.sessionStorage.setItem(ADMIN_TOKEN_KEY, token)
+            } catch {
+                // sessionStorage unavailable; keep the token in memory only.
+            }
+            setAdminToken(token)
+            setAdminUnlocked(true)
+            setShowAdmin(false)
+        } finally {
+            setUnlocking(false)
+        }
     }
 
     function lockAdmin() {
@@ -356,9 +390,10 @@ export default function GuestbookPage() {
                                 <button
                                     type="button"
                                     onClick={unlockAdmin}
-                                    className="text-xs px-3 py-1.5 bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 rounded-lg"
+                                    disabled={unlocking}
+                                    className="text-xs px-3 py-1.5 bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 rounded-lg disabled:opacity-60"
                                 >
-                                    Unlock
+                                    {unlocking ? 'Checking...' : 'Unlock'}
                                 </button>
                             </span>
                         ) : (
@@ -410,22 +445,8 @@ export default function GuestbookPage() {
                                     &ldquo;{entry.message}&rdquo;
                                 </p>
                                 <p className="text-xs text-zinc-500 dark:text-zinc-500 mt-4 uppercase tracking-widest font-semibold">
-                                    — {entry.firstName} {entry.lastName}
+                                    — {displayName(entry.firstName, entry.lastName)}
                                     {formatDate(entry.createdAt) ? ` · ${formatDate(entry.createdAt)}` : ''}
-                                </p>
-                            </div>
-                        ))}
-                        {PLACEHOLDER_ENTRIES.map((item) => (
-                            <div
-                                key={item.name}
-                                className="p-6 rounded-2xl bg-white/40 dark:bg-white/5 border border-zinc-200/50 dark:border-white/5 backdrop-blur-sm"
-                            >
-                                <p className="text-zinc-800 dark:text-zinc-200 font-serif italic text-lg">
-                                    &ldquo;{item.message}&rdquo;
-                                </p>
-                                <p className="text-xs text-zinc-500 dark:text-zinc-500 mt-4 uppercase tracking-widest font-semibold">
-                                    — {item.name}
-                                    {formatDate(item.date) ? ` · ${formatDate(item.date)}` : ''}
                                 </p>
                             </div>
                         ))}

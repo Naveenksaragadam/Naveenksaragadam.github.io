@@ -6,7 +6,12 @@
 - Captcha + honeypot on the write path, to keep bots out.
 - Owner-only delete: only Naveen can delete entries he doesn't like.
 - Entries stored persistently. The two existing entries (Sarah Mitchell,
-  Alex Chen) stay for now, as static placeholders, per his Dec 5 call.
+  Alex Chen) stay for now, seeded as real rows (Dec 5), so the owner
+  can delete them from the page like any other entry.
+- Display shows the last-name initial only (Sarah M.), while the form
+  still collects and stores the full last name.
+- Admin unlock checks the token against the server right away; a
+  wrong token fails at unlock, not only at delete time.
 
 ## Design
 - **Storage: Prisma Postgres** (Marketplace integration, free tier:
@@ -31,20 +36,30 @@
   stripped from names) → Turnstile siteverify (fail-closed when the
   secret is set, skipped otherwise, same as the contact route) →
   store. DELETE order: admin token check first (401 on a wrong token,
-  503 if no token is configured) → id → delete. All queries are
-  parameterized; no string-built SQL.
+  503 if no token is configured) → id → delete. DELETE with no id is
+  the admin unlock probe: 200 `{verified: true}` means the token is
+  valid. All queries are parameterized; no string-built SQL.
 - **Delete (owner-only):** a shared secret, `GUESTBOOK_ADMIN_TOKEN`
   (generate with `openssl rand -hex 32`), in Vercel + `.env.local`.
-  The page has a small Admin unlock; the token lives in
+  The page has a small Admin unlock that verifies the token against
+  the server before unlocking (wrong token fails there, with the
+  message "Wrong token. Check the token in .env.local and try
+  again."); a saved token from an earlier session is re-verified on
+  page load and cleared if it no longer matches. The token lives in
   sessionStorage for the session. Delete sends it as a Bearer token;
   the server compares with `timingSafeEqual`. A 401 re-locks the UI.
   No accounts, no OAuth — proportionate for a personal guestbook.
 - **Page: `app/guestbook/page.tsx`** — same look (serif italic
   entries), first name + last name + message form, Turnstile widget,
   hidden honeypot field. On success the entry appears at the top and
-  a `guestbook_sign` event fires. Real entries render first, then the
-  two static placeholders. Delete buttons appear on real entries only
-  when unlocked. Empty state: "No notes yet, be the first to sign."
+  a `guestbook_sign` event fires. Entries show the first name plus
+  the last-name initial only (`displayName`); the full last name is
+  stored but never shown to visitors, while the owner-only delete
+  confirm keeps the full name so entries can be told apart. Delete
+  buttons appear on entries only when unlocked. The two former
+  placeholders are real rows now (see `db/seed-placeholders.sql`),
+  so they have delete buttons too. Empty state: "No notes yet, be
+  the first to sign."
 - **Graceful degradation:** no database configured → GET returns
   `{configured: false, entries: []}`, POST/DELETE answer 503, and the
   page shows a small "still being set up" note. Table missing (42P01)
@@ -56,7 +71,8 @@
 - POST missing last name → 400; honeypot filled → 400; valid post
   with no database → 503 (validation passed, store unavailable).
 - DELETE with no token configured → 503; with a token set, wrong
-  token → 401, missing id → 400.
+  token → 401, valid token with no id → 200 `{verified: true}`
+  (the unlock probe).
 - Full end-to-end (real POST → row → GET lists it → DELETE removes
   it) needs the database + table: the owner applies `db/schema.sql`
   once (see below), then tests on his Mac. The VM has no database
@@ -67,6 +83,9 @@
    project (done Dec 5). Values copied to `.env.local`.
 2. Apply the table once: `psql "$DATABASE_URL" -f db/schema.sql`,
    or paste `db/schema.sql` into the Prisma dashboard SQL editor.
+   Then seed the two placeholder entries the same way:
+   `psql "$DATABASE_URL" -f db/seed-placeholders.sql` (safe to
+   re-run; without this step the two old entries do not appear).
 3. Generate the admin token (`openssl rand -hex 32`), add
    `GUESTBOOK_ADMIN_TOKEN` to Vercel (Production + Preview +
    Development) and to `.env.local`.
@@ -78,4 +97,4 @@
   Postgres, so a rollback never loses them; the old page simply
   shows no entries again.
 - If the database ever goes down, the page shows the setup note and
-  the placeholders instead of breaking.
+  no entries instead of breaking.
