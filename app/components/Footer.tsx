@@ -152,7 +152,7 @@ export default function Footer() {
                     {/* Brand Column */}
                     <div className="md:col-span-4 space-y-8">
                         <Link href="/" className="inline-block" aria-label="Home">
-                            <Image src="/logo.png" alt="Naveen Saragadam" width={40} height={40} className="object-contain invert dark:invert-0" />
+                            <Image src="/logo.png" alt="Naveen Saragadam" width={40} height={40} loading="eager" className="object-contain invert dark:invert-0" />
                         </Link>
                         <p className="text-zinc-600 dark:text-zinc-500 max-w-xs leading-relaxed">
                             Senior AI Forward Deployed Engineer with 14+ years across AI, Generative AI, Agentic AI and data platform engineering.
