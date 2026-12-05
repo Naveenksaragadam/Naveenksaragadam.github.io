@@ -1,21 +1,24 @@
 import { NextResponse } from "next/server"
-import nodemailer from "nodemailer"
+import { Resend } from "resend"
 
 export const runtime = "nodejs"
 
-// POST /api/contact — sends a visitor's message to Naveen via Gmail SMTP.
-// Env vars (set in Vercel, never committed):
-//   GMAIL_USER          — the Gmail address that sends (naveens0519@gmail.com)
-//   GMAIL_APP_PASSWORD  — a Gmail App Password (16 chars, needs 2-Step Verification)
-// If the env vars are missing the route answers 503 and the modal falls back
-// to opening Gmail compose in a new tab with the message pre-filled.
+// POST /api/contact — sends a visitor's message to Naveen via Resend.
+// Env var (set in Vercel and in .env.local for local testing, never committed):
+//   RESEND_API_KEY — a Resend API key (starts with re_), from resend.com/api-keys
+// The sender is Resend's test address onboarding@resend.dev, which can only
+// deliver to the Resend account's own email — that is Naveen's
+// naveens0519@gmail.com, so it fits this form (every message goes to him).
+// To send from his own domain later, verify it in Resend and change FROM.
+// If the key is missing the route answers 503 and the modal falls back to
+// opening Gmail compose in a new tab with the message pre-filled.
 // Name, email and message are required; phone (with country code) is optional.
+const FROM = "Naveen's Portfolio <onboarding@resend.dev>"
+const TO = "naveens0519@gmail.com"
+
 export async function POST(req: Request) {
-    const user = process.env.GMAIL_USER
-    // Google shows App Passwords in four groups of 4 letters with spaces;
-    // Gmail expects them without spaces, so strip any whitespace.
-    const pass = process.env.GMAIL_APP_PASSWORD?.replace(/\s+/g, "")
-    if (!user || !pass) {
+    const apiKey = process.env.RESEND_API_KEY
+    if (!apiKey) {
         return NextResponse.json(
             { ok: false, error: "Email sending is not configured." },
             { status: 503 }
@@ -59,19 +62,20 @@ export async function POST(req: Request) {
     if (phone) lines.push(`Phone: ${phone}`)
 
     try {
-        const transporter = nodemailer.createTransport({
-            host: "smtp.gmail.com",
-            port: 465,
-            secure: true,
-            auth: { user, pass },
-        })
-        await transporter.sendMail({
-            from: user,
-            to: user,
+        const resend = new Resend(apiKey)
+        const { error } = await resend.emails.send({
+            from: FROM,
+            to: [TO],
             replyTo: email,
             subject,
             text: lines.join("\n"),
         })
+        if (error) {
+            return NextResponse.json(
+                { ok: false, error: "Could not send the message. Please try email instead." },
+                { status: 500 }
+            )
+        }
         return NextResponse.json({ ok: true })
     } catch {
         return NextResponse.json(

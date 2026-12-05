@@ -23,7 +23,7 @@ export default function ContactModal({ isOpen, onClose }: ContactModalProps) {
     const phoneInputRef = useRef<HTMLInputElement>(null)
 
     // Message composer state. Send goes straight from the site via
-    // POST /api/contact (Gmail SMTP). If that fails or is not configured,
+    // POST /api/contact (Resend API). If that fails or is not configured,
     // it falls back to opening Gmail compose in a new tab with the message
     // pre-filled (a real link click, so no app-open prompt and no popup
     // blocker), then shows a follow-up confirmation either way.
