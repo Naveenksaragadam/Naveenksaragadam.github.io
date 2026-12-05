@@ -1,6 +1,7 @@
 // Privacy-friendly event tracking via Vercel Analytics.
 // Only meaningful actions are tracked: resume downloads, project visits,
-// contact opens, booking opens. No cookies, no personal data, no identifiers.
+// contact opens, booking opens, guestbook signs. No cookies, no personal
+// data, no identifiers.
 // Safe to call anywhere: no-ops on the server and never throws.
 import { track } from "@vercel/analytics";
 
@@ -10,6 +11,7 @@ export type AnalyticsEvent =
   | "contact_open"
   | "booking_open"
   | "message_view"
+  | "guestbook_sign"
   | "external_link";
 
 export function trackEvent(event: AnalyticsEvent, props?: Record<string, string>) {

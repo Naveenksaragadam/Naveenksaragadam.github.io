@@ -1,0 +1,81 @@
+# Guestbook — design, test, rollback
+
+## Requirements (owner, Dec 5, 2026)
+- The guestbook actually works: a visitor posts, the entry appears and stays.
+- First and last name required on every post.
+- Captcha + honeypot on the write path, to keep bots out.
+- Owner-only delete: only Naveen can delete entries he doesn't like.
+- Entries stored persistently. The two existing entries (Sarah Mitchell,
+  Alex Chen) stay for now, as static placeholders, per his Dec 5 call.
+
+## Design
+- **Storage: Prisma Postgres** (Marketplace integration, free tier:
+  200k ops/month, 2 GB). Chosen over Upstash Redis (also free) because
+  a guestbook is a permanent record, and a typed table with
+  ORDER BY / DELETE beats JSON in a cache-style list. The integration
+  sets `DATABASE_URL` (direct, migrations) and `DATABASE_URL_POOLED`
+  (pooled, app traffic) automatically; `POSTGRES_URL` and
+  `PRISMA_DATABASE_URL` are also set but unused by the code.
+- **Access: plain `pg`, not the Prisma ORM.** The VM's npm 10.9.4
+  cannot install the `prisma` CLI package (known arborist bug,
+  `Cannot read properties of null (reading 'edgesOut')`, in
+  `@prisma/composer-prisma-cloud`; fails with and without
+  `--legacy-peer-deps`, across fresh worktrees). The ORM can be added
+  later from a machine whose npm works; the table and queries are
+  unchanged by that switch. `pg` + `@types/pg` install cleanly.
+- **API: `app/api/guestbook/route.ts`** — GET (public list, newest
+  first, max 200), POST (create), DELETE (owner-only). POST order:
+  rate limit (5/IP/10min, same shape as the contact route) →
+  honeypot (`website` field, 400 if filled) → validation (first/last
+  name required, ≤50 chars; message required, ≤500 chars; CR/LF
+  stripped from names) → Turnstile siteverify (fail-closed when the
+  secret is set, skipped otherwise, same as the contact route) →
+  store. DELETE order: admin token check first (401 on a wrong token,
+  503 if no token is configured) → id → delete. All queries are
+  parameterized; no string-built SQL.
+- **Delete (owner-only):** a shared secret, `GUESTBOOK_ADMIN_TOKEN`
+  (generate with `openssl rand -hex 32`), in Vercel + `.env.local`.
+  The page has a small Admin unlock; the token lives in
+  sessionStorage for the session. Delete sends it as a Bearer token;
+  the server compares with `timingSafeEqual`. A 401 re-locks the UI.
+  No accounts, no OAuth — proportionate for a personal guestbook.
+- **Page: `app/guestbook/page.tsx`** — same look (serif italic
+  entries), first name + last name + message form, Turnstile widget,
+  hidden honeypot field. On success the entry appears at the top and
+  a `guestbook_sign` event fires. Real entries render first, then the
+  two static placeholders. Delete buttons appear on real entries only
+  when unlocked. Empty state: "No notes yet, be the first to sign."
+- **Graceful degradation:** no database configured → GET returns
+  `{configured: false, entries: []}`, POST/DELETE answer 503, and the
+  page shows a small "still being set up" note. Table missing (42P01)
+  → 503 saying the table has not been created yet.
+
+## Test plan
+- `npx tsc --noEmit` clean; dev server 200 for `/guestbook`.
+- GET with no database env → `{configured: false, entries: []}`.
+- POST missing last name → 400; honeypot filled → 400; valid post
+  with no database → 503 (validation passed, store unavailable).
+- DELETE with no token configured → 503; with a token set, wrong
+  token → 401, missing id → 400.
+- Full end-to-end (real POST → row → GET lists it → DELETE removes
+  it) needs the database + table: the owner applies `db/schema.sql`
+  once (see below), then tests on his Mac. The VM has no database
+  credentials, so this step is owed on his side, not skipped.
+
+## Owner steps (before the feature works end to end)
+1. Prisma Postgres installed from the Marketplace and linked to the
+   project (done Dec 5). Values copied to `.env.local`.
+2. Apply the table once: `psql "$DATABASE_URL" -f db/schema.sql`,
+   or paste `db/schema.sql` into the Prisma dashboard SQL editor.
+3. Generate the admin token (`openssl rand -hex 32`), add
+   `GUESTBOOK_ADMIN_TOKEN` to Vercel (Production + Preview +
+   Development) and to `.env.local`.
+
+## Rollout / rollback
+- Merge `guestbook-page` to main per the branching skill, then a
+  manual Vercel deploy (push auto-deploy is broken). Rollback is
+  redeploying the previous production deployment. Entries live in
+  Postgres, so a rollback never loses them; the old page simply
+  shows no entries again.
+- If the database ever goes down, the page shows the setup note and
+  the placeholders instead of breaking.

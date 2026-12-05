@@ -1,0 +1,215 @@
+import { NextResponse } from "next/server";
+import { randomUUID } from "crypto";
+import {
+    deleteEntry,
+    getPool,
+    isAdminToken,
+    isTableMissingError,
+    listEntries,
+    storeEntry,
+    validateEntry,
+    type GuestbookEntry,
+} from "@/lib/guestbook";
+
+export const runtime = "nodejs";
+
+// GET /api/guestbook — public list, newest first.
+// POST /api/guestbook — create an entry (rate limit, honeypot, Turnstile).
+// DELETE /api/guestbook?id=... — owner-only, Bearer GUESTBOOK_ADMIN_TOKEN.
+// Env vars (Vercel + .env.local, never committed):
+//   DATABASE_URL_POOLED / DATABASE_URL — set automatically by the Prisma
+//     Marketplace integration. The table comes from db/schema.sql.
+//   TURNSTILE_SECRET_KEY — the same key as the contact forms.
+//   GUESTBOOK_ADMIN_TOKEN — generate with `openssl rand -hex 32`.
+// If the database is not configured, GET returns an empty list with
+// configured: false and POST/DELETE answer 503, so the page degrades
+// gracefully instead of breaking.
+
+// Rate limit: max 5 posts per IP per 10 minutes, same shape as the
+// contact route. In-memory only, so it resets on cold start.
+const RATE_LIMIT_WINDOW_MS = 10 * 60 * 1000;
+const RATE_LIMIT_MAX = 5;
+const rateLimitHits = new Map<string, number[]>();
+
+function getClientIp(req: Request): string {
+    const forwarded = req.headers.get("x-forwarded-for");
+    if (forwarded) return forwarded.split(",")[0].trim();
+    return req.headers.get("x-real-ip") ?? "unknown";
+}
+
+function isRateLimited(ip: string): boolean {
+    const now = Date.now();
+    const hits = (rateLimitHits.get(ip) ?? []).filter((t) => now - t < RATE_LIMIT_WINDOW_MS);
+    if (hits.length >= RATE_LIMIT_MAX) {
+        rateLimitHits.set(ip, hits);
+        return true;
+    }
+    hits.push(now);
+    rateLimitHits.set(ip, hits);
+    return false;
+}
+
+async function verifyTurnstile(token: string): Promise<boolean> {
+    const secret = process.env.TURNSTILE_SECRET_KEY;
+    if (!secret) return true;
+    try {
+        const verifyRes = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
+            method: "POST",
+            headers: { "Content-Type": "application/x-www-form-urlencoded" },
+            body: new URLSearchParams({ secret, response: token }),
+        });
+        const verifyData = (await verifyRes.json()) as { success?: boolean };
+        return verifyData.success === true;
+    } catch {
+        return false;
+    }
+}
+
+function tableMissingResponse() {
+    return NextResponse.json(
+        { ok: false, error: "The guestbook table has not been created yet." },
+        { status: 503 }
+    );
+}
+
+export async function GET() {
+    const pool = getPool();
+    if (!pool) {
+        return NextResponse.json({ ok: true, configured: false, entries: [] });
+    }
+    try {
+        const entries = await listEntries(pool);
+        return NextResponse.json({ ok: true, configured: true, entries });
+    } catch (error) {
+        if (isTableMissingError(error)) return tableMissingResponse();
+        return NextResponse.json(
+            { ok: false, error: "Could not load the guestbook." },
+            { status: 503 }
+        );
+    }
+}
+
+export async function POST(req: Request) {
+    const ip = getClientIp(req);
+    if (isRateLimited(ip)) {
+        return NextResponse.json(
+            { ok: false, error: "Too many messages. Please wait a bit and try again." },
+            { status: 429 }
+        );
+    }
+
+    let body: unknown;
+    try {
+        body = await req.json();
+    } catch {
+        return NextResponse.json({ ok: false, error: "Invalid request." }, { status: 400 });
+    }
+
+    const data = body as {
+        firstName?: unknown;
+        lastName?: unknown;
+        message?: unknown;
+        website?: unknown;
+        turnstileToken?: unknown;
+    };
+
+    // Honeypot: a hidden "website" field real visitors never see or fill.
+    // Bots that auto-fill every field trip it; reject the submission.
+    const website = typeof data.website === "string" ? data.website.trim() : "";
+    if (website) {
+        return NextResponse.json({ ok: false, error: "Invalid request." }, { status: 400 });
+    }
+
+    const validated = validateEntry(data);
+    if (validated.error || !validated.entry) {
+        return NextResponse.json(
+            { ok: false, error: validated.error ?? "Invalid request." },
+            { status: 400 }
+        );
+    }
+
+    // Turnstile: verify the token the form's widget generated. Only
+    // enforced when TURNSTILE_SECRET_KEY is set; otherwise skipped so the
+    // form still works in dev without Turnstile configured.
+    if (process.env.TURNSTILE_SECRET_KEY) {
+        const token = typeof data.turnstileToken === "string" ? data.turnstileToken.trim() : "";
+        if (!token) {
+            return NextResponse.json(
+                { ok: false, error: "Please complete the verification and try again." },
+                { status: 400 }
+            );
+        }
+        if (!(await verifyTurnstile(token))) {
+            return NextResponse.json(
+                { ok: false, error: "Verification failed. Please try again." },
+                { status: 400 }
+            );
+        }
+    }
+
+    const pool = getPool();
+    if (!pool) {
+        return NextResponse.json(
+            { ok: false, error: "The guestbook is not set up yet." },
+            { status: 503 }
+        );
+    }
+
+    const entry: GuestbookEntry = {
+        id: randomUUID(),
+        ...validated.entry,
+        createdAt: new Date().toISOString(),
+    };
+    try {
+        await storeEntry(pool, entry);
+    } catch (error) {
+        if (isTableMissingError(error)) return tableMissingResponse();
+        return NextResponse.json(
+            { ok: false, error: "Could not save your message. Please try again." },
+            { status: 503 }
+        );
+    }
+    return NextResponse.json({ ok: true, entry }, { status: 201 });
+}
+
+export async function DELETE(req: Request) {
+    // Owner-only. The token is checked before the database so a wrong
+    // token gets 401 even when the store is not configured.
+    if (!process.env.GUESTBOOK_ADMIN_TOKEN) {
+        return NextResponse.json(
+            { ok: false, error: "Delete is not set up yet." },
+            { status: 503 }
+        );
+    }
+    const auth = req.headers.get("authorization") ?? "";
+    const token = auth.startsWith("Bearer ") ? auth.slice(7) : "";
+    if (!isAdminToken(token)) {
+        return NextResponse.json({ ok: false, error: "Not authorized." }, { status: 401 });
+    }
+
+    const id = new URL(req.url).searchParams.get("id") ?? "";
+    if (!id) {
+        return NextResponse.json({ ok: false, error: "Invalid request." }, { status: 400 });
+    }
+
+    const pool = getPool();
+    if (!pool) {
+        return NextResponse.json(
+            { ok: false, error: "The guestbook is not set up yet." },
+            { status: 503 }
+        );
+    }
+    try {
+        const removed = await deleteEntry(pool, id);
+        if (!removed) {
+            return NextResponse.json({ ok: false, error: "Entry not found." }, { status: 404 });
+        }
+    } catch (error) {
+        if (isTableMissingError(error)) return tableMissingResponse();
+        return NextResponse.json(
+            { ok: false, error: "Could not delete the entry. Please try again." },
+            { status: 503 }
+        );
+    }
+    return NextResponse.json({ ok: true });
+}
