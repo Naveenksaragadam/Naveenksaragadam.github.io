@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useRef, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import { motion } from 'framer-motion'
 import { Mail, Github, Linkedin, Calendar, MessageSquare, ArrowLeft, Send, Check } from 'lucide-react'
 import Link from 'next/link'
@@ -147,6 +147,21 @@ export default function BookPage() {
         trackEvent(tab === 'book' ? 'booking_open' : 'message_view')
     }
 
+    // Landing from the footer "Book a call" link (/book#booking) should put
+    // the booking section in view. A plain /book visit (no hash) stays at
+    // the top exactly as today. Also handles a hash change while already
+    // on /book.
+    useEffect(() => {
+        const scrollToBooking = () => {
+            if (window.location.hash === '#booking') {
+                document.getElementById('booking')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+            }
+        }
+        scrollToBooking()
+        window.addEventListener('hashchange', scrollToBooking)
+        return () => window.removeEventListener('hashchange', scrollToBooking)
+    }, [])
+
     return (
         <main id="main-content" className="min-h-screen selection:bg-zinc-900/20 dark:selection:bg-white/20">
 
@@ -200,10 +215,12 @@ export default function BookPage() {
 
                     {/* Content Area */}
                     <motion.div
+                        id="booking"
                         key={activeTab}
                         initial={{ opacity: 0, scale: 0.98, y: 10 }}
                         animate={{ opacity: 1, scale: 1, y: 0 }}
                         transition={{ duration: 0.4 }}
+                        className="scroll-mt-28"
                     >
                         {activeTab === 'book' ? (
                             <InterviewScheduler />
