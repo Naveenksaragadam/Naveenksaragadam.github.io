@@ -354,7 +354,7 @@ export default function InterviewScheduler() {
                             ? 'bg-white text-black'
                             : isPast
                                 ? 'text-zinc-600 cursor-not-allowed'
-                                : 'text-zinc-300 hover:bg-zinc-800'
+                                : 'text-zinc-300 hover:bg-white/5'
                         }
                     `}
                 >
@@ -371,7 +371,7 @@ export default function InterviewScheduler() {
     if (loadErrorCode) {
         const isConfig = loadErrorCode === 'config' || loadErrorCode === 'auth';
         return (
-            <div className="w-full min-h-[400px] flex flex-col items-center justify-center text-center gap-4 bg-[#111] text-zinc-100 rounded-3xl border border-zinc-800 p-8">
+            <div className="w-full min-h-[400px] flex flex-col items-center justify-center text-center gap-4 bg-white/[0.06] backdrop-blur-2xl text-zinc-100 rounded-[28px] border border-white/10 shadow-[0_24px_64px_-16px_rgba(0,0,0,0.6),0_2px_8px_rgba(0,0,0,0.3)] p-8">
                 <h2 className="text-xl font-bold text-white">Scheduler unavailable</h2>
                 <p className="text-zinc-400 text-sm max-w-md">
                     {isConfig
@@ -387,7 +387,7 @@ export default function InterviewScheduler() {
                     </a>
                     <button
                         onClick={() => setRetryKey((k) => k + 1)}
-                        className="px-5 py-2.5 border border-zinc-700 text-zinc-200 font-semibold rounded-xl hover:bg-zinc-800 transition-colors text-sm"
+                        className="px-5 py-2.5 border border-white/15 text-zinc-200 font-semibold rounded-xl hover:bg-white/10 transition-colors text-sm"
                     >
                         Try again
                     </button>
@@ -398,7 +398,7 @@ export default function InterviewScheduler() {
 
     if (booked) {
         return (
-            <div className="w-full min-h-[400px] flex flex-col items-center justify-center text-center gap-4 bg-[#111] text-zinc-100 rounded-3xl border border-zinc-800 p-8">
+            <div className="w-full min-h-[400px] flex flex-col items-center justify-center text-center gap-4 bg-white/[0.06] backdrop-blur-2xl text-zinc-100 rounded-[28px] border border-white/10 shadow-[0_24px_64px_-16px_rgba(0,0,0,0.6),0_2px_8px_rgba(0,0,0,0.3)] p-8">
                 <CheckCircle2 className="w-12 h-12 text-white" />
                 <h2 className="text-xl font-bold text-white">You&apos;re scheduled!</h2>
                 <p className="text-zinc-300 text-sm max-w-md">
@@ -418,7 +418,7 @@ export default function InterviewScheduler() {
                 </p>
                 <button
                     onClick={resetBooking}
-                    className="px-5 py-2.5 border border-zinc-700 text-zinc-200 font-semibold rounded-xl hover:bg-zinc-800 transition-colors text-sm"
+                    className="px-5 py-2.5 border border-white/15 text-zinc-200 font-semibold rounded-xl hover:bg-white/10 transition-colors text-sm"
                 >
                     Book another time
                 </button>
@@ -444,12 +444,12 @@ export default function InterviewScheduler() {
                     {selectedEventType ? ` ${selectedEventType.duration} min, Google Meet.` : ''}
                 </p>
             </div>
-            <div className="flex flex-col lg:flex-row w-full bg-[#111] text-zinc-100 rounded-3xl overflow-hidden border border-zinc-800 shadow-2xl h-auto lg:h-[480px]">
+            <div className="flex flex-col lg:flex-row w-full bg-white/[0.06] backdrop-blur-2xl text-zinc-100 rounded-[28px] overflow-hidden border border-white/10 shadow-[0_24px_64px_-16px_rgba(0,0,0,0.6),0_2px_8px_rgba(0,0,0,0.3)] h-auto lg:h-[480px]">
                 {/* Left Panel: Profile & Details */}
-                <div className="w-full lg:w-[300px] p-8 border-b lg:border-b-0 lg:border-r border-zinc-800 flex flex-col bg-[#111]">
+                <div className="w-full lg:w-[300px] p-8 border-b lg:border-b-0 lg:border-r border-white/[0.08] flex flex-col bg-white/[0.03]">
                     <div className="mb-8">
                         {user.resource.avatar_url && (
-                            <div className="w-12 h-12 rounded-full overflow-hidden mb-4 border border-zinc-700">
+                            <div className="w-12 h-12 rounded-full overflow-hidden mb-4 border border-white/15">
                                 <img src={user.resource.avatar_url} alt={user.resource.name} className="w-full h-full object-cover" />
                             </div>
                         )}
@@ -469,7 +469,7 @@ export default function InterviewScheduler() {
                             <span>{selectedEventType?.duration || 30}m</span>
                         </div>
                         <div className="flex items-center gap-3 text-zinc-400">
-                            <div className="w-4 h-4 rounded-sm bg-zinc-800/50 flex items-center justify-center">
+                            <div className="w-4 h-4 rounded-sm bg-white/5 flex items-center justify-center">
                                 <svg viewBox="0 0 24 24" className="w-3 h-3" fill="currentColor">
                                     <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 15h-2v-6h2v6zm0-8h-2V7h2v2z" opacity="0" />
                                     <path d="M22 14.5v-9c0-1.1-.9-2-2-2H4c-1.1 0-2 .9-2 2v9c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2zm-8-3.5l6-4v11l-6-4v-3z" />
@@ -499,7 +499,7 @@ export default function InterviewScheduler() {
                 </div>
 
                 {/* Middle Panel: Calendar */}
-                <div className="flex-1 p-6 lg:p-10 border-b lg:border-b-0 lg:border-r border-zinc-800">
+                <div className="flex-1 p-6 lg:p-10 border-b lg:border-b-0 lg:border-r border-white/[0.08]">
                     <div className="flex justify-between items-center mb-8">
                         <h3 className="text-lg font-medium text-white">
                             {currentDate.toLocaleString('default', { month: 'long', year: 'numeric' })}
@@ -509,14 +509,14 @@ export default function InterviewScheduler() {
                                 onClick={handlePrevMonth}
                                 disabled={isCurrentMonth(currentDate)}
                                 aria-label="Previous month"
-                                className="p-2 hover:bg-zinc-800 rounded-full text-zinc-400 hover:text-white transition-colors disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-transparent focus-visible:outline-2 focus-visible:outline-white"
+                                className="p-2 hover:bg-white/5 rounded-full text-zinc-400 hover:text-white transition-colors disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-transparent focus-visible:outline-2 focus-visible:outline-white"
                             >
                                 <ChevronLeft className="w-5 h-5" />
                             </button>
                             <button
                                 onClick={handleNextMonth}
                                 aria-label="Next month"
-                                className="p-2 hover:bg-zinc-800 rounded-full text-zinc-400 hover:text-white transition-colors focus-visible:outline-2 focus-visible:outline-white"
+                                className="p-2 hover:bg-white/5 rounded-full text-zinc-400 hover:text-white transition-colors focus-visible:outline-2 focus-visible:outline-white"
                             >
                                 <ChevronRight className="w-5 h-5" />
                             </button>
@@ -535,28 +535,28 @@ export default function InterviewScheduler() {
                 </div>
 
                 {/* Right Panel: Time Slots */}
-                <div className="w-full lg:w-[320px] bg-[#111] flex flex-col h-[350px] lg:h-full border-l border-zinc-800">
+                <div className="w-full lg:w-[320px] flex flex-col h-[350px] lg:h-full border-l border-white/[0.08] bg-white/[0.03]">
                     {/* Header for Time Slots */}
-                    <div className="p-6 border-b border-zinc-800 bg-[#111] z-10 shrink-0">
+                    <div className="p-6 border-b border-white/[0.08] z-10 shrink-0">
                         <div className="flex justify-between items-center">
                             <span className="text-sm font-medium text-zinc-300">
                                 {selectedDate
                                     ? selectedDate.toLocaleDateString('en-US', { weekday: 'short', day: '2-digit' })
                                     : 'Select a date'}
                             </span>
-                            <div className="flex bg-zinc-800 rounded p-0.5">
+                            <div className="flex bg-white/5 rounded p-0.5">
                                 <button
                                     onClick={() => setIs24Hour(false)}
                                     aria-label="12 hour format"
                                     aria-pressed={!is24Hour}
-                                    className={`px-2 py-1 text-[10px] rounded font-medium transition-colors ${!is24Hour ? 'bg-zinc-600 text-white' : 'text-zinc-500 hover:text-zinc-300'}`}>
+                                    className={`px-2 py-1 text-[10px] rounded font-medium transition-colors ${!is24Hour ? 'bg-white/15 text-white' : 'text-zinc-500 hover:text-zinc-300'}`}>
                                     12h
                                 </button>
                                 <button
                                     onClick={() => setIs24Hour(true)}
                                     aria-label="24 hour format"
                                     aria-pressed={is24Hour}
-                                    className={`px-2 py-1 text-[10px] rounded font-medium transition-colors ${is24Hour ? 'bg-zinc-600 text-white' : 'text-zinc-500 hover:text-zinc-300'}`}>
+                                    className={`px-2 py-1 text-[10px] rounded font-medium transition-colors ${is24Hour ? 'bg-white/15 text-white' : 'text-zinc-500 hover:text-zinc-300'}`}>
                                     24h
                                 </button>
                             </div>
@@ -570,7 +570,7 @@ export default function InterviewScheduler() {
 
                     <div className="flex-1 overflow-y-auto p-6 custom-scrollbar">
                         {slotsNotice && (
-                            <p role="status" className="text-sm text-amber-300 bg-amber-950/50 border border-amber-800/50 rounded-lg px-3 py-2 mb-4">
+                            <p role="status" className="text-sm text-amber-200 bg-amber-400/10 border border-amber-300/20 rounded-lg px-3 py-2 mb-4">
                                 {slotsNotice}
                             </p>
                         )}
@@ -608,7 +608,7 @@ export default function InterviewScheduler() {
                                                     onClick={() => handleTimeSelect(slot)}
                                                     disabled={revalidating || loadingSlots}
                                                     aria-label={`Book ${timeLabel} on ${selectedDate.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })}`}
-                                                    className="w-full py-3 px-4 rounded-lg border border-zinc-700/50 bg-zinc-900/30 text-zinc-300 hover:border-zinc-500 hover:bg-zinc-800 hover:text-white transition-all text-sm font-medium flex justify-center items-center gap-2 group disabled:opacity-50 disabled:cursor-wait focus-visible:outline-2 focus-visible:outline-white focus-visible:outline-offset-2"
+                                                    className="w-full py-3 px-4 rounded-lg border border-white/10 bg-white/[0.04] text-zinc-200 hover:border-white/25 hover:bg-white/10 hover:-translate-y-px hover:text-white transition-all text-sm font-medium flex justify-center items-center gap-2 group disabled:opacity-50 disabled:cursor-wait disabled:hover:translate-y-0 focus-visible:outline-2 focus-visible:outline-white focus-visible:outline-offset-2"
                                                 >
                                                     {revalidatingSlot === slot.start_time && (
                                                         <Loader2 className="w-4 h-4 animate-spin" />
@@ -622,7 +622,7 @@ export default function InterviewScheduler() {
                             )}
                             {!selectedDate && (
                                 <div className="h-full flex flex-col items-center justify-center text-zinc-600 gap-3">
-                                    <div className="p-3 rounded-full bg-zinc-900">
+                                    <div className="p-3 rounded-full bg-white/5">
                                         <CalendarIcon className="w-5 h-5 text-zinc-500" />
                                     </div>
                                     <span className="text-sm">Pick a date to view available times</span>
