@@ -86,11 +86,13 @@ export default function NewHero() {
     const hidePinned = reduceMotion === true
     const { scrollYProgress } = useScroll({ target: pinRef, offset: ["start start", "end end"] })
 
-    // Stage 1 — badge + headline
-    const badgeOpacity = useTransform(scrollYProgress, [0, 0.08], [0, 1])
-    const badgeY = useTransform(scrollYProgress, [0, 0.08], [16, 0])
-    const headlineOpacity = useTransform(scrollYProgress, [0.06, 0.18], [0, 1])
-    const headlineY = useTransform(scrollYProgress, [0.06, 0.18], [30, 0])
+    // Stage 1 — badge + headline: visible on landing (scroll progress 0),
+    // so /journey never opens on an empty screen. The pin still stages
+    // the bio, socials, and cards below.
+    const badgeOpacity = useTransform(scrollYProgress, [0, 0.08], [1, 1])
+    const badgeY = useTransform(scrollYProgress, [0, 0.08], [0, 0])
+    const headlineOpacity = useTransform(scrollYProgress, [0.06, 0.18], [1, 1])
+    const headlineY = useTransform(scrollYProgress, [0.06, 0.18], [0, 0])
     // The neon title lights up a beat after the headline lands
     const neonOpacity = useTransform(scrollYProgress, [0.14, 0.26], [0.4, 1])
     const neonScale = useTransform(scrollYProgress, [0.14, 0.26], [0.96, 1])
@@ -161,6 +163,12 @@ export default function NewHero() {
                                 I build enterprise Generative AI applications, RAG architectures and agentic AI workflows with <span className="text-zinc-900 dark:text-zinc-200 font-normal">Python, LangChain, LangGraph, MCP, FastAPI and vector search</span>, and enterprise data platforms with <span className="text-zinc-900 dark:text-zinc-200 font-normal">PySpark, Spark, Databricks and Kafka</span>.
                             </motion.p>
 
+                            {/* Download Resume — always visible on landing,
+                                outside the scroll-staged socials row below. */}
+                            <div>
+                                <ResumeDownloadButton />
+                            </div>
+
                             <motion.div
                                 style={{ opacity: socialsOpacity, y: socialsY }}
                                 className="flex flex-wrap items-center gap-x-6 gap-y-5 pt-6"
@@ -177,7 +185,6 @@ export default function NewHero() {
                                 >
                                     <Mail size={22} className="text-zinc-600 dark:text-zinc-400 group-hover:text-zinc-900 dark:group-hover:text-white transition-colors" strokeWidth={1.5} />
                                 </button>
-                                <ResumeDownloadButton />
                             </motion.div>
                         </div>
 
