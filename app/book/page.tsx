@@ -1,16 +1,131 @@
 'use client'
 
-import React, { useState } from 'react'
+import React, { useRef, useState } from 'react'
 import { motion } from 'framer-motion'
-import { Mail, Github, Linkedin, Calendar, MessageSquare, ArrowLeft } from 'lucide-react'
+import { Mail, Github, Linkedin, Calendar, MessageSquare, ArrowLeft, Send, Check } from 'lucide-react'
 import Link from 'next/link'
 import InterviewScheduler from '../components/InterviewScheduler'
+import { trackEvent } from '@/lib/analytics'
+
+// Email Me opens the visitor's own email in their browser.
+const GMAIL_COMPOSE_URL = "https://mail.google.com/mail/?view=cm&fs=1&to=naveens0519@gmail.com"
 
 export default function BookPage() {
     const [activeTab, setActiveTab] = useState<'book' | 'message'>('book')
 
+    // Send Message form state. Send goes straight from the site via
+    // POST /api/contact (Resend API), the same backend as the Get in Touch
+    // modal. If that fails or is not configured, it falls back to opening
+    // Gmail compose in a new tab with the message pre-filled, then shows a
+    // follow-up confirmation either way.
+    const [sent, setSent] = useState(false)
+    const [sentVia, setSentVia] = useState<"direct" | "gmail">("direct")
+    const [sending, setSending] = useState(false)
+    const [message, setMessage] = useState("")
+    const [name, setName] = useState("")
+    const [email, setEmail] = useState("")
+    const [phone, setPhone] = useState("")
+    const [messageError, setMessageError] = useState<string | null>(null)
+    const [nameError, setNameError] = useState<string | null>(null)
+    const [emailError, setEmailError] = useState<string | null>(null)
+    const [phoneError, setPhoneError] = useState<string | null>(null)
+    const messageInputRef = useRef<HTMLTextAreaElement>(null)
+    const nameInputRef = useRef<HTMLInputElement>(null)
+    const emailInputRef = useRef<HTMLInputElement>(null)
+    const phoneInputRef = useRef<HTMLInputElement>(null)
+
+    const isValidEmail = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)
+    const isValidPhone = (v: string) => (v.replace(/\D/g, "").length >= 7)
+
+    const openGmailFallback = () => {
+        const subject = `Portfolio message${name.trim() ? ` from ${name.trim()}` : ""}`
+        const lines = [message.trim()]
+        if (name.trim()) lines.push(`— ${name.trim()}`)
+        if (email.trim()) lines.push(email.trim())
+        if (phone.trim()) lines.push(`Phone: ${phone.trim()}`)
+        const url = `${GMAIL_COMPOSE_URL}&su=${encodeURIComponent(subject)}&body=${encodeURIComponent(lines.join("\n"))}`
+        const a = document.createElement("a")
+        a.href = url
+        a.target = "_blank"
+        a.rel = "noopener noreferrer"
+        document.body.appendChild(a)
+        a.click()
+        a.remove()
+    }
+
+    const handleSend = async () => {
+        if (sending) return
+        const trimmed = message.trim()
+        if (!trimmed) {
+            setMessageError("Write a message first.")
+            messageInputRef.current?.focus()
+            return
+        }
+        if (!name.trim()) {
+            setNameError("Please enter your name.")
+            nameInputRef.current?.focus()
+            return
+        }
+        if (!email.trim()) {
+            setEmailError("Please enter your email.")
+            emailInputRef.current?.focus()
+            return
+        }
+        if (!isValidEmail(email.trim())) {
+            setEmailError("That email address looks invalid.")
+            emailInputRef.current?.focus()
+            return
+        }
+        if (phone.trim() && !isValidPhone(phone.trim())) {
+            setPhoneError("That phone number looks incomplete.")
+            phoneInputRef.current?.focus()
+            return
+        }
+        setMessageError(null)
+        setNameError(null)
+        setEmailError(null)
+        setPhoneError(null)
+        setSending(true)
+        try {
+            const res = await fetch("/api/contact", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ name: name.trim(), email: email.trim(), phone: phone.trim(), message: trimmed }),
+            })
+            if (res.ok) {
+                setSentVia("direct")
+            } else {
+                openGmailFallback()
+                setSentVia("gmail")
+            }
+        } catch {
+            openGmailFallback()
+            setSentVia("gmail")
+        } finally {
+            setSending(false)
+            setSent(true)
+        }
+    }
+
+    const resetForm = () => {
+        setSent(false)
+        setMessage("")
+        setName("")
+        setEmail("")
+        setPhone("")
+        setMessageError(null)
+        setNameError(null)
+        setEmailError(null)
+        setPhoneError(null)
+    }
+
+    const switchTab = (tab: 'book' | 'message') => {
+        setActiveTab(tab)
+        trackEvent(tab === 'book' ? 'booking_open' : 'message_view')
+    }
+
     return (
-        <main className="min-h-screen bg-[#0a0a0a] selection:bg-white/20">
+        <main id="main-content" className="min-h-screen bg-[#0a0a0a] selection:bg-white/20">
 
             <div className="relative pt-32 pb-24 px-6">
                 <div className="max-w-6xl mx-auto">
@@ -38,7 +153,7 @@ export default function BookPage() {
                     >
                         <div className="inline-flex p-1 bg-zinc-900/50 border border-white/5 rounded-lg backdrop-blur-sm">
                             <button
-                                onClick={() => setActiveTab('book')}
+                                onClick={() => switchTab('book')}
                                 className={`px-6 py-2 rounded-md text-sm font-medium transition-all duration-300 flex items-center gap-2 ${activeTab === 'book'
                                     ? 'bg-zinc-800 text-white shadow-sm ring-1 ring-white/5'
                                     : 'text-zinc-500 hover:text-zinc-300'
@@ -48,7 +163,7 @@ export default function BookPage() {
                                 Book a Call
                             </button>
                             <button
-                                onClick={() => setActiveTab('message')}
+                                onClick={() => switchTab('message')}
                                 className={`px-6 py-2 rounded-md text-sm font-medium transition-all duration-300 flex items-center gap-2 ${activeTab === 'message'
                                     ? 'bg-zinc-800 text-white shadow-sm ring-1 ring-white/5'
                                     : 'text-zinc-500 hover:text-zinc-300'
@@ -71,34 +186,144 @@ export default function BookPage() {
                             <InterviewScheduler />
                         ) : (
                             <div className="max-w-2xl mx-auto bg-zinc-900/50 border border-white/5 rounded-3xl p-8 backdrop-blur-xl">
-                                <div className="space-y-6">
-                                    <div className="text-center space-y-2">
-                                        <h3 className="text-2xl font-semibold text-white">Send a Message</h3>
-                                        <p className="text-zinc-400 text-sm">Got a project in mind? Let's talk.</p>
-                                    </div>
+                                {!sent ? (
+                                    <div className="space-y-6">
+                                        <div className="text-center space-y-2">
+                                            <h3 className="text-2xl font-semibold text-white">Send a Message</h3>
+                                            <p className="text-zinc-400 text-sm">Got a project in mind? Let&apos;s talk.</p>
+                                        </div>
 
-                                    <div className="space-y-4">
-                                        <div className="space-y-2">
-                                            <label className="text-xs font-medium text-zinc-500 uppercase tracking-wider ml-1">Your Email</label>
-                                            <input
-                                                type="email"
-                                                placeholder="hi@example.com"
-                                                className="w-full p-3 bg-black/40 border border-white/10 rounded-xl focus:ring-1 focus:ring-white/20 focus:border-white/20 outline-none transition-all text-white placeholder:text-zinc-600"
-                                            />
+                                        <div className="space-y-4">
+                                            <div className="space-y-2">
+                                                <label htmlFor="book-message" className="text-xs font-medium text-zinc-500 uppercase tracking-wider ml-1">Your Message</label>
+                                                <textarea
+                                                    id="book-message"
+                                                    ref={messageInputRef}
+                                                    rows={4}
+                                                    value={message}
+                                                    onChange={(e) => { setMessage(e.target.value); if (messageError) setMessageError(null) }}
+                                                    onKeyDown={(e) => {
+                                                        if ((e.metaKey || e.ctrlKey) && e.key === "Enter") {
+                                                            e.preventDefault()
+                                                            handleSend()
+                                                        }
+                                                    }}
+                                                    placeholder="Tell me about your vision..."
+                                                    aria-invalid={messageError ? true : undefined}
+                                                    aria-describedby={messageError ? "book-message-error" : undefined}
+                                                    className="w-full p-3 bg-black/40 border border-white/10 rounded-xl focus:ring-1 focus:ring-white/20 focus:border-white/20 outline-none transition-all text-white placeholder:text-zinc-600 resize-none"
+                                                />
+                                                {messageError && (
+                                                    <p id="book-message-error" role="alert" className="text-sm text-red-400">{messageError}</p>
+                                                )}
+                                            </div>
+                                            <div className="grid grid-cols-2 gap-4">
+                                                <div className="space-y-2">
+                                                    <label htmlFor="book-name" className="text-xs font-medium text-zinc-500 uppercase tracking-wider ml-1">Name <span className="text-red-400 normal-case tracking-normal" aria-hidden="true">*</span></label>
+                                                    <input
+                                                        id="book-name"
+                                                        ref={nameInputRef}
+                                                        type="text"
+                                                        value={name}
+                                                        onChange={(e) => { setName(e.target.value); if (nameError) setNameError(null) }}
+                                                        placeholder="Your name"
+                                                        autoComplete="name"
+                                                        aria-required="true"
+                                                        aria-invalid={nameError ? true : undefined}
+                                                        aria-describedby={nameError ? "book-name-error" : undefined}
+                                                        className="w-full p-3 bg-black/40 border border-white/10 rounded-xl focus:ring-1 focus:ring-white/20 focus:border-white/20 outline-none transition-all text-white placeholder:text-zinc-600"
+                                                    />
+                                                    {nameError && (
+                                                        <p id="book-name-error" role="alert" className="text-sm text-red-400">{nameError}</p>
+                                                    )}
+                                                </div>
+                                                <div className="space-y-2">
+                                                    <label htmlFor="book-email" className="text-xs font-medium text-zinc-500 uppercase tracking-wider ml-1">Email <span className="text-red-400 normal-case tracking-normal" aria-hidden="true">*</span></label>
+                                                    <input
+                                                        id="book-email"
+                                                        ref={emailInputRef}
+                                                        type="email"
+                                                        value={email}
+                                                        onChange={(e) => { setEmail(e.target.value); if (emailError) setEmailError(null) }}
+                                                        onBlur={() => {
+                                                            if (email.trim() && !isValidEmail(email.trim())) {
+                                                                setEmailError("That email address looks invalid.")
+                                                            }
+                                                        }}
+                                                        placeholder="hi@example.com"
+                                                        autoComplete="email"
+                                                        spellCheck={false}
+                                                        aria-required="true"
+                                                        aria-invalid={emailError ? true : undefined}
+                                                        aria-describedby={emailError ? "book-email-error" : undefined}
+                                                        className="w-full p-3 bg-black/40 border border-white/10 rounded-xl focus:ring-1 focus:ring-white/20 focus:border-white/20 outline-none transition-all text-white placeholder:text-zinc-600"
+                                                    />
+                                                    {emailError && (
+                                                        <p id="book-email-error" role="alert" className="text-sm text-red-400">{emailError}</p>
+                                                    )}
+                                                </div>
+                                            </div>
+                                            <div className="space-y-2">
+                                                <label htmlFor="book-phone" className="text-xs font-medium text-zinc-500 uppercase tracking-wider ml-1">Phone <span className="font-normal normal-case tracking-normal text-zinc-600">(optional)</span></label>
+                                                <input
+                                                    id="book-phone"
+                                                    ref={phoneInputRef}
+                                                    type="tel"
+                                                    value={phone}
+                                                    onChange={(e) => { setPhone(e.target.value); if (phoneError) setPhoneError(null) }}
+                                                    onBlur={() => {
+                                                        if (phone.trim() && !isValidPhone(phone.trim())) {
+                                                            setPhoneError("That phone number looks incomplete.")
+                                                        }
+                                                    }}
+                                                    placeholder="+1 480 555 1234"
+                                                    autoComplete="tel"
+                                                    inputMode="tel"
+                                                    aria-invalid={phoneError ? true : undefined}
+                                                    aria-describedby={phoneError ? "book-phone-error" : undefined}
+                                                    className="w-full p-3 bg-black/40 border border-white/10 rounded-xl focus:ring-1 focus:ring-white/20 focus:border-white/20 outline-none transition-all text-white placeholder:text-zinc-600"
+                                                />
+                                                {phoneError && (
+                                                    <p id="book-phone-error" role="alert" className="text-sm text-red-400">{phoneError}</p>
+                                                )}
+                                            </div>
+                                            <button
+                                                type="button"
+                                                onClick={handleSend}
+                                                disabled={sending}
+                                                className="w-full py-3 bg-white text-black font-semibold rounded-xl hover:bg-zinc-200 transition-colors disabled:opacity-40 disabled:cursor-not-allowed inline-flex items-center justify-center gap-2"
+                                            >
+                                                <Send size={16} />
+                                                {sending ? "Sending…" : "Send Message"}
+                                            </button>
+                                            <p className="text-center text-xs text-zinc-600">Sends straight from here, no email app needed.</p>
                                         </div>
-                                        <div className="space-y-2">
-                                            <label className="text-xs font-medium text-zinc-500 uppercase tracking-wider ml-1">Message</label>
-                                            <textarea
-                                                rows={4}
-                                                placeholder="Tell me about your vision..."
-                                                className="w-full p-3 bg-black/40 border border-white/10 rounded-xl focus:ring-1 focus:ring-white/20 focus:border-white/20 outline-none transition-all text-white placeholder:text-zinc-600 resize-none"
-                                            />
+                                    </div>
+                                ) : (
+                                    <div className="space-y-4 text-center py-4">
+                                        <div className="mx-auto w-11 h-11 rounded-full bg-green-500/10 flex items-center justify-center">
+                                            <Check size={20} className="text-green-400" />
                                         </div>
-                                        <button className="w-full py-3 bg-white text-black font-semibold rounded-xl hover:bg-zinc-200 transition-colors">
-                                            Send Message
+                                        <h3 className="text-xl font-semibold text-white">Message sent</h3>
+                                        <p className="text-sm text-zinc-400 leading-relaxed">
+                                            {sentVia === "direct"
+                                                ? "Thanks, your message is on its way to me. I'll get back to you soon."
+                                                : "Gmail should have opened in a new tab with your message ready to send. Just hit Send there and I'll get back to you soon."}
+                                        </p>
+                                        {sentVia === "gmail" && (
+                                            <p className="text-xs text-zinc-600">
+                                                If Gmail didn&apos;t open, email me directly at naveens0519@gmail.com.
+                                            </p>
+                                        )}
+                                        <button
+                                            type="button"
+                                            onClick={resetForm}
+                                            className="mt-2 px-6 py-2.5 bg-white text-black text-sm font-semibold rounded-xl hover:bg-zinc-200 transition-colors"
+                                        >
+                                            Write another
                                         </button>
                                     </div>
-                                </div>
+                                )}
                             </div>
                         )}
                     </motion.div>
