@@ -18,7 +18,9 @@ export default function ContactModal({ isOpen, onClose }: ContactModalProps) {
     const closeButtonRef = useRef<HTMLButtonElement>(null)
     const previouslyFocusedRef = useRef<Element | null>(null)
     const messageInputRef = useRef<HTMLTextAreaElement>(null)
+    const nameInputRef = useRef<HTMLInputElement>(null)
     const emailInputRef = useRef<HTMLInputElement>(null)
+    const phoneInputRef = useRef<HTMLInputElement>(null)
 
     // Message composer state. Send goes straight from the site via
     // POST /api/contact (Gmail SMTP). If that fails or is not configured,
@@ -32,8 +34,11 @@ export default function ContactModal({ isOpen, onClose }: ContactModalProps) {
     const [message, setMessage] = useState("")
     const [name, setName] = useState("")
     const [email, setEmail] = useState("")
+    const [phone, setPhone] = useState("")
     const [messageError, setMessageError] = useState<string | null>(null)
+    const [nameError, setNameError] = useState<string | null>(null)
     const [emailError, setEmailError] = useState<string | null>(null)
+    const [phoneError, setPhoneError] = useState<string | null>(null)
 
     // Fresh composer every time the modal opens.
     useEffect(() => {
@@ -45,8 +50,11 @@ export default function ContactModal({ isOpen, onClose }: ContactModalProps) {
             setMessage("")
             setName("")
             setEmail("")
+            setPhone("")
             setMessageError(null)
+            setNameError(null)
             setEmailError(null)
+            setPhoneError(null)
         }
     }, [isOpen])
 
@@ -95,12 +103,14 @@ export default function ContactModal({ isOpen, onClose }: ContactModalProps) {
     }, [isOpen, onClose])
 
     const isValidEmail = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)
+    const isValidPhone = (v: string) => (v.replace(/\D/g, "").length >= 7)
 
     const openGmailFallback = () => {
         const subject = `Portfolio message${name.trim() ? ` from ${name.trim()}` : ""}`
         const lines = [message.trim()]
         if (name.trim()) lines.push(`— ${name.trim()}`)
         if (email.trim()) lines.push(email.trim())
+        if (phone.trim()) lines.push(`Phone: ${phone.trim()}`)
         const url = `${GMAIL_COMPOSE_URL}&su=${encodeURIComponent(subject)}&body=${encodeURIComponent(lines.join("\n"))}`
         // A real link click (not window.open) so it opens a new tab without
         // an app-open prompt or a popup-blocker fight.
@@ -121,19 +131,36 @@ export default function ContactModal({ isOpen, onClose }: ContactModalProps) {
             messageInputRef.current?.focus()
             return
         }
-        if (email.trim() && !isValidEmail(email.trim())) {
+        if (!name.trim()) {
+            setNameError("Please enter your name.")
+            nameInputRef.current?.focus()
+            return
+        }
+        if (!email.trim()) {
+            setEmailError("Please enter your email.")
+            emailInputRef.current?.focus()
+            return
+        }
+        if (!isValidEmail(email.trim())) {
             setEmailError("That email address looks invalid.")
             emailInputRef.current?.focus()
             return
         }
+        if (phone.trim() && !isValidPhone(phone.trim())) {
+            setPhoneError("That phone number looks incomplete.")
+            phoneInputRef.current?.focus()
+            return
+        }
         setMessageError(null)
+        setNameError(null)
         setEmailError(null)
+        setPhoneError(null)
         setSending(true)
         try {
             const res = await fetch("/api/contact", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ name: name.trim(), email: email.trim(), message: trimmed }),
+                body: JSON.stringify({ name: name.trim(), email: email.trim(), phone: phone.trim(), message: trimmed }),
             })
             if (res.ok) {
                 setSentVia("direct")
@@ -219,9 +246,7 @@ export default function ContactModal({ isOpen, onClose }: ContactModalProps) {
 
                                 {/* Email */}
                                     <Link
-                                        href={GMAIL_COMPOSE_URL}
-                                        target="_blank"
-                                        rel="noopener noreferrer"
+                                        href="mailto:naveens0519@gmail.com"
                                         className="group p-6 bg-zinc-50 dark:bg-white/5 border border-zinc-200 dark:border-white/10 rounded-3xl hover:bg-zinc-100 dark:hover:bg-white/[0.08] hover:border-zinc-300 dark:hover:border-white/20 transition-all duration-300"
                                     >
                                         <div className="w-10 h-10 rounded-xl bg-white dark:bg-white/5 border border-zinc-100 dark:border-transparent flex items-center justify-center mb-4 group-hover:scale-110 transition-transform shadow-sm dark:shadow-none">
@@ -288,19 +313,26 @@ export default function ContactModal({ isOpen, onClose }: ContactModalProps) {
                                                         </div>
                                                         <div className="grid grid-cols-2 gap-3">
                                                             <div>
-                                                                <label htmlFor="contact-name" className="mb-1.5 block text-sm font-medium text-zinc-600 dark:text-white/60">Name <span className="font-normal text-zinc-400 dark:text-white/40">(optional)</span></label>
+                                                                <label htmlFor="contact-name" className="mb-1.5 block text-sm font-medium text-zinc-600 dark:text-white/60">Name <span className="text-red-500" aria-hidden="true">*</span></label>
                                                                 <input
                                                                     id="contact-name"
+                                                                    ref={nameInputRef}
                                                                     type="text"
                                                                     value={name}
-                                                                    onChange={(e) => setName(e.target.value)}
+                                                                    onChange={(e) => { setName(e.target.value); if (nameError) setNameError(null) }}
                                                                     placeholder="Your name"
                                                                     autoComplete="name"
+                                                                    aria-required="true"
+                                                                    aria-invalid={nameError ? true : undefined}
+                                                                    aria-describedby={nameError ? "contact-name-error" : undefined}
                                                                     className="w-full rounded-xl border border-zinc-200 dark:border-white/10 bg-white dark:bg-white/5 px-4 py-2.5 text-zinc-900 dark:text-white placeholder:text-zinc-400 dark:placeholder:text-white/30 text-sm outline-none focus:border-blue-500/60 focus:ring-2 focus:ring-blue-500/20"
                                                                 />
+                                                                {nameError && (
+                                                                    <p id="contact-name-error" role="alert" className="mt-1.5 text-sm text-red-600 dark:text-red-400">{nameError}</p>
+                                                                )}
                                                             </div>
                                                             <div>
-                                                                <label htmlFor="contact-email" className="mb-1.5 block text-sm font-medium text-zinc-600 dark:text-white/60">Email <span className="font-normal text-zinc-400 dark:text-white/40">(optional)</span></label>
+                                                                <label htmlFor="contact-email" className="mb-1.5 block text-sm font-medium text-zinc-600 dark:text-white/60">Email <span className="text-red-500" aria-hidden="true">*</span></label>
                                                                 <input
                                                                     id="contact-email"
                                                                     ref={emailInputRef}
@@ -315,6 +347,7 @@ export default function ContactModal({ isOpen, onClose }: ContactModalProps) {
                                                                     placeholder="Your email"
                                                                     autoComplete="email"
                                                                     spellCheck={false}
+                                                                    aria-required="true"
                                                                     aria-invalid={emailError ? true : undefined}
                                                                     aria-describedby={emailError ? "contact-email-error" : undefined}
                                                                     className="w-full rounded-xl border border-zinc-200 dark:border-white/10 bg-white dark:bg-white/5 px-4 py-2.5 text-zinc-900 dark:text-white placeholder:text-zinc-400 dark:placeholder:text-white/30 text-sm outline-none focus:border-blue-500/60 focus:ring-2 focus:ring-blue-500/20"
@@ -323,6 +356,30 @@ export default function ContactModal({ isOpen, onClose }: ContactModalProps) {
                                                                     <p id="contact-email-error" role="alert" className="mt-1.5 text-sm text-red-600 dark:text-red-400">{emailError}</p>
                                                                 )}
                                                             </div>
+                                                        </div>
+                                                        <div>
+                                                            <label htmlFor="contact-phone" className="mb-1.5 block text-sm font-medium text-zinc-600 dark:text-white/60">Phone <span className="font-normal text-zinc-400 dark:text-white/40">(optional)</span></label>
+                                                            <input
+                                                                id="contact-phone"
+                                                                ref={phoneInputRef}
+                                                                type="tel"
+                                                                value={phone}
+                                                                onChange={(e) => { setPhone(e.target.value); if (phoneError) setPhoneError(null) }}
+                                                                onBlur={() => {
+                                                                    if (phone.trim() && !isValidPhone(phone.trim())) {
+                                                                        setPhoneError("That phone number looks incomplete.")
+                                                                    }
+                                                                }}
+                                                                placeholder="+1 480 555 1234"
+                                                                autoComplete="tel"
+                                                                inputMode="tel"
+                                                                aria-invalid={phoneError ? true : undefined}
+                                                                aria-describedby={phoneError ? "contact-phone-error" : undefined}
+                                                                className="w-full rounded-xl border border-zinc-200 dark:border-white/10 bg-white dark:bg-white/5 px-4 py-2.5 text-zinc-900 dark:text-white placeholder:text-zinc-400 dark:placeholder:text-white/30 text-sm outline-none focus:border-blue-500/60 focus:ring-2 focus:ring-blue-500/20"
+                                                            />
+                                                            {phoneError && (
+                                                                <p id="contact-phone-error" role="alert" className="mt-1.5 text-sm text-red-600 dark:text-red-400">{phoneError}</p>
+                                                            )}
                                                         </div>
                                                         <button
                                                             type="button"
@@ -359,7 +416,7 @@ export default function ContactModal({ isOpen, onClose }: ContactModalProps) {
                                         <div className="flex gap-3 pt-1">
                                             <button
                                                 type="button"
-                                                onClick={() => { setSent(false); setMessage(""); setName(""); setEmail(""); setMessageError(null); setEmailError(null); setComposerOpen(true) }}
+                                                onClick={() => { setSent(false); setMessage(""); setName(""); setEmail(""); setPhone(""); setMessageError(null); setNameError(null); setEmailError(null); setPhoneError(null); setComposerOpen(true) }}
                                                 className="flex-1 rounded-xl border border-zinc-200 dark:border-white/10 px-4 py-2.5 text-sm text-zinc-600 dark:text-white/70 hover:bg-zinc-100 dark:hover:bg-white/5 transition-colors"
                                             >
                                                 Write another
@@ -385,7 +442,7 @@ export default function ContactModal({ isOpen, onClose }: ContactModalProps) {
                                         <Link href="https://github.com/Naveenksaragadam" target="_blank" aria-label="GitHub" className="text-zinc-400 hover:text-zinc-900 dark:text-white/40 dark:hover:text-white transition-all transform hover:scale-110">
                                             <Github size={22} strokeWidth={1.5} />
                                         </Link>
-                                        <Link href={GMAIL_COMPOSE_URL} target="_blank" rel="noopener noreferrer" aria-label="Email" className="text-zinc-400 hover:text-zinc-900 dark:text-white/40 dark:hover:text-white transition-all transform hover:scale-110">
+                                        <Link href="mailto:naveens0519@gmail.com" aria-label="Email" className="text-zinc-400 hover:text-zinc-900 dark:text-white/40 dark:hover:text-white transition-all transform hover:scale-110">
                                             <Mail size={22} strokeWidth={1.5} />
                                         </Link>
                                     </div>
