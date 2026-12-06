@@ -22,6 +22,31 @@ export function startLenis() {
     lenisInstance?.start()
 }
 
+// Kill-switch for an in-flight programmatic scroll. Round-1 takeover
+// could only stop the settle loop before it fired; once scrollToPosition
+// started its 1.2 s Lenis animation, nothing could interrupt it, and
+// while it ran Lenis ignored native scrolls (keyboard jumps are purely
+// native) and overwrote them on the next animation frame.
+//
+// There is no public "cancel" on Lenis: reset() is private in the
+// types (and the version range is ^1.3.17, so a private name is not
+// something to lean on). The public pair does the same work: stop()
+// runs reset() internally — it stops the animator and re-syncs
+// animatedScroll/targetScroll to the live scroll position — and
+// start() runs reset() again and re-enables input. The wasStopped
+// guard matters: if something else already holds Lenis stopped (the
+// GlobalMenu lock on the menu branch), start() must not re-enable it.
+// No-op when no instance is registered (reduced motion, where Lenis
+// is destroyed).
+export function cancelProgrammaticScroll() {
+    if (!lenisInstance) return
+    const wasStopped = lenisInstance.isStopped
+    lenisInstance.stop()
+    if (!wasStopped) {
+        lenisInstance.start()
+    }
+}
+
 // Scroll to an absolute page position through the registered Lenis
 // instance. Programmatic scrolls must go through Lenis: a native
 // smooth window.scrollTo fights Lenis (it aborts the native scroll
