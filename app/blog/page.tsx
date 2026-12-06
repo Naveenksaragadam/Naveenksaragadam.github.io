@@ -3,15 +3,15 @@
 import React from 'react'
 import Link from 'next/link'
 import { motion } from 'framer-motion'
-import GlobalMenu from '../components/GlobalMenu'
 import ThemeToggle from '../components/ThemeToggle'
 import { ArrowLeft } from 'lucide-react'
 
 export default function BlogPage() {
     return (
         <main id="main-content" className="relative w-full min-h-screen bg-[#121212] text-white overflow-hidden flex flex-col">
-            <GlobalMenu />
-
+            {/* No local GlobalMenu here: app/layout.tsx already renders one
+                site-wide. A second copy stacked a duplicate trigger button
+                on top of it. */}
             <nav className="absolute top-0 left-0 w-full p-6 flex justify-between items-center z-50">
                 <Link href="/" className="flex items-center gap-2 text-white/60 hover:text-white transition-colors">
                     <ArrowLeft className="w-5 h-5" />

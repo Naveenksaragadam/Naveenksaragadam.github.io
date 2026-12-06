@@ -218,6 +218,7 @@ export default function BookPage() {
 
     return (
         <main id="main-content" className="min-h-screen selection:bg-zinc-900/20 dark:selection:bg-white/20">
+            <h1 className="sr-only">Book a Call</h1>
 
             <div className="relative pt-32 pb-24 px-6">
                 <div className="max-w-6xl mx-auto">

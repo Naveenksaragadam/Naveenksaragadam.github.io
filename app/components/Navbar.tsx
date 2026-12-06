@@ -6,7 +6,7 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import ThemeToggle from './ThemeToggle'
 import { HERO_SETTLED_PROGRESS } from './experience/NewHero'
-import { scrollToPosition } from '@/lib/lenis'
+import { scrollToPosition, cancelProgrammaticScroll } from '@/lib/lenis'
 
 // About Me and Experience are page links, not home-page sections:
 // About Me goes to /journey (settled hero), Experience to
@@ -72,9 +72,9 @@ export default function Navbar() {
     // the tab the user just clicked. The scroll itself is Lenis-owned:
     // the old framer-motion spring wrote window.scrollTo on every
     // frame, which fights Lenis and freezes the page mid-pin when the
-    // visitor wheels during it. A wheel or touch from the visitor ends
-    // the programmatic scroll and the tab listener resumes tracking
-    // their scroll instead of staying frozen on the clicked tab.
+    // visitor wheels during it. A wheel, touch, or scroll key from the
+    // visitor ends the programmatic scroll and the tab listener resumes
+    // tracking their scroll instead of staying frozen on the clicked tab.
     const smoothScrollTo = (position: number) => {
         isManualScrolling.current = true
         let done = false
@@ -83,15 +83,27 @@ export default function Navbar() {
             done = true
             window.removeEventListener('wheel', cancel)
             window.removeEventListener('touchmove', cancel)
+            window.removeEventListener('keydown', onKeyDown)
             setTimeout(() => {
                 isManualScrolling.current = false
             }, 50)
         }
         function cancel() {
+            // Stop the in-flight Lenis animation, not just the tab
+            // freeze: keyboard jumps are native and Lenis ignores them
+            // while "smooth", so without this a Home/End pressed
+            // mid-scroll is swallowed and overwritten next frame.
+            cancelProgrammaticScroll()
             finish()
+        }
+        function onKeyDown(e: KeyboardEvent) {
+            if (['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' '].includes(e.key)) {
+                cancel()
+            }
         }
         window.addEventListener('wheel', cancel, { passive: true })
         window.addEventListener('touchmove', cancel, { passive: true })
+        window.addEventListener('keydown', onKeyDown)
         scrollToPosition(position, 1.2, finish)
     }
 

@@ -21,6 +21,7 @@ const pages: { path: string; priority: number }[] = [
 export default function sitemap(): MetadataRoute.Sitemap {
     return pages.map((page) => ({
         url: `${base}${page.path}`,
+        lastModified: new Date("2026-12-05"),
         changeFrequency: "monthly",
         priority: page.priority,
     }));

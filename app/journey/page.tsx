@@ -27,6 +27,7 @@ export default function ExperiencePage() {
 
     return (
         <main id="main-content" className="min-h-screen text-zinc-900 dark:text-white selection:bg-purple-500/30">
+            <h1 className="sr-only">Journey</h1>
 
             {/* Main Content */}
             <NewHero />

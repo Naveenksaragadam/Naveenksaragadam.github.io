@@ -3,6 +3,8 @@ import type { Metadata } from "next";
 export const metadata: Metadata = {
     title: "Attributions | Naveen Saragadam",
     description: "Credit for the type, icons, libraries and services behind this site.",
+    alternates: { canonical: "https://naveen-s.vercel.app/attributions" },
+    openGraph: { url: "https://naveen-s.vercel.app/attributions" },
 };
 
 const groups: { heading: string; items: { name: string; detail: string; href: string }[] }[] = [

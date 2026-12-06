@@ -9,7 +9,7 @@ import Link from 'next/link'
 import { useModal } from '../Providers'
 import { useTheme } from 'next-themes'
 import { usePathname } from 'next/navigation'
-import { scrollToPosition } from '@/lib/lenis'
+import { scrollToPosition, cancelProgrammaticScroll } from '@/lib/lenis'
 
 // Scroll progress where the pinned hero is fully revealed (badge,
 // headline, bios, socials, cards all in, exit fade not started).
@@ -92,11 +92,23 @@ export default function NewHero() {
         let userScrolled = false
         const deadline = performance.now() + 1500
         // Visitor takeover: the moment the visitor wheels, touches, or
-        // uses a scroll key, the settle never fires. Without this the
-        // loop could fire late, as scrollY drops back to <= 10 while
-        // the visitor is wheeling up to the top, and its native smooth
-        // scroll would fight Lenis and freeze the page mid-pin.
+        // uses a scroll key, the settle never fires — and an in-flight
+        // settle scroll stops. Without this the loop could fire late, as
+        // scrollY drops back to <= 10 while the visitor is wheeling up
+        // to the top, and its native smooth scroll would fight Lenis
+        // and freeze the page mid-pin.
         const takeOver = () => {
+            // Stop an in-flight settle scroll as well as the loop:
+            // a key pressed mid-settle (Home/End/PageUp are native
+            // jumps Lenis ignores while "smooth") is otherwise
+            // swallowed and overwritten on the next animation frame.
+            // Only while the settle can still fire or be running —
+            // after the first takeover no settle scroll can exist, so
+            // later input is left alone instead of resetting Lenis on
+            // every wheel for the whole visit.
+            if (!cancelled) {
+                cancelProgrammaticScroll()
+            }
             userScrolled = true
             cancelled = true
             cancelAnimationFrame(raf)
@@ -232,7 +244,7 @@ export default function NewHero() {
                                 >
                                     MORE ABOUT ME
                                 </motion.span>
-                                <motion.h1
+                                <motion.h2
                                     style={{ opacity: headlineOpacity, y: headlineY }}
                                     className="text-5xl md:text-7xl lg:text-8xl font-serif font-medium text-zinc-900 dark:text-white leading-[1.05] tracking-tight"
                                 >
@@ -246,7 +258,7 @@ export default function NewHero() {
                                         <span aria-hidden="true" className="neon-halo-wide">Forward Deployed Engineer</span>
                                         <span className="neon-tube relative italic">Forward Deployed Engineer</span>
                                     </motion.span>
-                                </motion.h1>
+                                </motion.h2>
                             </div>
 
                             <motion.p
@@ -375,7 +387,7 @@ export default function NewHero() {
                             >
                                 MORE ABOUT ME
                             </motion.span>
-                            <h1 className="text-5xl md:text-7xl lg:text-8xl font-serif font-medium text-zinc-900 dark:text-white leading-[1.05] tracking-tight">
+                            <h2 className="text-5xl md:text-7xl lg:text-8xl font-serif font-medium text-zinc-900 dark:text-white leading-[1.05] tracking-tight">
                                 I'm Naveen,<br />
                                 an AI<br />
                                 <span className="neon-sign relative mt-2 inline-block align-top text-[clamp(1.6rem,3.4vw,2.9rem)] leading-[1.15]">
@@ -383,7 +395,7 @@ export default function NewHero() {
                                     <span aria-hidden="true" className="neon-halo-wide">Forward Deployed Engineer</span>
                                     <span className="neon-tube relative italic">Forward Deployed Engineer</span>
                                 </span>
-                            </h1>
+                            </h2>
                         </div>
 
                         <motion.div
