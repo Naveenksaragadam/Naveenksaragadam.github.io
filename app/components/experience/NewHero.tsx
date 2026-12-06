@@ -232,7 +232,7 @@ export default function NewHero() {
                                 >
                                     MORE ABOUT ME
                                 </motion.span>
-                                <motion.h1
+                                <motion.h2
                                     style={{ opacity: headlineOpacity, y: headlineY }}
                                     className="text-5xl md:text-7xl lg:text-8xl font-serif font-medium text-zinc-900 dark:text-white leading-[1.05] tracking-tight"
                                 >
@@ -246,7 +246,7 @@ export default function NewHero() {
                                         <span aria-hidden="true" className="neon-halo-wide">Forward Deployed Engineer</span>
                                         <span className="neon-tube relative italic">Forward Deployed Engineer</span>
                                     </motion.span>
-                                </motion.h1>
+                                </motion.h2>
                             </div>
 
                             <motion.p
@@ -375,7 +375,7 @@ export default function NewHero() {
                             >
                                 MORE ABOUT ME
                             </motion.span>
-                            <h1 className="text-5xl md:text-7xl lg:text-8xl font-serif font-medium text-zinc-900 dark:text-white leading-[1.05] tracking-tight">
+                            <h2 className="text-5xl md:text-7xl lg:text-8xl font-serif font-medium text-zinc-900 dark:text-white leading-[1.05] tracking-tight">
                                 I'm Naveen,<br />
                                 an AI<br />
                                 <span className="neon-sign relative mt-2 inline-block align-top text-[clamp(1.6rem,3.4vw,2.9rem)] leading-[1.15]">
@@ -383,7 +383,7 @@ export default function NewHero() {
                                     <span aria-hidden="true" className="neon-halo-wide">Forward Deployed Engineer</span>
                                     <span className="neon-tube relative italic">Forward Deployed Engineer</span>
                                 </span>
-                            </h1>
+                            </h2>
                         </div>
 
                         <motion.div

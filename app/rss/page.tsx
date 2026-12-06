@@ -4,6 +4,8 @@ import Link from "next/link";
 export const metadata: Metadata = {
     title: "RSS | Naveen Saragadam",
     description: "The RSS feed for Naveen Saragadam's blog — new posts, in your reader.",
+    alternates: { canonical: "https://naveen-s.vercel.app/rss" },
+    openGraph: { url: "https://naveen-s.vercel.app/rss" },
 };
 
 export default function RssPage() {

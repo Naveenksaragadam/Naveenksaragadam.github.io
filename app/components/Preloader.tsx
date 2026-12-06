@@ -56,14 +56,14 @@ export default function Preloader({ onComplete }: { onComplete: () => void }) {
                     <div className="relative z-10 flex flex-col items-center gap-6 md:gap-10">
                         {/* Scramble Title - Decorative Name */}
                         <div className="flex flex-col items-center" aria-hidden="true">
-                            <h1 className="text-4xl md:text-8xl font-black tracking-tighter text-white text-center leading-[0.9]">
+                            <h2 className="text-4xl md:text-8xl font-black tracking-tighter text-white text-center leading-[0.9]">
                                 <span className="inline-block text-white/40 font-light mr-4 align-top">{`{ `}</span>
                                 <ScrambleText text="NAVEEN" duration={0.8} className="inline-flex" targetChars="A" />
                                 <span className="inline-block text-white/40 font-light ml-4 align-top">{` }`}</span>
-                            </h1>
-                            <h1 className="text-4xl md:text-8xl font-black tracking-tighter text-white text-center leading-[0.9]">
+                            </h2>
+                            <h2 className="text-4xl md:text-8xl font-black tracking-tighter text-white text-center leading-[0.9]">
                                 <ScrambleText text="SARAGADAM" duration={1.0} className="inline-flex" targetChars="A" />
-                            </h1>
+                            </h2>
                         </div>
                         <div className="sr-only">Loading Naveen's AI portfolio</div>
 

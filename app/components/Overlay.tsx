@@ -87,11 +87,11 @@ export default function Overlay() {
                                 Naveen
                             </span>
                         </h1>
-                        <h1 className="text-[3.84rem] md:text-[6.06rem] lg:text-[8.04rem] font-medium tracking-tight leading-[1.2] -mt-3 select-none">
+                        <h2 className="text-[3.84rem] md:text-[6.06rem] lg:text-[8.04rem] font-medium tracking-tight leading-[1.2] -mt-3 select-none">
                             <span className="bg-clip-text text-transparent bg-gradient-to-br from-blue-300 via-white to-orange-200">
                                 Saragadam
                             </span>
-                        </h1>
+                        </h2>
                     </MaskedText>
                 </div>
 

@@ -4,6 +4,8 @@ import Link from "next/link";
 export const metadata: Metadata = {
     title: "Cookie Policy | Naveen Saragadam",
     description: "What cookies this site uses — almost none — and how the cookie banner works.",
+    alternates: { canonical: "https://naveen-s.vercel.app/cookies" },
+    openGraph: { url: "https://naveen-s.vercel.app/cookies" },
 };
 
 const sections: { heading: string; body: string[] }[] = [

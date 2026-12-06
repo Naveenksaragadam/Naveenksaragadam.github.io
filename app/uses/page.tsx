@@ -3,6 +3,8 @@ import type { Metadata } from "next";
 export const metadata: Metadata = {
     title: "Uses | Naveen Saragadam",
     description: "The hardware, software and services Naveen Saragadam uses every day, and the stack this site runs on.",
+    alternates: { canonical: "https://naveen-s.vercel.app/uses" },
+    openGraph: { url: "https://naveen-s.vercel.app/uses" },
 };
 
 const sections: { heading: string; items: { name: string; detail: string }[] }[] = [

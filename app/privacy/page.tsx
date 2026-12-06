@@ -4,6 +4,8 @@ import Link from "next/link";
 export const metadata: Metadata = {
     title: "Privacy Policy | Naveen Saragadam",
     description: "How this site handles your data — what it collects, what it doesn't, and why.",
+    alternates: { canonical: "https://naveen-s.vercel.app/privacy" },
+    openGraph: { url: "https://naveen-s.vercel.app/privacy" },
 };
 
 const sections: { heading: string; body: string[] }[] = [
