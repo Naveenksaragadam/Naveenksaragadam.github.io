@@ -22,6 +22,13 @@ export function startLenis() {
     lenisInstance?.start()
 }
 
+// Whether Lenis is currently stopped (e.g. held by the GlobalMenu lock).
+// Read-only state for scroll logic that must not fire while the menu is
+// open; it never starts or stops anything itself.
+export function isLenisStopped() {
+    return lenisInstance?.isStopped ?? false
+}
+
 // Kill-switch for an in-flight programmatic scroll. Round-1 takeover
 // could only stop the settle loop before it fired; once scrollToPosition
 // started its 1.2 s Lenis animation, nothing could interrupt it, and

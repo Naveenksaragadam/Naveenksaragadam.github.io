@@ -9,7 +9,7 @@ import Link from 'next/link'
 import { useModal } from '../Providers'
 import { useTheme } from 'next-themes'
 import { usePathname } from 'next/navigation'
-import { scrollToPosition, cancelProgrammaticScroll } from '@/lib/lenis'
+import { scrollToPosition, cancelProgrammaticScroll, isLenisStopped } from '@/lib/lenis'
 
 // Scroll progress where the pinned hero is fully revealed (badge,
 // headline, bios, socials, cards all in, exit fade not started).
@@ -143,6 +143,127 @@ export default function NewHero() {
             cancelAnimationFrame(raf)
             window.removeEventListener('wheel', takeOver)
             window.removeEventListener('touchmove', takeOver)
+            window.removeEventListener('keydown', onKeyDown)
+        }
+    }, [pathname])
+
+    // Upward snap to the settled hero (Option A).
+    //
+    // Scrolling up from below the pin must land on the settled hero
+    // (progress 0.75, scrollY 1500 at a 1000px viewport), not blow past
+    // it to the title-only top at scrollY 0. The settled hero is a
+    // single point on a continuous ramp, so an upward scroll that ends
+    // inside the pin is eased to exactly that point.
+    //
+    // Arming: the snap arms when scrollY crosses the pin end going up
+    // (entering the pin from the Timeline below). It disarms when it
+    // fires, when the visitor reaches the deliberate top (scrollY <=
+    // 100), or when they leave the pin downward again, and re-arms only
+    // on the next entry from below. After the snap the visitor moves
+    // freely: a second upward gesture reaches the top, and a small
+    // upward nudge is not yanked back.
+    //
+    // Trigger: scroll end while armed — no scroll event for ~175 ms —
+    // resting inside the pin (100 < scrollY < pin end) after upward
+    // motion. The snap is a Lenis scroll to the settled target, the
+    // same call the load settle uses, and it is cancellable by the same
+    // takeover (wheel/touch/keydown -> kill-switch) so it cannot become
+    // a new freeze. Scrolling down never snaps. Reduced motion and
+    // mobile: the pin is hidden there, so the effect never runs.
+    useEffect(() => {
+        if (pathname !== '/journey') return
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+        if (!window.matchMedia('(min-width: 1024px)').matches) return
+        const SNAP_IDLE_MS = 175
+        const SNAP_TOP_GUARD = 100
+        const SNAP_NEAR_TARGET_PX = 5
+        let armed = false
+        let prevY = window.scrollY
+        let lastDirection: 'up' | 'down' | null = null
+        let idleTimer = 0
+        let snapInFlight = false
+        let snapSafetyTimer = 0
+
+        const pinEnd = () => {
+            const pin = pinRef.current
+            if (!pin) return 0
+            return pin.getBoundingClientRect().top + window.scrollY + (pin.offsetHeight - window.innerHeight)
+        }
+        const settledTarget = () => {
+            const pin = pinRef.current
+            if (!pin) return null
+            return pin.getBoundingClientRect().top + window.scrollY + HERO_SETTLED_PROGRESS * (pin.offsetHeight - window.innerHeight)
+        }
+
+        // Visitor takeover: an in-flight snap scroll stops the moment
+        // the visitor wheels, touches, or uses a scroll key. Only while
+        // a snap is running — otherwise a wheel listener that called
+        // the kill-switch on every wheel would reset Lenis under the
+        // visitor's own smooth scrolling.
+        const clearSnap = () => {
+            if (snapInFlight) {
+                cancelProgrammaticScroll()
+                snapInFlight = false
+            }
+        }
+        const onKeyDown = (e: KeyboardEvent) => {
+            if (['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' '].includes(e.key)) {
+                clearSnap()
+            }
+        }
+        const maybeSnap = () => {
+            if (!armed) return
+            const y = window.scrollY
+            const end = pinEnd()
+            if (y <= SNAP_TOP_GUARD || y >= end) return
+            if (lastDirection !== 'up') return
+            // Never fire while the menu holds Lenis stopped: the visitor
+            // is not scrolling the page then, and a snap behind the open
+            // menu would move the page under it.
+            if (isLenisStopped()) return
+            const target = settledTarget()
+            if (target == null) return
+            // Already at the settled hero (e.g. the navbar About Me
+            // spring just landed there): disarm, no scroll needed.
+            if (Math.abs(y - target) < SNAP_NEAR_TARGET_PX) {
+                armed = false
+                return
+            }
+            armed = false
+            snapInFlight = true
+            scrollToPosition(target, 1.2, () => { snapInFlight = false })
+            // Safety: if the animation is interrupted without its
+            // onComplete firing, the flag still clears.
+            snapSafetyTimer = window.setTimeout(() => { snapInFlight = false }, 1600)
+        }
+        const onScroll = () => {
+            const y = window.scrollY
+            const end = pinEnd()
+            if (y < prevY) {
+                lastDirection = 'up'
+                // Entering the pin from below, going up.
+                if (prevY >= end && y < end) armed = true
+            } else if (y > prevY) {
+                lastDirection = 'down'
+            }
+            // Reached the deliberate top, or left the pin downward:
+            // this entry's snap is spent.
+            if (y <= SNAP_TOP_GUARD || y >= end) armed = false
+            prevY = y
+            window.clearTimeout(idleTimer)
+            idleTimer = window.setTimeout(maybeSnap, SNAP_IDLE_MS)
+        }
+        window.addEventListener('scroll', onScroll, { passive: true })
+        window.addEventListener('wheel', clearSnap, { passive: true })
+        window.addEventListener('touchmove', clearSnap, { passive: true })
+        window.addEventListener('keydown', onKeyDown)
+        return () => {
+            clearSnap()
+            window.clearTimeout(idleTimer)
+            window.clearTimeout(snapSafetyTimer)
+            window.removeEventListener('scroll', onScroll)
+            window.removeEventListener('wheel', clearSnap)
+            window.removeEventListener('touchmove', clearSnap)
             window.removeEventListener('keydown', onKeyDown)
         }
     }, [pathname])
